@@ -133,6 +133,10 @@ export default async function FooterServer({
               {t('components.footer.links.contact', translations)}
             </Link>
             <div className="footer-journal-links-journal-divider">|</div>
+            <Link href={publishingPolicyAnchor} prefetch={false} lang={lang}>
+              {t('components.footer.links.publishingPolicy', translations)}
+            </Link>
+            <div className="footer-journal-links-journal-divider">|</div>
             <Link href={`/${lang}/${PATHS.credits}`} prefetch={false} lang={lang}>
               {t('components.footer.links.credits', translations)}
             </Link>
@@ -194,10 +198,6 @@ export default async function FooterServer({
               lang={lang}
             >
               {t('components.footer.links.acknowledgements', translations)}
-            </Link>
-            <div className="footer-episciences-links-documentation-divider">|</div>
-            <Link href={publishingPolicyAnchor} prefetch={false} lang={lang}>
-              {t('components.footer.links.publishingPolicy', translations)}
             </Link>
           </div>
           <div className="footer-episciences-links-legal">
