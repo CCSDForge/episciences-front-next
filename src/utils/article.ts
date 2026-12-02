@@ -55,11 +55,14 @@ export type FetchedArticle = IArticle | undefined;
  * checked against the journal code reported in the payload itself. Logs a warning both when
  * access is blocked and when `journalCode` is missing (guard inactive), so a silent bypass
  * stays observable instead of failing open unnoticed.
+ *
+ * Pass `context.request` only from dynamic route handlers: it adds `referer` and `userAgent`
+ * to the blocked-access log. Never read headers from ISR pages/routes (opts them out of caching).
  */
 export function isCrossJournalAccess(
   article: Pick<IArticle, 'journalCode'>,
   journalId: string,
-  context: { route: string; resourceId: string }
+  context: { route: string; resourceId: string; request?: Request }
 ): boolean {
   if (article.journalCode === undefined) {
     log.warn('Article journalCode missing from API payload — cross-journal guard inactive', {
@@ -76,6 +79,10 @@ export function isCrossJournalAccess(
       resourceId: context.resourceId,
       articleJournalCode: article.journalCode,
       requestedJournalCode: journalId,
+      ...(context.request && {
+        referer: context.request.headers.get('referer') ?? undefined,
+        userAgent: context.request.headers.get('user-agent') ?? undefined,
+      }),
     });
     return true;
   }
@@ -603,9 +610,7 @@ export const articleTypes: { labelPath: string; value: string }[] = [
  */
 export function getArticleTypeLabel(tag: string | undefined): string {
   if (!tag) return '';
-  return (
-    articleTypes.find(type => type.value === tag)?.labelPath ?? 'pages.articles.types.other'
-  );
+  return articleTypes.find(type => type.value === tag)?.labelPath ?? 'pages.articles.types.other';
 }
 
 export const getCitations = async (csl?: string): Promise<ICitation[]> => {
