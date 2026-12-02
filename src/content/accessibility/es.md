@@ -24,7 +24,7 @@ El CCSD se compromete a tomar las medidas necesarias para proporcionar acceso, e
 información y las funcionalidades solicitadas por las personas con discapacidad, estén o no sujetas a una
 exención.
 
-El CCSD invita a toda persona que encuentre dificultades a ponerse en contacto con nosotros en accessibilite@ccsd.cnrs.fr para que se le pueda
+Episciences invita a toda persona que encuentre dificultades a ponerse en contacto con nosotros en [a11y@episciences.org](mailto:a11y@episciences.org) para que se le pueda
 prestar asistencia (alternativas accesibles, información o contenido proporcionado en otro formato).
 
 ## Recursos legales

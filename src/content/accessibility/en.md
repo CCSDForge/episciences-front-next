@@ -24,8 +24,8 @@ The CCSD is committed to taking the necessary measures to provide access, within
 information and functionalities sought by persons with disabilities, whether or not the content is subject to an
 exemption.
 
-The CCSD invites anyone experiencing difficulties to contact us at accessibilite@ccsd.cnrs.fr so that assistance can
-be provided (accessible alternatives, information, or content provided in another format).
+Episciences invites anyone experiencing difficulties to contact us at [a11y@episciences.org](mailto:a11y@episciences.org) so that
+assistance can be provided (accessible alternatives, information, or content provided in another format).
 
 ## Legal Remedies
 
