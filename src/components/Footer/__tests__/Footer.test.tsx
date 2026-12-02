@@ -237,14 +237,31 @@ describe('Footer', () => {
   });
 
   describe('Documentation links', () => {
-    it.each([['Documentation'], ['Acknowledgements'], ['Publishing Policy']])(
-      'renders %s link',
-      (label: string) => {
-        render(<Footer />);
+    it.each([['Documentation'], ['Acknowledgements']])('renders %s link', (label: string) => {
+      render(<Footer />);
 
-        expect(screen.getByText(label)).toBeInTheDocument();
-      }
-    );
+      expect(screen.getByText(label)).toBeInTheDocument();
+    });
+  });
+
+  describe('Publishing policy link', () => {
+    it('is rendered in the journal section, between Contact and Credits', () => {
+      const { container } = render(<Footer />);
+
+      const journalLinks = container.querySelector('.footer-journal-links-journal');
+      const labels = Array.from(journalLinks?.querySelectorAll('a') ?? []).map(a => a.textContent);
+      const policyIndex = labels.indexOf('Publishing Policy');
+
+      expect(policyIndex).toBeGreaterThan(labels.indexOf('Contact'));
+      expect(policyIndex).toBeLessThan(labels.indexOf('Credits'));
+    });
+
+    it('is not rendered in the Episciences section', () => {
+      const { container } = render(<Footer />);
+
+      const episciencesSection = container.querySelector('.footer-episciences');
+      expect(episciencesSection).not.toHaveTextContent('Publishing Policy');
+    });
   });
 
   describe('Accessibility - axe-core validation', () => {
