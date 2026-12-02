@@ -123,7 +123,7 @@ function toPreview(identifier: string, data: NakalaDataResponse): RepositoryPrev
   for (const file of files) {
     if (!file.sha1 || isEmbargoed(file) || !isPreviewableImage(file)) {
       if (file.sha1 && !isPreviewableImage(file)) {
-        log.warn('Unsupported Nakala file skipped', { identifier, name: file.name });
+        log.debug('Unsupported Nakala file skipped', { identifier, name: file.name });
       }
       continue;
     }
