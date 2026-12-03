@@ -33,6 +33,8 @@ vi.mock('react-i18next', () => ({
         'components.footer.links.credits': 'Credits',
         'components.footer.links.rss': 'RSS Feed',
         'components.footer.links.documentation': 'Documentation',
+        'components.footer.links.insights': 'Insights',
+        'components.footer.links.status': 'Status',
         'components.footer.links.acknowledgements': 'Acknowledgements',
         'components.footer.links.publishingPolicy': 'Publishing Policy',
         'components.footer.links.accessibility': 'Accessibility',
@@ -237,10 +239,33 @@ describe('Footer', () => {
   });
 
   describe('Documentation links', () => {
-    it.each([['Documentation'], ['Acknowledgements']])('renders %s link', (label: string) => {
-      render(<Footer />);
+    it.each([['Documentation'], ['Insights'], ['Status'], ['Acknowledgements']])(
+      'renders %s link',
+      (label: string) => {
+        render(<Footer />);
 
-      expect(screen.getByText(label)).toBeInTheDocument();
+        expect(screen.getByText(label)).toBeInTheDocument();
+      }
+    );
+
+    it('renders Insights and Status links between Documentation and Acknowledgements with title and security attributes', () => {
+      const { container } = render(<Footer />);
+
+      const docLinks = container.querySelector('.footer-episciences-links-documentation');
+      const labels = Array.from(docLinks?.querySelectorAll('a') ?? []).map(a => a.textContent);
+      expect(labels).toEqual(['Documentation', 'Insights', 'Status', 'Acknowledgements']);
+
+      const insightsLink = screen.getByText('Insights').closest('a');
+      expect(insightsLink).toHaveAttribute('href', 'https://insights.episciences.org/en/');
+      expect(insightsLink).toHaveAttribute('target', '_blank');
+      expect(insightsLink).toHaveAttribute('rel', 'noopener noreferrer');
+      expect(insightsLink).toHaveAttribute('title', 'Episciences Insights');
+
+      const statusLink = screen.getByText('Status').closest('a');
+      expect(statusLink).toHaveAttribute('href', 'https://status.episciences.org/');
+      expect(statusLink).toHaveAttribute('target', '_blank');
+      expect(statusLink).toHaveAttribute('rel', 'noopener noreferrer');
+      expect(statusLink).toHaveAttribute('title', 'Episciences Status');
     });
   });
 
