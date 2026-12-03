@@ -95,7 +95,7 @@ describe('Breadcrumb', () => {
   it('renders current crumb as non-clickable with aria-current', () => {
     const parents = [{ path: '/', label: 'Home >' }];
 
-    const { container } = render(<Breadcrumb parents={parents} crumbLabel="Current Page" />);
+    render(<Breadcrumb parents={parents} crumbLabel="Current Page" />);
 
     const currentCrumb = screen.getByText('Current Page').closest('li');
     expect(currentCrumb).toHaveAttribute('aria-current', 'page');

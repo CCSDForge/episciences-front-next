@@ -4,7 +4,7 @@ import LanguageLayout, { generateMetadata, generateStaticParams } from '../layou
 import { fetchVolumes } from '@/services/volume';
 import { getJournalByCode } from '@/services/journal';
 import { getServerTranslations } from '@/utils/server-i18n';
-import { getJournalApiUrl, getPublicJournalConfig } from '@/utils/env-loader';
+import { getPublicJournalConfig } from '@/utils/env-loader';
 import { getFilteredJournals } from '@/utils/journal-filter';
 
 vi.mock('@/services/volume', () => ({
@@ -20,7 +20,6 @@ vi.mock('@/utils/server-i18n', () => ({
 }));
 
 vi.mock('@/utils/env-loader', () => ({
-  getJournalApiUrl: vi.fn(() => 'https://api.example.org'),
   getPublicJournalConfig: vi.fn(() => ({ NEXT_PUBLIC_JOURNAL_PRIMARY_COLOR: '#123456' })),
 }));
 
@@ -133,7 +132,6 @@ describe('generateStaticParams', () => {
 describe('LanguageLayout', () => {
   beforeEach(() => {
     vi.clearAllMocks();
-    vi.mocked(getJournalApiUrl).mockReturnValue('https://api.example.org');
     vi.mocked(getPublicJournalConfig).mockReturnValue({
       NEXT_PUBLIC_JOURNAL_PRIMARY_COLOR: '#123456',
     });

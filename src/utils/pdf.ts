@@ -1,4 +1,4 @@
-export const ALLOWED_PDF_DOMAINS = [
+const ALLOWED_PDF_DOMAINS = [
   'zenodo.org',
   'arxiv.org',
   'hal.archives-ouvertes.fr',

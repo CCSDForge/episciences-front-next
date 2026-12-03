@@ -1,4 +1,4 @@
-import React, { cache } from 'react';
+import { cache } from 'react';
 import { Metadata } from 'next';
 import { notFound } from 'next/navigation';
 import { fetchArticle, fetchArticleMetadata } from '@/services/article';

@@ -30,12 +30,6 @@ interface PageContent {
   };
 }
 
-// Interface pour les réponses de collection de l'API
-interface HydraCollection<T> {
-  'hydra:member': T[];
-  'hydra:totalItems': number;
-}
-
 export interface HomeData {
   aboutPage?: PageContent;
   articles?: {

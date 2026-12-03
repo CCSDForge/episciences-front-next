@@ -7,7 +7,8 @@ import { EyeIcon, EyeSlashIcon } from '@/components/icons';
 import { RepositoryPreview } from '@/types/repository-preview';
 
 const ExternalEmbedViewer = dynamic(
-  () => import('@/components/ExternalEmbedViewer/ExternalEmbedViewer'),
+  () =>
+    import('@/components/ExternalEmbedViewer/ExternalEmbedViewer').then(m => m.ExternalEmbedViewer),
   { loading: () => null }
 );
 

@@ -116,8 +116,3 @@ export async function fetchResourceById<T>(resource: string, id: string | number
 export function transformData<T, R>(data: T, transformer: (item: T) => R): R {
   return transformer(data);
 }
-
-// Helper pour transformer un tableau de données
-export function transformArray<T, R>(data: T[], transformer: (item: T) => R): R[] {
-  return data.map(transformer);
-}

@@ -1,5 +1,5 @@
 import { render, screen, waitFor } from '@testing-library/react';
-import { describe, it, expect, vi, beforeEach, afterEach } from 'vitest';
+import { describe, it, expect, vi, beforeEach } from 'vitest';
 import ClientProviders from '../ClientProviders';
 
 // Mock react-redux Provider
@@ -126,7 +126,7 @@ describe('ClientProviders', () => {
 
   describe('Provider hierarchy', () => {
     it('providers are nested in correct order', () => {
-      const { container } = render(
+      render(
         <ClientProviders>
           <div data-testid="inner-content">Content</div>
         </ClientProviders>

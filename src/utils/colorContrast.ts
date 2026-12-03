@@ -204,7 +204,7 @@ function applyDarkPolicy(c: Oklch, floor: number): Oklch {
  * never pure black. An achromatic brand (chroma < 0.01, including the #000000 default)
  * degrades to a perfectly neutral gray.
  */
-export function generateDarkSurfaces(brandColor: string) {
+function generateDarkSurfaces(brandColor: string) {
   const rgb = parseColor(brandColor) ?? { r: 0, g: 0, b: 0 };
   const brand = rgbToOklch(rgb);
   const tint = brand.c < 0.01 ? 0 : Math.min(0.012, brand.c * 0.1);
@@ -232,7 +232,7 @@ export function generateDarkSurfaces(brandColor: string) {
  * raised WCAG targets, lightness floor and chroma damping policy for dark schemes.
  * Light schemes are byte-identical to `generateAccessibleColorVariants` (no behavior change).
  */
-export function generateSchemePalette(
+function generateSchemePalette(
   color: string,
   scheme: ColorScheme,
   opts: { surface?: string } = {}

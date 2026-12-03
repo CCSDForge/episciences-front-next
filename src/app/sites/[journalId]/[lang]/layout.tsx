@@ -9,7 +9,7 @@ import ClientProviders from '@/components/ClientProviders/ClientProviders';
 import { fetchVolumes } from '@/services/volume';
 import { getJournalByCode } from '@/services/journal';
 import { getServerTranslations } from '@/utils/server-i18n';
-import { getJournalApiUrl, getPublicJournalConfig } from '@/utils/env-loader';
+import { getPublicJournalConfig } from '@/utils/env-loader';
 import { getFilteredJournals } from '@/utils/journal-filter';
 import { AvailableLanguage } from '@/utils/i18n';
 import { logger } from '@/lib/logger';
@@ -68,9 +68,6 @@ export default async function LanguageLayout(props: LanguageLayoutProps) {
   let initialJournal = null;
   let translations = {};
 
-  // Server uses direct API URL, client uses proxy to avoid CORS
-  // Note: We don't pass apiEndpoint to client - it will use /api/proxy by default
-  const _serverApiEndpoint = getJournalApiUrl(journalId); // Used only for server-side fetches
   // Charger la configuration dynamique (couleurs, flags) spécifique au journal
   const journalConfig = getPublicJournalConfig(journalId);
 

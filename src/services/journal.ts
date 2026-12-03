@@ -8,14 +8,6 @@ export { getJournalCode };
 
 const log = logger.child({ service: 'journal' });
 
-interface Journal {
-  code: string;
-  name: string;
-  description?: string;
-  url?: string;
-  logo?: string;
-}
-
 export const getJournal = async (): Promise<IJournal> => {
   const journalCode = getJournalCode();
   const response = await fetch(`${API_URL}/journals/${journalCode}`);

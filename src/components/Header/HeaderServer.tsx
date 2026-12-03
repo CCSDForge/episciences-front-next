@@ -22,8 +22,6 @@ import './Header.scss';
 import '@/components/SkipLink/SkipLink.scss';
 
 const logoEpisciences = '/icons/logo-text.svg';
-const logoBig = '/logos/logo-big.svg';
-const logoSmall = '/logos/logo-small.svg';
 
 type MenuItemLike = { key: string; label: string; path: string };
 

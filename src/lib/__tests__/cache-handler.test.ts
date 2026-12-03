@@ -1,5 +1,4 @@
 import { describe, it, expect, vi, beforeEach, afterEach } from 'vitest';
-import fs from 'fs';
 
 // Mock fs to provide a dummy BUILD_ID for initialize() tests
 vi.mock('fs', async () => {

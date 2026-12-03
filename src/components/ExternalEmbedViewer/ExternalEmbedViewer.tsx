@@ -66,5 +66,3 @@ export function ExternalEmbedViewer({
     </div>
   );
 }
-
-export default ExternalEmbedViewer;

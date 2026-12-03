@@ -54,7 +54,7 @@ const persistConfig = {
 // Create store with conditional persistence
 const persistedReducer = isClient ? persistReducer(persistConfig, rootReducer) : rootReducer;
 
-export const store = configureStore({
+const store = configureStore({
   // @ts-ignore - Temporarily ignore type issues with redux-persist
   reducer: persistedReducer,
   // @ts-ignore - Temporarily ignore type issues with middleware concatenation
