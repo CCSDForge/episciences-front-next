@@ -24,7 +24,7 @@ son mode de vie. »
 Le CCSD s’engage à prendre les moyens nécessaires afin de donner accès, dans un délai raisonnable, aux informations et
 fonctionnalités recherchées par la personne handicapée, que le contenu fasse l’objet d’une dérogation ou non.
 
-Le CCSD invite les personnes qui rencontreraient des difficultés à le contacter à accessibilite@ccsd.cnrs.fr afin
+Episciences invite les personnes qui rencontreraient des difficultés à le contacter à l’adresse [a11y@episciences.org](mailto:a11y@episciences.org) afin
 qu’une assistance puisse être apportée (alternative accessible, information et contenu donnés sous une autre forme).
 
 ## Voies de recours

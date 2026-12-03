@@ -13,6 +13,14 @@ import './Footer.scss';
 
 const logoSmall = '/logos/logo-small.svg';
 
+const INSIGHTS_URLS: Record<string, string> = {
+  fr: 'https://insights.episciences.org/fr/',
+  en: 'https://insights.episciences.org/en/',
+  es: 'https://insights.episciences.org/es/',
+};
+
+const STATUS_URL = 'https://status.episciences.org/';
+
 function resolveFooterLogoSrc(rvcode: string, journalLogo: string | undefined): string {
   try {
     const logoName = `logo-${rvcode}.svg`;
@@ -63,6 +71,7 @@ export default async function FooterServer({
       ? process.env.NEXT_PUBLIC_EPISCIENCES_DOCUMENTATION_PAGE_FR ||
         'https://doc.episciences.org/fr'
       : process.env.NEXT_PUBLIC_EPISCIENCES_DOCUMENTATION_PAGE || 'https://doc.episciences.org';
+  const insightsUrl = INSIGHTS_URLS[lang] || INSIGHTS_URLS.en;
   const partnersUrl =
     lang === 'fr' ? `${episciencesUrl}/fr/partenaires` : `${episciencesUrl}/partners`;
   const legalTermsUrl =
@@ -133,6 +142,10 @@ export default async function FooterServer({
               {t('components.footer.links.contact', translations)}
             </Link>
             <div className="footer-journal-links-journal-divider">|</div>
+            <Link href={publishingPolicyAnchor} prefetch={false} lang={lang}>
+              {t('components.footer.links.publishingPolicy', translations)}
+            </Link>
+            <div className="footer-journal-links-journal-divider">|</div>
             <Link href={`/${lang}/${PATHS.credits}`} prefetch={false} lang={lang}>
               {t('components.footer.links.credits', translations)}
             </Link>
@@ -187,6 +200,28 @@ export default async function FooterServer({
             </Link>
             <div className="footer-episciences-links-documentation-divider">|</div>
             <Link
+              href={insightsUrl}
+              prefetch={false}
+              target="_blank"
+              rel="noopener noreferrer"
+              title="Episciences Insights"
+              lang={lang}
+            >
+              {t('components.footer.links.insights', translations)}
+            </Link>
+            <div className="footer-episciences-links-documentation-divider">|</div>
+            <Link
+              href={STATUS_URL}
+              prefetch={false}
+              target="_blank"
+              rel="noopener noreferrer"
+              title="Episciences Status"
+              lang={lang}
+            >
+              {t('components.footer.links.status', translations)}
+            </Link>
+            <div className="footer-episciences-links-documentation-divider">|</div>
+            <Link
               href={partnersUrl}
               prefetch={false}
               target="_blank"
@@ -194,10 +229,6 @@ export default async function FooterServer({
               lang={lang}
             >
               {t('components.footer.links.acknowledgements', translations)}
-            </Link>
-            <div className="footer-episciences-links-documentation-divider">|</div>
-            <Link href={publishingPolicyAnchor} prefetch={false} lang={lang}>
-              {t('components.footer.links.publishingPolicy', translations)}
             </Link>
           </div>
           <div className="footer-episciences-links-legal">

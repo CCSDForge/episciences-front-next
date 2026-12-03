@@ -55,11 +55,14 @@ export type FetchedArticle = IArticle | undefined;
  * checked against the journal code reported in the payload itself. Logs a warning both when
  * access is blocked and when `journalCode` is missing (guard inactive), so a silent bypass
  * stays observable instead of failing open unnoticed.
+ *
+ * Pass `context.request` only from dynamic route handlers: it adds `referer` and `userAgent`
+ * to the blocked-access log. Never read headers from ISR pages/routes (opts them out of caching).
  */
 export function isCrossJournalAccess(
   article: Pick<IArticle, 'journalCode'>,
   journalId: string,
-  context: { route: string; resourceId: string }
+  context: { route: string; resourceId: string; request?: Request }
 ): boolean {
   if (article.journalCode === undefined) {
     log.warn('Article journalCode missing from API payload — cross-journal guard inactive', {
@@ -76,6 +79,10 @@ export function isCrossJournalAccess(
       resourceId: context.resourceId,
       articleJournalCode: article.journalCode,
       requestedJournalCode: journalId,
+      ...(context.request && {
+        referer: context.request.headers.get('referer') ?? undefined,
+        userAgent: context.request.headers.get('user-agent') ?? undefined,
+      }),
     });
     return true;
   }
@@ -572,6 +579,7 @@ export enum ARTICLE_TYPE {
   BOOK = 'book',
   BOOK_PART = 'bookpart',
   CONFERENCE = 'conferenceobject',
+  CONFERENCE_PROCEEDING = 'conferenceproceeding',
   LECTURE = 'lecture',
   OTHER = 'other',
   PRE_PRINT = 'preprint',
@@ -584,6 +592,10 @@ export const articleTypes: { labelPath: string; value: string }[] = [
   { labelPath: 'pages.articles.types.book', value: ARTICLE_TYPE.BOOK },
   { labelPath: 'pages.articles.types.bookpart', value: ARTICLE_TYPE.BOOK_PART },
   { labelPath: 'pages.articles.types.conference', value: ARTICLE_TYPE.CONFERENCE },
+  {
+    labelPath: 'pages.articles.types.conferenceproceeding',
+    value: ARTICLE_TYPE.CONFERENCE_PROCEEDING,
+  },
   { labelPath: 'pages.articles.types.lecture', value: ARTICLE_TYPE.LECTURE },
   { labelPath: 'pages.articles.types.other', value: ARTICLE_TYPE.OTHER },
   { labelPath: 'pages.articles.types.preprint', value: ARTICLE_TYPE.PRE_PRINT },
@@ -591,9 +603,14 @@ export const articleTypes: { labelPath: string; value: string }[] = [
   { labelPath: 'pages.articles.types.software', value: ARTICLE_TYPE.SOFTWARE },
 ];
 
+/**
+ * Returns the i18n key for an article type tag.
+ * Unknown non-empty tags fall back to the "other" label so a raw
+ * translation key is never displayed to the reader.
+ */
 export function getArticleTypeLabel(tag: string | undefined): string {
   if (!tag) return '';
-  return articleTypes.find(type => type.value === tag)?.labelPath ?? '';
+  return articleTypes.find(type => type.value === tag)?.labelPath ?? 'pages.articles.types.other';
 }
 
 export const getCitations = async (csl?: string): Promise<ICitation[]> => {
