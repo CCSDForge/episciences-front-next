@@ -48,15 +48,3 @@ export interface IVolumeSettingsProceeding {
   setting?: string;
   value?: string;
 }
-
-export interface Range {
-  types?: string[];
-  years: number[];
-}
-
-export interface IVolumeResponse {
-  data: IVolume[];
-  totalItems: number;
-  articlesCount?: number;
-  range?: Range;
-}

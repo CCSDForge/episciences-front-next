@@ -69,16 +69,3 @@ export const volumeTypes: { labelPath: string; value: string }[] = [
   { labelPath: 'pages.volumes.types.specialIssues', value: VOLUME_TYPE.SPECIAL_ISSUE },
   { labelPath: 'pages.volumes.types.proceedings', value: VOLUME_TYPE.PROCEEDINGS },
 ];
-
-export interface Volume {
-  id: number;
-  title: string;
-  type: VOLUME_TYPE;
-  year: number;
-  number: string;
-  description?: string;
-  coverImage?: string;
-  published: boolean;
-  createdAt: string;
-  updatedAt: string;
-}

@@ -1,7 +1,4 @@
 import { AvailableLanguage } from '@/utils/i18n';
-import { IPage } from './page';
-
-export type BoardPage = IPage;
 
 export interface IBoardMemberAffiliation {
   label: string;
@@ -29,39 +26,4 @@ export interface IBoardMember {
   website?: string;
   orcid?: string;
   picture?: string;
-}
-
-export type RawBoardMember = IBoardMember & {
-  roles: string[][];
-  assignedSections?: {
-    sid: number;
-    titles: Record<AvailableLanguage, string>;
-  }[];
-  additionalProfileInformation?: {
-    biography?: string;
-    affiliations: IBoardMemberAffiliation[];
-    socialMedias?: string;
-    webSites: string[];
-  };
-};
-
-export interface IBoard {
-  id: number;
-  title: Record<AvailableLanguage, string>;
-  description?: Record<AvailableLanguage, string>;
-  members: IBoardMember[];
-  type: string;
-  order?: number;
-  createdAt?: string;
-  updatedAt?: string;
-}
-
-export interface IBoardSection {
-  id: number;
-  title: Record<AvailableLanguage, string>;
-  description?: Record<AvailableLanguage, string>;
-  members: IBoardMember[];
-  order?: number;
-  createdAt?: string;
-  updatedAt?: string;
 }
