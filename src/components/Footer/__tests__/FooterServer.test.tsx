@@ -93,4 +93,38 @@ describe('FooterServer', () => {
 
     expect(getJournalByCode).toHaveBeenCalledWith('epijinfo');
   });
+
+  it.each([
+    ['en', 'https://insights.episciences.org/en/'],
+    ['fr', 'https://insights.episciences.org/fr/'],
+    ['es', 'https://insights.episciences.org/es/'],
+  ])(
+    'renders the Insights link for %s between Documentation and Acknowledgements with security attributes and title',
+    async (lang, expectedUrl) => {
+      vi.mocked(getJournalByCode).mockResolvedValue(undefined as never);
+
+      const { container } = render(await FooterServer({ lang, journalId: 'epijinfo' }));
+
+      const docLinks = container.querySelector('.footer-episciences-links-documentation');
+      const labels = Array.from(docLinks?.querySelectorAll('a') ?? []).map(a => a.textContent);
+      expect(labels).toEqual([
+        'components.footer.links.documentation',
+        'components.footer.links.insights',
+        'components.footer.links.status',
+        'components.footer.links.acknowledgements',
+      ]);
+
+      const insightsLink = screen.getByText('components.footer.links.insights').closest('a');
+      expect(insightsLink).toHaveAttribute('href', expectedUrl);
+      expect(insightsLink).toHaveAttribute('target', '_blank');
+      expect(insightsLink).toHaveAttribute('rel', 'noopener noreferrer');
+      expect(insightsLink).toHaveAttribute('title', 'Episciences Insights');
+
+      const statusLink = screen.getByText('components.footer.links.status').closest('a');
+      expect(statusLink).toHaveAttribute('href', 'https://status.episciences.org/');
+      expect(statusLink).toHaveAttribute('target', '_blank');
+      expect(statusLink).toHaveAttribute('rel', 'noopener noreferrer');
+      expect(statusLink).toHaveAttribute('title', 'Episciences Status');
+    }
+  );
 });

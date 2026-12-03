@@ -159,6 +159,8 @@
         "rss": "RSS",
         "atom": "Atom",
         "documentation": "Documentation",
+        "insights": "Analyse de données",
+        "status": "État des services",
         "journals": "Revues",
         "acknowledgements": "Remerciements",
         "publishingPolicy": "Politique de publication",

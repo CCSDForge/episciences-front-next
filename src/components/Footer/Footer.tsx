@@ -7,6 +7,14 @@ import { useAppSelector } from '@/hooks/store';
 import { PATHS } from '@/config/paths';
 import './Footer.scss';
 
+const INSIGHTS_URLS: Record<string, string> = {
+  fr: 'https://insights.episciences.org/fr/',
+  en: 'https://insights.episciences.org/en/',
+  es: 'https://insights.episciences.org/es/',
+};
+
+const STATUS_URL = 'https://status.episciences.org/';
+
 export default function Footer(): React.JSX.Element {
   const { t } = useTranslation();
 
@@ -46,6 +54,8 @@ export default function Footer(): React.JSX.Element {
     language === 'fr'
       ? process.env.NEXT_PUBLIC_EPISCIENCES_DOCUMENTATION_PAGE_FR!
       : process.env.NEXT_PUBLIC_EPISCIENCES_DOCUMENTATION_PAGE!;
+
+  const getInsightsLink = (): string => INSIGHTS_URLS[language] || INSIGHTS_URLS.en;
 
   const getAcknowledgementsLink = (): string =>
     language === 'fr'
@@ -142,6 +152,26 @@ export default function Footer(): React.JSX.Element {
               rel="noopener noreferrer"
             >
               {t('components.footer.links.documentation')}
+            </Link>
+            <div className="footer-episciences-links-documentation-divider">|</div>
+            <Link
+              href={getInsightsLink()}
+              prefetch={false}
+              target="_blank"
+              rel="noopener noreferrer"
+              title="Episciences Insights"
+            >
+              {t('components.footer.links.insights')}
+            </Link>
+            <div className="footer-episciences-links-documentation-divider">|</div>
+            <Link
+              href={STATUS_URL}
+              prefetch={false}
+              target="_blank"
+              rel="noopener noreferrer"
+              title="Episciences Status"
+            >
+              {t('components.footer.links.status')}
             </Link>
             <div className="footer-episciences-links-documentation-divider">|</div>
             <Link
