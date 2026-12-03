@@ -20,45 +20,6 @@ export interface JournalConfig {
 const configCache = new Map<string, JournalConfig>();
 
 /**
- * In-memory cache for journals list
- * Loaded once and reused to avoid repeated file reads
- */
-let journalsListCache: string[] | null = null;
-
-/**
- * Get the list of journals from journals.txt
- * Uses in-memory cache to avoid repeated file reads
- * (Server-side only)
- */
-export function getJournalsList(): string[] {
-  if (typeof window !== 'undefined') return [];
-
-  // Return cached list if available
-  if (journalsListCache !== null) {
-    return journalsListCache;
-  }
-
-  try {
-    const fs = require('node:fs');
-    const journalsPath = path.join(process.cwd(), 'external-assets/journals.txt');
-    const content = fs.readFileSync(journalsPath, 'utf-8');
-    const journals = content
-      .split('\n')
-      .map((j: string) => j.trim())
-      .filter(Boolean);
-
-    // Cache the result
-    journalsListCache = journals;
-    return journals;
-  } catch (error) {
-    log.warn('Could not read journals.txt', error);
-    // Cache empty array to avoid repeated failed attempts
-    journalsListCache = [];
-    return [];
-  }
-}
-
-/**
  * Load journal-specific configuration from external-assets/.env.local.<code>
  * Uses in-memory cache to avoid repeated file reads
  * (Server-side only)

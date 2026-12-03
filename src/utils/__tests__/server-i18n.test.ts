@@ -1,6 +1,6 @@
 import { describe, it, expect, vi, afterEach } from 'vitest';
 import { promises as fs } from 'node:fs';
-import { t, hasMultipleLanguages, getLocalePaths, getServerTranslations } from '../server-i18n';
+import { t, getServerTranslations } from '../server-i18n';
 
 describe('server-i18n t()', () => {
   const translations = {
@@ -28,13 +28,6 @@ describe('server-i18n t()', () => {
 
   it('leaves unmatched placeholders untouched', () => {
     expect(t('withParams', translations, {})).toBe('Hello {{name}}');
-  });
-});
-
-describe('server-i18n hasMultipleLanguages / getLocalePaths', () => {
-  it('reflects the configured availableLanguages (defaults to en+fr)', () => {
-    expect(hasMultipleLanguages()).toBe(true);
-    expect(getLocalePaths()).toEqual(['en', 'fr']);
   });
 });
 

@@ -15,30 +15,10 @@ export interface IAuthor {
   count: number;
 }
 
-export interface IAuthorArticle {
-  id: number;
-  title: string;
-  publicationDate: string;
-  doi?: string;
-}
-
-export type RawAuthorArticle = {
-  paperid: number;
-  paper_title_t: string[];
-  publication_date_tdate: string;
-  doi_s?: string;
-  version_td?: number;
-};
-
 export interface PaginatedResponseWithAuthorsRange<T> {
   'hydra:member': T[];
   'hydra:totalItems': number;
   'hydra:range'?: Record<string, number>;
-}
-
-export interface PaginatedResponse<T> {
-  'hydra:member': T[];
-  'hydra:totalItems': number;
 }
 
 /**
@@ -48,16 +28,6 @@ const authorTransformer = (author: IFacetAuthor): IAuthor => ({
   id: author['@id'],
   name: author['values']['name'],
   count: author['values']['count'],
-});
-
-/**
- * Transformer pour convertir les données brutes d'articles d'auteur en format standardisé
- */
-const authorArticleTransformer = (article: RawAuthorArticle): IAuthorArticle => ({
-  id: article['paperid'],
-  title: article['paper_title_t'][0],
-  publicationDate: article['publication_date_tdate'],
-  doi: article['doi_s'],
 });
 
 export async function fetchAuthors({
@@ -118,49 +88,6 @@ export async function fetchAuthors({
       data: [],
       totalItems: 0,
       rvcode,
-    };
-  }
-}
-
-export async function fetchAuthorArticles({
-  rvcode,
-  fullname,
-}: {
-  rvcode: string;
-  fullname: string;
-}): Promise<{ data: IAuthorArticle[]; totalItems: number }> {
-  try {
-    // Construction de l'URL comme dans la version originale
-    const endpoint = `browse/authors-search/${fullname}?pagination=false&code=${rvcode}`;
-
-    const apiRoot = getJournalApiUrl(rvcode);
-
-    // Utiliser le helper API
-    const response = await apiCall<PaginatedResponse<RawAuthorArticle>>(endpoint, {
-      apiRoot,
-      headers: {
-        Accept: 'application/ld+json',
-      },
-    });
-
-    const byPaperId = new Map<number, RawAuthorArticle>();
-    for (const article of response['hydra:member']) {
-      const existing = byPaperId.get(article.paperid);
-      if (!existing || (article.version_td ?? 0) > (existing.version_td ?? 0)) {
-        byPaperId.set(article.paperid, article);
-      }
-    }
-    const data = Array.from(byPaperId.values()).map(authorArticleTransformer);
-
-    return {
-      data,
-      totalItems: data.length,
-    };
-  } catch (error) {
-    log.error('Error fetching author articles:', error);
-    return {
-      data: [],
-      totalItems: 0,
     };
   }
 }

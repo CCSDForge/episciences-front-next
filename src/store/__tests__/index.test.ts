@@ -1,5 +1,5 @@
 import { describe, it, expect } from 'vitest';
-import store, { persistor, useAppDispatch, useAppSelector } from '../index';
+import store, { useAppDispatch, useAppSelector } from '../index';
 import { setSearch } from '../features/search/search.slice';
 
 describe('store/index', () => {
@@ -13,10 +13,6 @@ describe('store/index', () => {
   it('dispatches actions through the real store', () => {
     store.dispatch(setSearch('graph theory'));
     expect((store.getState() as any).searchReducer.search).toBe('graph theory');
-  });
-
-  it('creates a persistor on the client (window is defined in tests)', () => {
-    expect(persistor).not.toBeNull();
   });
 
   it('exposes typed dispatch/selector hooks', () => {

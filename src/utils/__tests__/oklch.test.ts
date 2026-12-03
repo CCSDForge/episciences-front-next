@@ -6,7 +6,6 @@ import {
   toHex,
   compositeOver,
   rgbToOklch,
-  oklchToRgb,
   oklchToSrgbClamped,
   withLightness,
 } from '../oklch';
@@ -157,14 +156,6 @@ describe('oklch', () => {
 
     it('returns null when neither parser matches', () => {
       expect(parseColor('not-a-color')).toBeNull();
-    });
-  });
-
-  describe('oklchToRgb (unclamped)', () => {
-    it('can return out-of-gamut channels', () => {
-      const rgb = oklchToRgb({ l: 0.9, c: 0.4, h: 30 });
-      const outOfGamut = rgb.r < 0 || rgb.r > 255 || rgb.g < 0 || rgb.g > 255 || rgb.b < 0 || rgb.b > 255;
-      expect(outOfGamut).toBe(true);
     });
   });
 });

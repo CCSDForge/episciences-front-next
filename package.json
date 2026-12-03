@@ -19,7 +19,7 @@
     "lint": "eslint .",
     "typecheck": "tsc --noEmit",
     "knip": "knip",
-    "knip:production": "knip --production --include dependencies,unlisted,binaries",
+    "knip:production": "knip --production",
     "format": "prettier --write .",
     "format:check": "prettier --check .",
     "test": "vitest",

@@ -175,17 +175,6 @@ function oklchToLinearRgb(c: Oklch): { r: number; g: number; b: number } {
   return oklabToLinearRgb(c.l, a, b);
 }
 
-/** Direct conversion — the result may fall outside the sRGB gamut (channels <0 or >1). */
-export function oklchToRgb(c: Oklch): Rgb {
-  const linear = oklchToLinearRgb(c);
-  const rgb = {
-    r: linearToSrgb(linear.r) * 255,
-    g: linearToSrgb(linear.g) * 255,
-    b: linearToSrgb(linear.b) * 255,
-  };
-  return c.a === undefined ? rgb : { ...rgb, a: c.a };
-}
-
 function isInGamut(linear: { r: number; g: number; b: number }, eps = 1e-4): boolean {
   return (
     linear.r >= -eps &&

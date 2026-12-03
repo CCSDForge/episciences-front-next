@@ -89,7 +89,10 @@ if (isClient) {
 }
 
 // Only create persistor on client side
-export const persistor = isClient ? persistStore(store) : null;
+// Start redux-persist on the client (rehydrates and subscribes the persisted slices)
+if (isClient) {
+  persistStore(store);
+}
 
 export type AppDispatch = typeof store.dispatch;
 export type AppState = ReturnType<typeof store.getState>;

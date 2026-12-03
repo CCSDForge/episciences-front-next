@@ -1,9 +1,5 @@
 import { describe, it, expect } from 'vitest';
-import {
-  getContrastRatio,
-  generateAccessibleColorVariants,
-  generateJournalPalettes,
-} from '../colorContrast';
+import { getContrastRatio, ensureContrast, generateJournalPalettes } from '../colorContrast';
 import { parseHex, rgbToOklch } from '../oklch';
 import { legacyEnsureContrast } from './fixtures/colorContrast.legacy';
 import { JOURNAL_BRAND_COLORS } from './fixtures/journal-brand-colors';
@@ -13,7 +9,7 @@ import { JOURNAL_BRAND_COLORS } from './fixtures/journal-brand-colors';
 // strategy (OKLCH bisection vs. legacy step-based darken/lighten), not the
 // unrelated luminance-formula fix.
 const ROLES: ReadonlyArray<{
-  key: keyof ReturnType<typeof generateAccessibleColorVariants>;
+  key: string;
   background: string;
   targetRatio: number;
 }> = [
@@ -31,10 +27,11 @@ describe('reference palette (64 real journal brand colors) — light mode regres
   it.each(JOURNAL_BRAND_COLORS)(
     '%s: every new light-mode variant meets its WCAG target (never regresses)',
     color => {
-      const variants = generateAccessibleColorVariants(color);
-
-      for (const { key, background, targetRatio } of ROLES) {
-        const newRatio = getContrastRatio(variants[key] as string, background);
+      for (const { background, targetRatio } of ROLES) {
+        const newRatio = getContrastRatio(
+          ensureContrast(color, background, targetRatio),
+          background
+        );
 
         // The actual accessibility contract: the new bisection search must reach
         // the target for all 64 real brand colors, same as the old algorithm's
@@ -62,8 +59,9 @@ describe('reference palette (64 real journal brand colors) — light mode regres
     // A near-black, near-white and mid-gray brand are all already compliant against
     // the roles that target white/gray backgrounds at AA — they must not move.
     for (const color of ['#000000', '#242021', '#711517']) {
-      const variants = generateAccessibleColorVariants(color);
-      expect(variants.primary).toBe(color);
+      for (const { background, targetRatio } of ROLES.filter(r => r.background !== '#333333')) {
+        expect(ensureContrast(color, background, targetRatio)).toBe(color);
+      }
     }
   });
 });

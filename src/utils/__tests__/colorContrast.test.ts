@@ -1,10 +1,5 @@
 import { describe, it, expect } from 'vitest';
-import {
-  getContrastRatio,
-  ensureContrast,
-  generateAccessibleColorVariants,
-  getContrastingTextColor,
-} from '../colorContrast';
+import { getContrastRatio, ensureContrast, getContrastingTextColor } from '../colorContrast';
 
 describe('colorContrast utils', () => {
   describe('getContrastRatio', () => {
@@ -126,55 +121,6 @@ describe('colorContrast utils', () => {
       const result = ensureContrast('oklch(0.9 0.05 250)', '#ffffff', 4.5);
       const ratio = getContrastRatio(result, '#ffffff');
       expect(ratio).toBeGreaterThanOrEqual(4.5);
-    });
-  });
-
-  describe('generateAccessibleColorVariants', () => {
-    const variants = generateAccessibleColorVariants('#c0392b'); // Episciences red
-
-    it('returns an object with the primary color unchanged', () => {
-      expect(variants.primary).toBe('#c0392b');
-    });
-
-    it('primaryTextOnWhite meets WCAG AA (4.5:1) on white', () => {
-      const ratio = getContrastRatio(variants.primaryTextOnWhite, '#ffffff');
-      expect(ratio).toBeGreaterThanOrEqual(4.5);
-    });
-
-    it('primaryTextOnWhiteAAA meets WCAG AAA (7:1) on white', () => {
-      const ratio = getContrastRatio(variants.primaryTextOnWhiteAAA, '#ffffff');
-      expect(ratio).toBeGreaterThanOrEqual(7);
-    });
-
-    it('primaryLargeTextOnWhite meets large text threshold (3:1) on white', () => {
-      const ratio = getContrastRatio(variants.primaryLargeTextOnWhite, '#ffffff');
-      expect(ratio).toBeGreaterThanOrEqual(3);
-    });
-
-    it('focusOnPrimary is white (hardcoded)', () => {
-      expect(variants.focusOnPrimary).toBe('#ffffff');
-    });
-
-    it('focusOnDark is white (hardcoded)', () => {
-      expect(variants.focusOnDark).toBe('#ffffff');
-    });
-
-    it('returns all expected keys', () => {
-      const expectedKeys = [
-        'primary',
-        'primaryTextOnWhite',
-        'primaryTextOnWhiteAAA',
-        'primaryLargeTextOnWhite',
-        'primaryTextOnLightGray',
-        'primaryTextOnDark',
-        'primaryBorder',
-        'focusOnWhite',
-        'focusOnPrimary',
-        'focusOnDark',
-      ];
-      for (const key of expectedKeys) {
-        expect(variants).toHaveProperty(key);
-      }
     });
   });
 

@@ -148,41 +148,6 @@ export function ensureContrast(
 }
 
 /**
- * Generate accessible color variants for multi-tenant theming
- * @param primaryColor - Journal's primary color (hex)
- * @returns Object with accessible color variants
- */
-export function generateAccessibleColorVariants(primaryColor: string) {
-  return {
-    // Original primary (for backgrounds)
-    primary: primaryColor,
-
-    // Text on white background (WCAG AA - 4.5:1)
-    primaryTextOnWhite: ensureContrast(primaryColor, '#ffffff', 4.5),
-
-    // Text on white background (WCAG AAA - 7:1)
-    primaryTextOnWhiteAAA: ensureContrast(primaryColor, '#ffffff', 7),
-
-    // Large text on white (WCAG AA - 3:1)
-    primaryLargeTextOnWhite: ensureContrast(primaryColor, '#ffffff', 3),
-
-    // Text on light gray background
-    primaryTextOnLightGray: ensureContrast(primaryColor, '#f5f5f5', 4.5),
-
-    // Text on dark background
-    primaryTextOnDark: ensureContrast(primaryColor, '#333333', 4.5),
-
-    // For borders and UI components (WCAG AA - 3:1)
-    primaryBorder: ensureContrast(primaryColor, '#ffffff', 3),
-
-    // Focus indicators on different backgrounds (WCAG AA - 3:1 for UI components)
-    focusOnWhite: ensureContrast(primaryColor, '#ffffff', 3),
-    focusOnPrimary: '#ffffff', // Always white on primary background
-    focusOnDark: '#ffffff', // Always white on dark backgrounds
-  };
-}
-
-/**
  * Determine if text should be black or white on a given background
  * @param backgroundColor - Background color (hex)
  * @returns '#000000' or '#ffffff'

@@ -6,17 +6,6 @@ import { logger } from '@/lib/logger';
 
 const log = logger.child({ service: 'api' });
 
-// Types génériques pour les réponses API
-export interface ApiResponse<T> {
-  'hydra:member': T[];
-  'hydra:totalItems': number;
-}
-
-export interface PaginatedResponse<T> {
-  data: T[];
-  totalItems: number;
-}
-
 // Options pour les requêtes API
 export interface ApiOptions {
   method?: 'GET' | 'POST' | 'PUT' | 'DELETE';
@@ -27,12 +16,6 @@ export interface ApiOptions {
   revalidate?: number | false;
   tags?: string[];
   apiRoot?: string;
-}
-
-// Interface pour les paramètres de pagination
-export interface PaginationParams {
-  page?: number;
-  itemsPerPage?: number;
 }
 
 // Fonction principale pour effectuer des appels API
@@ -70,49 +53,4 @@ export async function apiCall<T>(endpoint: string, options: ApiOptions = {}): Pr
     log.error(`Error calling API endpoint ${endpoint}:`, error);
     throw error;
   }
-}
-
-// Helper pour la pagination standard de l'API Hydra
-export async function fetchPaginatedResults<T, R>(
-  endpoint: string,
-  params: PaginationParams & Record<string, any> = {},
-  transformer?: (data: T) => R,
-  apiRoot?: string
-): Promise<PaginatedResponse<R | T>> {
-  // Construire les paramètres de requête pour la pagination
-  const queryParams = new URLSearchParams();
-
-  if (params.page) queryParams.append('page', params.page.toString());
-  if (params.itemsPerPage) queryParams.append('itemsPerPage', params.itemsPerPage.toString());
-
-  // Ajouter les autres paramètres
-  Object.entries(params).forEach(([key, value]) => {
-    if (key !== 'page' && key !== 'itemsPerPage' && value !== undefined && value !== null) {
-      queryParams.append(key, value.toString());
-    }
-  });
-
-  const queryString = queryParams.toString();
-  const fullEndpoint = `${endpoint}${queryString ? '?' + queryString : ''}`;
-
-  // Effectuer l'appel API
-  const response = await apiCall<ApiResponse<T>>(fullEndpoint, { apiRoot });
-
-  // Transformer les données si nécessaire
-  const data = transformer ? response['hydra:member'].map(transformer) : response['hydra:member'];
-
-  return {
-    data: data as (R | T)[],
-    totalItems: response['hydra:totalItems'],
-  };
-}
-
-// Fonction pour récupérer une ressource par ID
-export async function fetchResourceById<T>(resource: string, id: string | number): Promise<T> {
-  return apiCall<T>(`${resource}/${id}`, {});
-}
-
-// Fonction pour appliquer les transformations de données
-export function transformData<T, R>(data: T, transformer: (item: T) => R): R {
-  return transformer(data);
 }

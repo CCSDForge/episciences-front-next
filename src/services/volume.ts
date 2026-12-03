@@ -166,11 +166,6 @@ export async function fetchVolumes(params: FetchVolumesParams): Promise<FetchVol
   }
 }
 
-export const volumeTypes: { labelPath: string; value: string }[] = [
-  { labelPath: 'pages.volumes.types.specialIssues', value: VOLUME_TYPE.SPECIAL_ISSUE },
-  { labelPath: 'pages.volumes.types.proceedings', value: VOLUME_TYPE.PROCEEDINGS },
-];
-
 export async function fetchVolume(
   rvcode: string,
   vid: number,

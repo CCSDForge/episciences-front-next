@@ -24,8 +24,6 @@ const createDynamicBaseQuery =
     })(args, api, extraOptions);
   };
 
-export const createBaseQuery = createDynamicBaseQuery('application/json');
-
 export const createBaseQueryWithJsonAccept = createDynamicBaseQuery('application/json');
 
 export const createBaseQueryWithLdJsonAccept = createDynamicBaseQuery('application/ld+json');

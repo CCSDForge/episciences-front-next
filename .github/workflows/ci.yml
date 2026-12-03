@@ -56,8 +56,9 @@ jobs:
       - name: Check unused code and dependencies
         run: npm run knip
 
-      # Production code must not depend on packages listed only in devDependencies
-      - name: Check production dependencies
+      # Production-only analysis: code used only by tests is dead code too, and
+      # production code must not depend on devDependencies-only packages
+      - name: Check unused production code
         run: npm run knip:production
 
       # Run tests once with coverage (fails on test failure or threshold breach)

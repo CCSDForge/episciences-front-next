@@ -89,22 +89,3 @@ export function t(
 
   return value;
 }
-
-/**
- * Check if multiple languages are configured
- */
-export function hasMultipleLanguages(): boolean {
-  return availableLanguages.length > 1;
-}
-
-/**
- * Get all locale paths to generate for static export
- * If only one language, returns empty array (no locale prefix)
- * If multiple languages, returns all languages including default
- */
-export function getLocalePaths(): string[] {
-  if (!hasMultipleLanguages()) {
-    return [];
-  }
-  return availableLanguages;
-}

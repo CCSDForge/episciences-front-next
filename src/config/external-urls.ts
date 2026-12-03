@@ -26,8 +26,5 @@ export const SOFTWARE_HERITAGE_URL =
 export const TWITTER_URL = process.env.NEXT_PUBLIC_TWITTER_HOMEPAGE || 'https://x.com';
 export const MATHJAX_URL =
   process.env.NEXT_PUBLIC_MATHJAX_HOMEPAGE || 'https://cdnjs.cloudflare.com/ajax/libs/mathjax';
-export const ZOTERO_URL = process.env.NEXT_PUBLIC_ZOTERO_HOMEPAGE || 'https://www.zotero.org';
-export const CREATIVE_COMMONS_URL =
-  process.env.NEXT_PUBLIC_CREATIVE_COMMONS_HOMEPAGE || 'https://creativecommons.org';
 export const NAKALA_URL = process.env.NEXT_PUBLIC_NAKALA_HOMEPAGE || 'https://nakala.fr';
 export const NAKALA_API_URL = process.env.NEXT_PUBLIC_NAKALA_API_URL || 'https://api.nakala.fr';
