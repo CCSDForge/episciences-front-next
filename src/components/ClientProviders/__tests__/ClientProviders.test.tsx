@@ -171,6 +171,33 @@ describe('ClientProviders', () => {
       expect(screen.getByText('Content')).toBeInTheDocument();
     });
 
+    it('syncs <html lang> with initialLanguage', () => {
+      document.documentElement.lang = 'en';
+      const { rerender } = render(
+        <ClientProviders initialLanguage="fr">
+          <div>Content</div>
+        </ClientProviders>
+      );
+      expect(document.documentElement.lang).toBe('fr');
+
+      rerender(
+        <ClientProviders initialLanguage="es">
+          <div>Content</div>
+        </ClientProviders>
+      );
+      expect(document.documentElement.lang).toBe('es');
+    });
+
+    it('leaves <html lang> untouched without initialLanguage', () => {
+      document.documentElement.lang = 'en';
+      render(
+        <ClientProviders>
+          <div>Content</div>
+        </ClientProviders>
+      );
+      expect(document.documentElement.lang).toBe('en');
+    });
+
     it('accepts initialJournal prop', () => {
       const mockJournal = {
         id: 1,
