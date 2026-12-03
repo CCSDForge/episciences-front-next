@@ -85,6 +85,14 @@ const ClientProviders: React.FC<ClientProvidersProps> = ({
     if (journalConfig) store.dispatch(setJournalConfig(journalConfig));
   }, [initialLang, initialLanguage, initialJournal, apiEndpoint, journalConfig]);
 
+  // Keep <html lang> in sync (WCAG 3.1.1). The root layout renders a static
+  // default because reading headers() there would force dynamic rendering of ISR pages.
+  useEffect(() => {
+    if (initialLanguage && document.documentElement.lang !== initialLanguage) {
+      document.documentElement.lang = initialLanguage;
+    }
+  }, [initialLanguage]);
+
   return (
     <Provider store={store}>
       <I18nextProvider i18n={i18nInstance}>
