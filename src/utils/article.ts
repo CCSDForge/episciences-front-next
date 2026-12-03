@@ -619,30 +619,32 @@ export const getCitations = async (csl?: string): Promise<ICitation[]> => {
   }
 
   try {
-    // Dynamically import citation-js only when needed (client-side)
-    const citationModule = await import('citation-js');
+    // Dynamically import citation-js only when needed (client-side).
+    // Cite and the CSL plugin must come from the same @citation-js/core instance,
+    // otherwise custom templates registered below are invisible to Cite.
+    const [coreModule, , { AMS_CSL, IEEE_CSL, MLA_CSL }] = await Promise.all([
+      import('@citation-js/core'),
+      import('@citation-js/plugin-csl'),
+      import('@/config/csl-styles'),
+    ]);
 
-    // Try different ways to access Cite - check if it's a valid constructor
-    const Cite = citationModule.Cite || citationModule.default || citationModule;
+    const { Cite, plugins } = coreModule;
 
     if (typeof Cite !== 'function') {
-      log.error('[getCitations] citation-js module loaded incorrectly:', citationModule);
+      log.error('[getCitations] @citation-js/core module loaded incorrectly:', coreModule);
       throw new Error('Failed to load citation-js Cite constructor');
     }
 
-    // Register plugins
-    await import('@citation-js/plugin-csl');
-
-    // Register custom CSL templates (IEEE, AMS, and MLA are not bundled in plugin-csl)
-    const [{ AMS_CSL, IEEE_CSL, MLA_CSL }, coreModule] = await Promise.all([
-      import('@/config/csl-styles'),
-      import('@citation-js/core') as Promise<any>,
-    ]);
-    const cslTemplates = coreModule.plugins?.config?.get('@csl')?.templates;
-    if (cslTemplates) {
-      if (!cslTemplates.has('ams')) cslTemplates.add('ams', AMS_CSL);
-      if (!cslTemplates.has('ieee')) cslTemplates.add('ieee', IEEE_CSL);
-      if (!cslTemplates.has('mla')) cslTemplates.add('mla', MLA_CSL);
+    // Register custom CSL styles (IEEE, AMS, and MLA are not bundled in plugin-csl).
+    // The registry is `styles` since @citation-js/plugin-csl 0.9 (`templates` before).
+    const cslConfig = plugins?.config?.get('@csl');
+    const cslStyles = cslConfig?.styles ?? cslConfig?.templates;
+    if (cslStyles) {
+      if (!cslStyles.has('ams')) cslStyles.add('ams', AMS_CSL);
+      if (!cslStyles.has('ieee')) cslStyles.add('ieee', IEEE_CSL);
+      if (!cslStyles.has('mla')) cslStyles.add('mla', MLA_CSL);
+    } else {
+      log.warn('[getCitations] CSL style registry not found; custom styles unavailable');
     }
 
     // Parse CSL data - it might be a JSON string, so try to parse it

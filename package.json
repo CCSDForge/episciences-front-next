@@ -33,7 +33,6 @@
     "@citation-js/core": "^0.7.21",
     "@citation-js/plugin-csl": "^0.7.22",
     "better-react-mathjax": "^2.0.3",
-    "citation-js": "^0.7.22",
     "focus-trap-react": "^11.0.6",
     "he": "^1.2.0",
     "i18next": "^26.7.2",
