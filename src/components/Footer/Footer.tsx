@@ -103,6 +103,10 @@ export default function Footer(): React.JSX.Element {
               </Link>
             )}
             <div className="footer-journal-links-journal-divider">|</div>
+            <Link href={getPublishingPolicyAnchor()} prefetch={false}>
+              {t('components.footer.links.publishingPolicy')}
+            </Link>
+            <div className="footer-journal-links-journal-divider">|</div>
             <Link href={PATHS.credits} prefetch={false}>
               {t('components.footer.links.credits')}
             </Link>
@@ -147,10 +151,6 @@ export default function Footer(): React.JSX.Element {
               rel="noopener noreferrer"
             >
               {t('components.footer.links.acknowledgements')}
-            </Link>
-            <div className="footer-episciences-links-documentation-divider">|</div>
-            <Link href={getPublishingPolicyAnchor()} prefetch={false}>
-              {t('components.footer.links.publishingPolicy')}
             </Link>
           </div>
           <div className="footer-episciences-links-legal">
