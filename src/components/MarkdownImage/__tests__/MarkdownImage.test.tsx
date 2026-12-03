@@ -1,5 +1,5 @@
 import { render } from '@testing-library/react';
-import { afterEach, describe, expect, it, vi } from 'vitest';
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import MarkdownImage from '../MarkdownImage';
 
 let storeRvcode: string | undefined;
@@ -21,6 +21,12 @@ const renderSrc = (src: string): string | null =>
     .getAttribute('src');
 
 describe('MarkdownImage', () => {
+  // Neutralise NEXT_PUBLIC_JOURNAL_RVCODE so tests don't depend on the shell env
+  // (e.g. `make test` exports every variable from .env.local).
+  beforeEach(() => {
+    vi.stubEnv('NEXT_PUBLIC_JOURNAL_RVCODE', '');
+  });
+
   afterEach(() => {
     storeRvcode = undefined;
     vi.unstubAllEnvs();

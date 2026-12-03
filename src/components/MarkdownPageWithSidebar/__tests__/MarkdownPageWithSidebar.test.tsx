@@ -1,5 +1,5 @@
 import { render, screen, fireEvent, waitFor } from '@testing-library/react';
-import { describe, it, expect, vi, beforeEach } from 'vitest';
+import { describe, it, expect, vi, beforeEach, afterEach } from 'vitest';
 import MarkdownPageWithSidebar from '../MarkdownPageWithSidebar';
 import { BreadcrumbItem } from '@/utils/breadcrumbs';
 
@@ -281,6 +281,16 @@ Content for section 2
   });
 
   describe('image URL resolution', () => {
+    // Neutralise NEXT_PUBLIC_JOURNAL_RVCODE so tests don't depend on the shell env
+    // (e.g. `make test` exports every variable from .env.local).
+    beforeEach(() => {
+      vi.stubEnv('NEXT_PUBLIC_JOURNAL_RVCODE', '');
+    });
+
+    afterEach(() => {
+      vi.unstubAllEnvs();
+    });
+
     // next/image's real loader rewrites `src` to `/_next/image?url=<encoded>&...`,
     // so assert on the encoded target URL it was given rather than an exact match.
     it('rewrites journal-relative "/public/" image paths through getMarkdownImageURL', async () => {
