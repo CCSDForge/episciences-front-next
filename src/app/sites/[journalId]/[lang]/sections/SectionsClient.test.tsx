@@ -1,4 +1,4 @@
-import { render, screen, waitFor } from '@testing-library/react';
+import { render, screen, waitFor, fireEvent } from '@testing-library/react';
 import { describe, it, expect, vi, beforeEach } from 'vitest';
 import { useRouter, useSearchParams } from 'next/navigation';
 import SectionsClient from './SectionsClient';
@@ -131,7 +131,7 @@ describe('SectionsClient', () => {
     );
 
     const nextButton = screen.getByLabelText('components.pagination.next');
-    nextButton.click();
+    fireEvent.click(nextButton);
 
     expect(mockPush).toHaveBeenCalledWith('/sections?page=2');
     expect(scrollToSpy).toHaveBeenCalledWith({ top: 0, behavior: 'smooth' });

@@ -47,14 +47,16 @@ const initialAuthorsData = { items: mockAuthors, totalItems: 2 };
 
 describe('AuthorsClient', () => {
   beforeEach(() => {
-    vi.mocked(fetchAuthors).mockResolvedValue({
-      data: mockAuthors,
-      totalItems: 2,
-    } as any);
+    // AuthorsClient refetches on mount even with initialAuthorsData. Keep that request
+    // pending by default so synchronous tests don't get a state update after they finish
+    // (React "not wrapped in act" warning). Tests that need the fetch to resolve override it.
+    vi.mocked(fetchAuthors).mockReturnValue(new Promise(() => {}) as any);
     vi.mocked(useSearchParams).mockReturnValue(new URLSearchParams() as any);
   });
 
   it('renders authors from initialAuthorsData without a loader', async () => {
+    vi.mocked(fetchAuthors).mockResolvedValue({ data: mockAuthors, totalItems: 2 } as any);
+
     render(
       <AuthorsClient
         initialPage={1}
@@ -169,6 +171,8 @@ describe('AuthorsClient', () => {
   });
 
   it('expands an author card and shows the details sidebar, then closes it', async () => {
+    vi.mocked(fetchAuthors).mockResolvedValue({ data: mockAuthors, totalItems: 2 } as any);
+
     render(
       <AuthorsClient
         initialPage={1}

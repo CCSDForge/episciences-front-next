@@ -7,6 +7,12 @@ import PreviewSection from '../PreviewSection';
 import CollapsibleSectionWrapper from '../CollapsibleSectionWrapper';
 import SidebarCollapsibleWrapper from '../SidebarCollapsibleWrapper';
 
+// Components under test render <Link>, which calls useTranslation(); provide a
+// stub so react-i18next doesn't warn about a missing i18next instance.
+vi.mock('react-i18next', () => ({
+  useTranslation: () => ({ t: (key: string) => key, i18n: { language: 'en' } }),
+}));
+
 describe('ClassificationsSection', () => {
   it('renders a link per classification with code and label', () => {
     render(

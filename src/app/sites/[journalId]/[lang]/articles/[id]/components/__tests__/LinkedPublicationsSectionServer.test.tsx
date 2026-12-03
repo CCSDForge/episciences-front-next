@@ -1,9 +1,15 @@
 import { render, screen } from '@testing-library/react';
-import { describe, it, expect } from 'vitest';
+import { describe, it, expect, vi } from 'vitest';
 import LinkedPublicationsSectionServer from '../LinkedPublicationsSectionServer';
 import { INTER_WORK_RELATIONSHIP, LINKED_PUBLICATION_IDENTIFIER_TYPE } from '@/utils/article';
 import { Translations } from '@/utils/server-i18n';
 import { RepositoryPreview } from '@/types/repository-preview';
+
+// Components under test render <Link>, which calls useTranslation(); provide a
+// stub so react-i18next doesn't warn about a missing i18next instance.
+vi.mock('react-i18next', () => ({
+  useTranslation: () => ({ t: (key: string) => key, i18n: { language: 'en' } }),
+}));
 
 const translations: Translations = {
   pages: {

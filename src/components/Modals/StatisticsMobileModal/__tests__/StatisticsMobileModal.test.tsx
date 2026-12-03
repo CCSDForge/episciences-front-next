@@ -9,10 +9,11 @@ import footerReducer from '@/store/features/footer/footer.slice';
 // --- Mocks ---
 
 vi.mock('@/components/icons', () => ({
-  CloseBlackIcon: ({ onClick, ariaLabel }: any) => (
-    <button data-testid="close-icon" onClick={onClick} aria-label={ariaLabel}>
+  // Rendered inside the modal's close <button>; clicks bubble up to it.
+  CloseBlackIcon: ({ ariaLabel }: any) => (
+    <span data-testid="close-icon" aria-label={ariaLabel}>
       ×
-    </button>
+    </span>
   ),
   CaretUpGreyIcon: ({ onClick }: any) => (
     <button type="button" data-testid="caret-up" onClick={onClick} />

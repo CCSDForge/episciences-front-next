@@ -4,6 +4,12 @@ import { vi } from 'vitest';
 import ArticleDetailsServer from '../ArticleDetailsServer';
 import { IArticle } from '@/types/article';
 
+// Components under test render <Link>, which calls useTranslation(); provide a
+// stub so react-i18next doesn't warn about a missing i18next instance.
+vi.mock('react-i18next', () => ({
+  useTranslation: () => ({ t: (key: string) => key, i18n: { language: 'en' } }),
+}));
+
 vi.mock('next/navigation', () => ({
   useParams: vi.fn(() => ({})),
   usePathname: vi.fn(() => '/articles/1'),
