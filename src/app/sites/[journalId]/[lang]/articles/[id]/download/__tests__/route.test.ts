@@ -1,3 +1,4 @@
+// @vitest-environment node
 import { describe, it, expect, vi, beforeEach } from 'vitest';
 import { NextRequest } from 'next/server';
 
@@ -91,6 +92,30 @@ describe('GET /articles/[id]/download', () => {
 
     expect(res.status).toBe(404);
     expect(global.fetch).not.toHaveBeenCalled();
+  });
+
+  it('logs referer and user agent when cross-journal access is blocked', async () => {
+    const { logger } = await import('@/lib/logger');
+    vi.mocked(fetchArticle).mockResolvedValueOnce({
+      id: 18632,
+      journalCode: 'fajpc',
+      title: 'Some article',
+    } as never);
+
+    const request = new NextRequest('http://localhost/sites/lmcs/fr/articles/18632/download', {
+      headers: { referer: 'https://example.org/page', 'user-agent': 'TestBot/1.0' },
+    });
+    const { GET } = await import('../route');
+    await GET(request, makeContext('lmcs', '18632'));
+
+    expect(logger.warn).toHaveBeenCalledWith('Cross-journal article access blocked', {
+      route: 'download',
+      resourceId: '18632',
+      articleJournalCode: 'fajpc',
+      requestedJournalCode: 'lmcs',
+      referer: 'https://example.org/page',
+      userAgent: 'TestBot/1.0',
+    });
   });
 
   it('serves the PDF when the article belongs to the requested journal', async () => {

@@ -14,7 +14,7 @@ const errorHeaders = {
 };
 
 export async function GET(
-  _request: NextRequest,
+  request: NextRequest,
   { params }: { params: Promise<{ journalId: string; lang: AvailableLanguage; id: string }> }
 ) {
   const { journalId, id } = await params;
@@ -40,7 +40,7 @@ export async function GET(
     return new NextResponse('Article not found', { status: 404, headers: errorHeaders });
   }
 
-  if (isCrossJournalAccess(article, journalId, { route: 'preview', resourceId: id })) {
+  if (isCrossJournalAccess(article, journalId, { route: 'preview', resourceId: id, request })) {
     return new NextResponse('Article not found', { status: 404, headers: errorHeaders });
   }
 
