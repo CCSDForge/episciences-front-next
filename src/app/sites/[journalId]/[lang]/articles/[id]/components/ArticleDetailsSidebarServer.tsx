@@ -14,7 +14,7 @@ import ShareDropdown from './ShareDropdown';
 import SidebarCollapsibleWrapper from './SidebarCollapsibleWrapper';
 import DownloadArticleButton from '@/components/DownloadArticleButton/DownloadArticleButton';
 
-import '@/components/Sidebars/ArticleDetailsSidebar/ArticleDetailsSidebar.scss';
+import './ArticleDetailsSidebar.scss';
 
 interface ArticleDetailsSidebarServerProps {
   readonly article: IArticle;
