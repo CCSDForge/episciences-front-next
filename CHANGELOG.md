@@ -28,7 +28,7 @@ Usually the right type is clear. Three of them cause the most questions:
 - **GitHub Issue Forms & Templates**: Added interactive GitHub issue forms and a documentation request template (`.github/ISSUE_TEMPLATE/`) to streamline bug reporting and feature requests.
 - **Journal Support**: Added `mscs` to generated journal configurations.
 - **Public URLs Specification**: Added `docs/PUBLIC_URLS.md` specifying canonical public URL routes, aliases, and redirect rules.
-- **Recommended Articles on Article Pages**: Added a collapsible "Recommended articles" block to the article sidebar listing up to 5 random articles from the same volume (the current one excluded), fetched server-side in parallel with the other article data. The block is hidden when the volume has no other article. The sidebar collapsible wrapper now links its toggle to the content with `aria-controls` and keeps its caret decorative.
+- **Recommended Articles on Article Pages**: Added a collapsible "Recommended articles" block to the article sidebar listing up to 5 random articles from the same volume (the current one excluded). Titles come from a single search API request filtered on the volume (one short attempt, cached and tagged `volume-{vid}`), so the block never holds the article page back. The random pick is made when the page is generated and stays fixed until the page is revalidated. The block is hidden when the volume has no other article or the search request fails. The sidebar collapsible wrapper now links its toggle to the content with `aria-controls` and keeps its caret decorative.
 
 ### Changed
 

@@ -1,96 +1,151 @@
 import { describe, it, expect, vi, beforeEach } from 'vitest';
 import {
-  pickRandomPaperIds,
+  pickRandom,
   fetchRecommendedArticles,
   MAX_RECOMMENDED_ARTICLES,
 } from '../recommendedArticles';
 import { IVolume } from '@/types/volume';
 
-const mockFetchArticle = vi.fn();
-vi.mock('@/services/article', () => ({
-  fetchArticle: (...args: unknown[]) => mockFetchArticle(...args),
+const mockFetchWithRetry = vi.fn();
+vi.mock('@/utils/fetch-with-retry', () => ({
+  fetchWithRetry: (...args: unknown[]) => mockFetchWithRetry(...args),
+}));
+vi.mock('@/utils/env-loader', () => ({
+  getJournalApiUrl: (rvcode: string) => `https://api.test/${rvcode}`,
 }));
 
-const volumeWith = (ids: number[]): IVolume =>
+/** Volume whose papers have docid = paperid + 1000. */
+const volumeWith = (paperids: number[], id = 42): IVolume =>
   ({
-    id: 1,
+    id,
     num: '1',
     downloadLink: '',
-    articles: ids.map(paperid => ({ '@id': `/papers/${paperid}`, '@type': 'Paper', paperid })),
+    articles: paperids.map(paperid => ({
+      '@id': `/api/papers/${paperid + 1000}`,
+      '@type': 'Paper',
+      paperid,
+    })),
   }) as IVolume;
 
-describe('pickRandomPaperIds', () => {
-  it('returns an empty array when there is no volume', () => {
-    expect(pickRandomPaperIds(null, 1)).toEqual([]);
-    expect(pickRandomPaperIds(undefined, 1)).toEqual([]);
+const hit = (paperid: number, title: unknown = [`Title ${paperid}`]) => ({
+  docid: paperid + 1000,
+  paper_title_t: title,
+});
+
+const searchResponse = (hits: unknown[]) => ({
+  json: async () => ({ 'hydra:member': hits }),
+});
+
+const byId = (a: { id: number }, b: { id: number }) => a.id - b.id;
+
+describe('pickRandom', () => {
+  it('returns at most `max` distinct items without mutating the input', () => {
+    const items = [1, 2, 3, 4, 5, 6, 7];
+    const picked = pickRandom(items, 3);
+    expect(picked).toHaveLength(3);
+    expect(new Set(picked).size).toBe(3);
+    expect(items).toEqual([1, 2, 3, 4, 5, 6, 7]);
   });
 
-  it('returns an empty array when the current article is the only one', () => {
-    expect(pickRandomPaperIds(volumeWith([1]), 1)).toEqual([]);
-  });
-
-  it('excludes the current article (number or string id)', () => {
-    expect(pickRandomPaperIds(volumeWith([1, 2, 3]), '2').sort()).toEqual([1, 3]);
-    expect(pickRandomPaperIds(volumeWith([1, 2, 3]), 2).sort()).toEqual([1, 3]);
-  });
-
-  it('caps the result at MAX_RECOMMENDED_ARTICLES without duplicates', () => {
-    const ids = pickRandomPaperIds(volumeWith([1, 2, 3, 4, 5, 6, 7, 8, 9, 1, 2]), 9);
-    expect(ids).toHaveLength(MAX_RECOMMENDED_ARTICLES);
-    expect(new Set(ids).size).toBe(ids.length);
-    expect(ids).not.toContain(9);
-  });
-
-  it('ignores entries without paperid', () => {
-    const volume = volumeWith([1, 2]);
-    volume.articles.push({ '@id': 'x', '@type': 'Paper' } as never);
-    expect(pickRandomPaperIds(volume, 99).sort()).toEqual([1, 2]);
+  it('returns every item when there are fewer than `max`', () => {
+    expect(pickRandom([1, 2], 5).sort((a, b) => a - b)).toEqual([1, 2]);
+    expect(pickRandom([], 5)).toEqual([]);
   });
 
   it('uses the injected random source', () => {
     // random() = 0 keeps the original order
-    expect(pickRandomPaperIds(volumeWith([1, 2, 3, 4]), 99, 2, () => 0)).toEqual([1, 2]);
+    expect(pickRandom([1, 2, 3, 4], 2, () => 0)).toEqual([1, 2]);
     // random() close to 1 swaps with the last remaining candidate
-    expect(pickRandomPaperIds(volumeWith([1, 2, 3, 4]), 99, 2, () => 0.999)).toEqual([4, 1]);
+    expect(pickRandom([1, 2, 3, 4], 2, () => 0.999)).toEqual([4, 1]);
   });
 });
 
 describe('fetchRecommendedArticles', () => {
   beforeEach(() => {
-    mockFetchArticle.mockReset();
+    mockFetchWithRetry.mockReset();
   });
 
   it('returns [] without fetching when there is nothing to recommend', async () => {
+    expect(await fetchRecommendedArticles(null, 1, 'jtest')).toEqual([]);
     expect(await fetchRecommendedArticles(volumeWith([1]), 1, 'jtest')).toEqual([]);
-    expect(mockFetchArticle).not.toHaveBeenCalled();
+    expect(mockFetchWithRetry).not.toHaveBeenCalled();
   });
 
-  it('fetches picked articles with the journal code and keeps id + title', async () => {
-    mockFetchArticle.mockImplementation(async (id: string) => ({
-      id: Number(id),
-      title: `Title ${id}`,
-      abstract: 'ignored',
-    }));
+  it('makes a single short search request filtered on the volume', async () => {
+    mockFetchWithRetry.mockResolvedValue(searchResponse([]));
 
-    const result = await fetchRecommendedArticles(volumeWith([1, 2, 3]), 1, 'jtest');
+    await fetchRecommendedArticles(volumeWith([1, 2, 3]), 1, 'jtest');
 
-    expect(mockFetchArticle).toHaveBeenCalledTimes(2);
-    expect(mockFetchArticle).toHaveBeenCalledWith(expect.any(String), 'jtest');
-    expect(result.sort((a, b) => a.id - b.id)).toEqual([
+    expect(mockFetchWithRetry).toHaveBeenCalledTimes(1);
+    const [url, init, retryOptions] = mockFetchWithRetry.mock.calls[0];
+    const parsed = new URL(url);
+    expect(`${parsed.origin}${parsed.pathname}`).toBe('https://api.test/jtest/search/');
+    expect(parsed.searchParams.get('terms')).toBe('*');
+    expect(parsed.searchParams.get('rvcode')).toBe('jtest');
+    expect(parsed.searchParams.getAll('volume_id[]')).toEqual(['42']);
+    expect(parsed.searchParams.get('itemsPerPage')).toBe('3');
+    expect(init.next.tags).toEqual(expect.arrayContaining(['articles-jtest', 'volume-42']));
+    expect(retryOptions.maxRetries).toBe(0);
+    expect(retryOptions.timeout).toBeLessThanOrEqual(3000);
+  });
+
+  it('caps itemsPerPage for very large volumes', async () => {
+    mockFetchWithRetry.mockResolvedValue(searchResponse([]));
+    const paperids = Array.from({ length: 250 }, (_, i) => i + 1);
+
+    await fetchRecommendedArticles(volumeWith(paperids), 1, 'jtest');
+
+    const url = new URL(mockFetchWithRetry.mock.calls[0][0]);
+    expect(url.searchParams.get('itemsPerPage')).toBe('100');
+  });
+
+  it('maps search docids back to paperids and excludes the current article', async () => {
+    mockFetchWithRetry.mockResolvedValue(searchResponse([hit(1), hit(2), hit(3)]));
+
+    const result = await fetchRecommendedArticles(volumeWith([1, 2, 3]), '1', 'jtest');
+
+    expect(result.sort(byId)).toEqual([
       { id: 2, title: 'Title 2' },
       { id: 3, title: 'Title 3' },
     ]);
   });
 
-  it('drops articles that failed, are missing or have no title', async () => {
-    mockFetchArticle.mockImplementation(async (id: string) => {
-      if (id === '2') return null;
-      if (id === '3') throw new Error('boom');
-      if (id === '4') return { id: 4, title: '' };
-      return { id: Number(id), title: `Title ${id}` };
-    });
+  it('caps the result at MAX_RECOMMENDED_ARTICLES without duplicates', async () => {
+    const paperids = [1, 2, 3, 4, 5, 6, 7, 8, 9];
+    mockFetchWithRetry.mockResolvedValue(searchResponse([...paperids, 2, 3].map(id => hit(id))));
 
-    const result = await fetchRecommendedArticles(volumeWith([1, 2, 3, 4, 5]), 1, 'jtest');
-    expect(result).toEqual([{ id: 5, title: 'Title 5' }]);
+    const result = await fetchRecommendedArticles(volumeWith(paperids), 9, 'jtest');
+
+    expect(result).toHaveLength(MAX_RECOMMENDED_ARTICLES);
+    expect(new Set(result.map(article => article.id)).size).toBe(result.length);
+    expect(result.map(article => article.id)).not.toContain(9);
+  });
+
+  it('drops hits without a real title or outside the volume', async () => {
+    mockFetchWithRetry.mockResolvedValue(
+      searchResponse([
+        hit(2, null), // missing title
+        hit(3, ['   ']), // blank title
+        hit(4, [{ en: 'not a string' }]),
+        hit(99), // docid not in the volume
+        hit(5, '  Plain string title '),
+        hit(6, ['', 'Second entry']),
+      ])
+    );
+
+    const result = await fetchRecommendedArticles(volumeWith([1, 2, 3, 4, 5, 6]), 1, 'jtest');
+
+    expect(result.sort(byId)).toEqual([
+      { id: 5, title: 'Plain string title' },
+      { id: 6, title: 'Second entry' },
+    ]);
+  });
+
+  it('returns [] when the search request fails or the payload is malformed', async () => {
+    mockFetchWithRetry.mockRejectedValueOnce(new Error('HTTP 500'));
+    expect(await fetchRecommendedArticles(volumeWith([1, 2]), 1, 'jtest')).toEqual([]);
+
+    mockFetchWithRetry.mockResolvedValueOnce({ json: async () => ({ error: 'x' }) });
+    expect(await fetchRecommendedArticles(volumeWith([1, 2]), 1, 'jtest')).toEqual([]);
   });
 });
