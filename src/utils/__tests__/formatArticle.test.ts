@@ -526,6 +526,33 @@ describe('formatArticle', () => {
       ]);
     });
 
+    it('does not throw on non-string citation/DOI nodes from XML-to-JSON', () => {
+      const content = {
+        citation_list: {
+          citation: [
+            { unstructured_citation: 2020 },
+            { unstructured_citation: { value: ' Nested text ', '@lang': 'en' } },
+            { doi: { value: '10.nested', '@type': 'doi' }, unstructured_citation: 'With DOI' },
+            { unstructured_citation: { '@attr': 'no value' } },
+            { unstructured_citation: null, doi: 42 },
+          ],
+        },
+      };
+      expect(formatArticle(makeRaw({ content: content as never }))?.references).toEqual([
+        { doi: undefined, citation: '2020' },
+        { doi: undefined, citation: 'Nested text' },
+        { doi: '10.nested', citation: 'With DOI' },
+        { doi: '42', citation: '' },
+      ]);
+    });
+
+    it('returns no references when the citation list is empty or null', () => {
+      for (const citation of [null, [], undefined]) {
+        const content = { citation_list: { citation } };
+        expect(formatArticle(makeRaw({ content: content as never }))?.references).toEqual([]);
+      }
+    });
+
     it('parses citedBy sources and drops sources whose JSON fails to parse', () => {
       const database = {
         cited_by: {
