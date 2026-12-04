@@ -19,17 +19,6 @@
         min-width: unset;
       }
     }
-
-    &-count {
-      color: var(--grey);
-      font-size: 21px;
-      font-weight: 300;
-      padding-left: 60px;
-
-      @media (max-width: breakpoints.$sm) {
-        padding-left: 0px;
-      }
-    }
   }
 
   &-content {

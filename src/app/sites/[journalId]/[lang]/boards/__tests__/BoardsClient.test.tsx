@@ -67,40 +67,20 @@ const rolesLabels = {
 
 describe('BoardsClient', () => {
   describe('members count', () => {
-    it('shows the plural label when there is more than one member', () => {
+    it('does not display the total number of members', () => {
       const members = [
         makeMember({ id: 1, roles: ['editorial-board'] }),
         makeMember({ id: 2, roles: ['editorial-board'] }),
       ];
-      render(
+      const { container } = render(
         <BoardsClient
           initialPages={[makePage('editorial-board', 'Editorial Board')]}
           initialMembers={members}
-          membersCountLabels={{ member: 'member', members: 'members' }}
         />
       );
 
-      expect(screen.getByText('2', { exact: false })).toBeInTheDocument();
-      expect(screen.getByText(/members$/)).toBeInTheDocument();
-    });
-
-    it('shows the singular label when there is exactly one member', () => {
-      const members = [makeMember({ id: 1, roles: ['editorial-board'] })];
-      render(
-        <BoardsClient
-          initialPages={[makePage('editorial-board', 'Editorial Board')]}
-          initialMembers={members}
-          membersCountLabels={{ member: 'member', members: 'members' }}
-        />
-      );
-
-      expect(screen.getByText(/^1 member$/)).toBeInTheDocument();
-    });
-
-    it('renders no count when there are no members', () => {
-      render(<BoardsClient initialPages={[]} initialMembers={[]} />);
-
-      expect(screen.queryByText(/member/i)).not.toBeInTheDocument();
+      expect(container.querySelector('.boards-title-count')).not.toBeInTheDocument();
+      expect(screen.queryByText(/^2 members$/)).not.toBeInTheDocument();
     });
   });
 

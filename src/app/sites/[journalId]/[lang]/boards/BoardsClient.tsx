@@ -14,11 +14,6 @@ import PageTitle from '@/components/PageTitle/PageTitle';
 import '@/styles/transitions.scss';
 import './Boards.scss';
 
-interface BoardsData {
-  pages: IBoardPage[];
-  members: IBoardMember[];
-}
-
 interface BoardsClientProps {
   readonly initialPages: IBoardPage[];
   readonly initialMembers: IBoardMember[];
@@ -26,10 +21,6 @@ interface BoardsClientProps {
   readonly breadcrumbLabels?: {
     home: string;
     boards: string;
-  };
-  readonly membersCountLabels?: {
-    member: string;
-    members: string;
   };
   readonly rolesLabels?: Record<string, string>;
   readonly tableOfContentsLabel?: string;
@@ -43,7 +34,6 @@ export default function BoardsClient({
   initialMembers,
   lang,
   breadcrumbLabels,
-  membersCountLabels,
   rolesLabels,
   tableOfContentsLabel,
   boardsOrder,
@@ -60,15 +50,6 @@ export default function BoardsClient({
       i18n.changeLanguage(lang);
     }
   }, [lang, i18n]);
-
-  // Use initial data from Server Component (ISR handles freshness via Cache Components)
-  const boardsData: BoardsData = useMemo(
-    () => ({
-      pages: initialPages,
-      members: initialMembers,
-    }),
-    [initialPages, initialMembers]
-  );
 
   const [openGroups, setOpenGroups] = useState<Set<number>>(new Set([0]));
   // Identifies the currently expanded member card as "<groupIndex>-<memberIndex>".
@@ -141,17 +122,6 @@ export default function BoardsClient({
 
       <div className="boards-title">
         <h1 className="boards-title-text">{breadcrumbLabels?.boards || t('pages.boards.title')}</h1>
-        {boardsData?.members &&
-          boardsData.members.length > 0 &&
-          (boardsData.members.length > 1 ? (
-            <div className="boards-title-count">
-              {boardsData.members.length} {membersCountLabels?.members || t('common.members')}
-            </div>
-          ) : (
-            <div className="boards-title-count">
-              {boardsData.members.length} {membersCountLabels?.member || t('common.member')}
-            </div>
-          ))}
       </div>
 
       <div className="boards-content">

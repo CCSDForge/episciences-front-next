@@ -82,11 +82,6 @@ export default async function BoardsPage(props: {
     boards: t('pages.boards.title', translations),
   };
 
-  const membersCountLabels = {
-    member: t('common.member', translations),
-    members: t('common.members', translations),
-  };
-
   const rolesLabels = {
     // Board types
     'introduction-board': t('pages.boards.types.introductionBoard', translations),
@@ -126,7 +121,6 @@ export default async function BoardsPage(props: {
         initialMembers={members}
         lang={lang}
         breadcrumbLabels={breadcrumbLabels}
-        membersCountLabels={membersCountLabels}
         rolesLabels={rolesLabels}
         tableOfContentsLabel={tableOfContentsLabel}
         boardsOrder={boardsOrder}
