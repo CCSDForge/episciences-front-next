@@ -18,6 +18,7 @@ import DownloadArticleButton from '@/components/DownloadArticleButton/DownloadAr
 
 import './ArticleDetailsSidebar.scss';
 import { getFileLinkLabel } from '@/utils/link-label';
+import NewWindowNotice from '@/components/NewWindowNotice/NewWindowNotice';
 
 interface ArticleDetailsSidebarServerProps {
   readonly article: IArticle;
@@ -158,6 +159,7 @@ export default function ArticleDetailsSidebarServer({
             rel="noopener noreferrer"
           >
             {label}
+            <NewWindowNotice label={t('components.header.newWindow', translations)} />
           </a>
         ) : (
           <div className="articleDetailsSidebar-license-content">{label}</div>
@@ -294,6 +296,7 @@ export default function ArticleDetailsSidebarServer({
               })}{' '}
               {article.repositoryName}
             </div>
+            <NewWindowNotice label={t('components.header.newWindow', translations)} />
           </a>
         )}
 
@@ -332,6 +335,7 @@ export default function ArticleDetailsSidebarServer({
             rel="noopener noreferrer"
           >
             {article.doi}
+            <NewWindowNotice label={t('components.header.newWindow', translations)} />
           </a>
         </div>
       )}
