@@ -196,11 +196,35 @@ function extractAbstract(articleContent: RawArticleContent): string | IArticleAb
   return '';
 }
 
-/** Extract the bibliographic references list. */
+/**
+ * Extract the bibliographic references list.
+ * The API may return placeholder entries (`{ "@key": "ref1", "unstructured_citation": "" }`)
+ * with neither text nor DOI: they are dropped so the section is not filled with empty items
+ * (and hidden altogether when nothing usable remains).
+ */
 function extractReferences(articleContent: RawArticleContent): IArticleReference[] {
-  const citations = articleContent.citation_list?.citation;
-  if (!citations) return [];
-  return citations.map(c => ({ doi: c.doi, citation: c.unstructured_citation }));
+  // XML-to-JSON conversion yields a bare object when there is a single citation
+  const citations = toArray(articleContent.citation_list?.citation);
+
+  return citations.flatMap(c => {
+    const citation = toText(c?.unstructured_citation).trim();
+    const doi = toText(c?.doi).trim() || undefined;
+    return citation || doi ? [{ doi, citation }] : [];
+  });
+}
+
+/**
+ * Coerce an XML-to-JSON text node to a string. The converter may yield a number
+ * (e.g. `2020`) or an object carrying the text in `value` (when the node has
+ * attributes): anything else is treated as empty rather than throwing.
+ */
+function toText(value: unknown): string {
+  if (typeof value === 'string') return value;
+  if (typeof value === 'number') return String(value);
+  const nested = (value as { value?: unknown } | null | undefined)?.value;
+  if (typeof nested === 'string') return nested;
+  if (typeof nested === 'number') return String(nested);
+  return '';
 }
 
 /** Parse a single "cited by" citation record into our domain shape. */

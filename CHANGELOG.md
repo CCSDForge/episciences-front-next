@@ -47,6 +47,7 @@ Usually the right type is clear. Three of them cause the most questions:
 
 ### Fixed
 
+- **Empty Article References**: Dropped placeholder references returned by the API with neither citation text nor DOI (e.g. `{"@key": "ref1", "unstructured_citation": ""}`), which rendered as an empty numbered list. The References section is now hidden when no usable reference remains. A single citation object (XML-to-JSON single-element case) is also handled.
 - **Search Bar Focus Layout**: Resolved a display gap between the search input and submit button when focused by removing the flex gap on `.header-postheader-search-form`, spacing the back button with right margin, and nesting the clear button inside the input container.
 
 - **Statistics Journal Configuration**: Passed journal-specific configuration (`.env.local.<journal>`) from the server page component down to client statistics and pie chart components, ensuring block visibility/ordering flags and custom palette colors are respected. Completely hid empty statistics sections when all their nested blocks are disabled (PR #140).
