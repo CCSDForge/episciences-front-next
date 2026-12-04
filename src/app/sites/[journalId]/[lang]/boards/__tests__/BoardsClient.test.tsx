@@ -191,7 +191,7 @@ describe('BoardsClient', () => {
   });
 
   describe('member card expansion (cross-group regression)', () => {
-    // Reproduces a bug where the expanded/blurred member state was tracked by a
+    // Reproduces a bug where the expanded member state was tracked by a
     // bare per-group array index, so expanding the Nth member in one board group
     // also visually expanded the Nth member of every other group.
     it('only expands the clicked member, not the member at the same position in another group', async () => {
@@ -237,11 +237,11 @@ describe('BoardsClient', () => {
       await user.click(bobCard);
 
       expect(bobCard).toHaveAttribute('data-state', 'expanded');
-      // Dan shares Bob's local index in a different group — it must stay blurred,
-      // not flip to "expanded" alongside Bob.
-      expect(danCard).toHaveAttribute('data-state', 'blurred');
-      expect(screen.getByTestId('board-card-1')).toHaveAttribute('data-state', 'blurred');
-      expect(screen.getByTestId('board-card-3')).toHaveAttribute('data-state', 'blurred');
+      // Dan shares Bob's local index in a different group - it must stay collapsed,
+      // not flip to "expanded" alongside Bob. Other cards are not dimmed.
+      expect(danCard).toHaveAttribute('data-state', 'default');
+      expect(screen.getByTestId('board-card-1')).toHaveAttribute('data-state', 'default');
+      expect(screen.getByTestId('board-card-3')).toHaveAttribute('data-state', 'default');
     });
 
     it('collapses the member back to default when clicked again', async () => {

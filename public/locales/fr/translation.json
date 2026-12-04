@@ -537,6 +537,7 @@
       "website": "Site web",
       "title": "Comités",
       "tableOfContents": "Table des matières",
+      "closeMemberDetails": "Fermer le détail du membre",
       "types": {
         "introductionBoard": "Présentation des comités",
         "technicalBoard": "Comité technique",

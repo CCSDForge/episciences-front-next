@@ -537,6 +537,7 @@
       "website": "Sitio web",
       "title": "Comités",
       "tableOfContents": "Índice",
+      "closeMemberDetails": "Cerrar los detalles del miembro",
       "types": {
         "introductionBoard": "Presentación de los comités",
         "technicalBoard": "Comité técnico",

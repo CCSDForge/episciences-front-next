@@ -537,6 +537,7 @@
       "website": "Website",
       "title": "Boards",
       "tableOfContents": "Table of contents",
+      "closeMemberDetails": "Close member details",
       "types": {
         "introductionBoard": "Boards presentation",
         "technicalBoard": "Technical board",

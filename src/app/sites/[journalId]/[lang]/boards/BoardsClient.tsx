@@ -155,12 +155,7 @@ export default function BoardsClient({
                 <div className="boards-content-groups-group-content-grid">
                   {boardPerTitle.members.map((member, memberIndex) => {
                     const memberKey = `${groupIndex}-${memberIndex}`;
-                    const nonExpandedCardState =
-                      expandedMemberKey !== null && expandedMemberKey !== memberKey
-                        ? 'blurred'
-                        : 'default';
-                    const cardState =
-                      expandedMemberKey === memberKey ? 'expanded' : nonExpandedCardState;
+                    const cardState = expandedMemberKey === memberKey ? 'expanded' : 'default';
                     return (
                       <BoardCard
                         key={member.id || memberKey}
