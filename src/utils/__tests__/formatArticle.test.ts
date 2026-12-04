@@ -493,6 +493,39 @@ describe('formatArticle', () => {
       ]);
     });
 
+    it('drops placeholder references with neither text nor DOI', () => {
+      const content = {
+        citation_list: {
+          citation: [
+            { '@key': 'ref1', unstructured_citation: '' },
+            { '@key': 'ref2', unstructured_citation: '   ' },
+            { doi: '10.only-doi' },
+            { unstructured_citation: ' Text only ' },
+          ],
+        },
+      };
+      expect(formatArticle(makeRaw({ content: content as never }))?.references).toEqual([
+        { doi: '10.only-doi', citation: '' },
+        { doi: undefined, citation: 'Text only' },
+      ]);
+    });
+
+    it('returns no references when every entry is empty', () => {
+      const content = {
+        citation_list: { citation: [{ '@key': 'ref1', unstructured_citation: '' }] },
+      };
+      expect(formatArticle(makeRaw({ content: content as never }))?.references).toEqual([]);
+    });
+
+    it('accepts a single citation object (XML-to-JSON single-element case)', () => {
+      const content = {
+        citation_list: { citation: { doi: '10.single', unstructured_citation: 'Single' } },
+      };
+      expect(formatArticle(makeRaw({ content: content as never }))?.references).toEqual([
+        { doi: '10.single', citation: 'Single' },
+      ]);
+    });
+
     it('parses citedBy sources and drops sources whose JSON fails to parse', () => {
       const database = {
         cited_by: {

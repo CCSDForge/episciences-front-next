@@ -196,11 +196,23 @@ function extractAbstract(articleContent: RawArticleContent): string | IArticleAb
   return '';
 }
 
-/** Extract the bibliographic references list. */
+/**
+ * Extract the bibliographic references list.
+ * The API may return placeholder entries (`{ "@key": "ref1", "unstructured_citation": "" }`)
+ * with neither text nor DOI: they are dropped so the section is not filled with empty items
+ * (and hidden altogether when nothing usable remains).
+ */
 function extractReferences(articleContent: RawArticleContent): IArticleReference[] {
-  const citations = articleContent.citation_list?.citation;
-  if (!citations) return [];
-  return citations.map(c => ({ doi: c.doi, citation: c.unstructured_citation }));
+  const rawCitations = articleContent.citation_list?.citation;
+  if (!rawCitations) return [];
+  // XML-to-JSON conversion yields a bare object when there is a single citation
+  const citations = Array.isArray(rawCitations) ? rawCitations : [rawCitations];
+
+  return citations.flatMap(c => {
+    const citation = c?.unstructured_citation?.trim() ?? '';
+    const doi = c?.doi?.trim() || undefined;
+    return citation || doi ? [{ doi, citation }] : [];
+  });
 }
 
 /** Parse a single "cited by" citation record into our domain shape. */
