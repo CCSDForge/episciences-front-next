@@ -2,7 +2,8 @@ import { render, screen } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { describe, it, expect, vi } from 'vitest';
 import { checkA11y } from '@/test-utils/axe-helper';
-import VolumeArticleCard from '../VolumeArticleCard';
+import { useState, type ComponentProps } from 'react';
+import ControlledVolumeArticleCard from '../VolumeArticleCard';
 import { IArticle } from '@/types/article';
 
 // Mock Link — key: it must render an <a> so navigation is semantic
@@ -94,6 +95,23 @@ const baseArticle: IArticle = {
   repositoryIdentifier: 'hal-123',
   doi: '10.1234/test',
 };
+
+/** The card is controlled by its list: this harness plays the list's role. */
+function VolumeArticleCard(
+  props: Omit<
+    ComponentProps<typeof ControlledVolumeArticleCard>,
+    'openedAbstract' | 'onToggleAbstract'
+  >
+): React.JSX.Element {
+  const [opened, setOpened] = useState(false);
+  return (
+    <ControlledVolumeArticleCard
+      {...props}
+      openedAbstract={opened}
+      onToggleAbstract={(): void => setOpened(prev => !prev)}
+    />
+  );
+}
 
 describe('VolumeArticleCard', () => {
   describe('rendering', () => {
@@ -189,6 +207,33 @@ describe('VolumeArticleCard', () => {
     it('renders abstract toggle button when abstract is present', () => {
       render(<VolumeArticleCard language="en" t={mockT as any} article={articleWithAbstract} />);
       expect(screen.getByRole('button', { name: /Abstract/ })).toBeInTheDocument();
+    });
+
+    it('is controlled: reports the article id and renders the openedAbstract prop', async () => {
+      const onToggleAbstract = vi.fn();
+      const user = userEvent.setup();
+      render(
+        <ControlledVolumeArticleCard
+          language="en"
+          t={mockT as any}
+          article={articleWithAbstract}
+          openedAbstract
+          onToggleAbstract={onToggleAbstract}
+        />
+      );
+      const toggle = screen.getByRole('button', { name: /Abstract/ });
+      expect(toggle).toHaveAttribute('aria-expanded', 'true');
+      expect(document.getElementById(toggle.getAttribute('aria-controls')!)).toHaveTextContent(
+        'This paper explores quantum computing algorithms.'
+      );
+
+      await user.click(toggle);
+      expect(onToggleAbstract).toHaveBeenCalledWith(articleWithAbstract.id);
+    });
+
+    it('abstract toggle is a native button', () => {
+      render(<VolumeArticleCard language="en" t={mockT as any} article={articleWithAbstract} />);
+      expect(screen.getByRole('button', { name: /Abstract/ }).tagName).toBe('BUTTON');
     });
 
     it('does not render abstract toggle when no abstract', () => {

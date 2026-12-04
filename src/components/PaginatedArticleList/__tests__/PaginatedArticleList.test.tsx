@@ -15,8 +15,21 @@ vi.mock('next/navigation', () => ({
 }));
 
 vi.mock('@/components/Cards/VolumeArticleCard/VolumeArticleCard', () => ({
-  default: ({ article }: { article: IArticle }) => (
-    <div data-testid="article-card">{article.title}</div>
+  default: ({
+    article,
+    openedAbstract,
+    onToggleAbstract,
+  }: {
+    article: IArticle;
+    openedAbstract: boolean;
+    onToggleAbstract: (id: number) => void;
+  }) => (
+    <div data-testid="article-card" data-opened={String(openedAbstract)}>
+      {article.title}
+      <button type="button" onClick={() => onToggleAbstract(article.id)}>
+        toggle {article.title}
+      </button>
+    </div>
   ),
 }));
 
@@ -48,8 +61,16 @@ vi.mock('@/components/Pagination/Pagination', () => ({
 const t = ((key: string, options?: { page?: number }) =>
   options?.page ? `${key}:${options.page}` : key) as unknown as TFunction<'translation', undefined>;
 
-const makeArticles = (count: number): IArticle[] =>
-  Array.from({ length: count }, (_, i) => ({ id: i + 1, title: `Article ${i + 1}` }) as IArticle);
+const makeArticles = (count: number, withAbstract = false): IArticle[] =>
+  Array.from(
+    { length: count },
+    (_, i) =>
+      ({
+        id: i + 1,
+        title: `Article ${i + 1}`,
+        ...(withAbstract ? { abstract: `Abstract ${i + 1}` } : {}),
+      }) as IArticle
+  );
 
 const renderList = (count: number) =>
   render(
@@ -120,5 +141,61 @@ describe('PaginatedArticleList', () => {
   it('applies the container class name', () => {
     const { container } = renderList(3);
     expect(container.querySelector('.cards')).toBeInTheDocument();
+  });
+
+  describe('show / hide all abstracts', () => {
+    const renderWithAbstracts = (count: number) =>
+      render(
+        <PaginatedArticleList
+          articles={makeArticles(count, true)}
+          language="en"
+          t={t}
+          className="cards"
+        />
+      );
+    const toggleAll = () =>
+      screen.getByRole('button', { name: /common\.toggleAbstracts\.(showAll|hideAll)/ });
+
+    it('is not rendered when no article has an abstract', () => {
+      renderList(3);
+      expect(
+        screen.queryByRole('button', { name: 'common.toggleAbstracts.showAll' })
+      ).not.toBeInTheDocument();
+    });
+
+    it('expands then collapses every abstract and announces it', () => {
+      renderWithAbstracts(3);
+      const cards = () => screen.getAllByTestId('article-card');
+      expect(cards().every(card => card.dataset.opened === 'false')).toBe(true);
+
+      fireEvent.click(toggleAll());
+      expect(cards().every(card => card.dataset.opened === 'true')).toBe(true);
+      expect(toggleAll()).toHaveTextContent('common.toggleAbstracts.hideAll');
+      expect(screen.getByText('common.toggleAbstracts.allExpanded')).toBeInTheDocument();
+
+      fireEvent.click(toggleAll());
+      expect(cards().every(card => card.dataset.opened === 'false')).toBe(true);
+      expect(toggleAll()).toHaveTextContent('common.toggleAbstracts.showAll');
+    });
+
+    it('still lets each abstract be toggled individually', () => {
+      renderWithAbstracts(3);
+      fireEvent.click(toggleAll());
+      fireEvent.click(screen.getByRole('button', { name: 'toggle Article 2' }));
+      expect(screen.getAllByTestId('article-card').map(card => card.dataset.opened)).toEqual([
+        'true',
+        'false',
+        'true',
+      ]);
+    });
+
+    it('applies to articles of the other pages too', () => {
+      vi.mocked(useSearchParams).mockReturnValue(new URLSearchParams('page=2') as never);
+      renderWithAbstracts(45);
+      fireEvent.click(toggleAll());
+      const cards = screen.getAllByTestId('article-card');
+      expect(cards[0]).toHaveTextContent('Article 21');
+      expect(cards.every(card => card.dataset.opened === 'true')).toBe(true);
+    });
   });
 });

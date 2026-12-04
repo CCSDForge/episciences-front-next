@@ -49,7 +49,9 @@
     "abstract": "Resumen",
     "toggleAbstracts": {
       "hideAll": "Ocultar todos los resúmenes",
-      "showAll": "Mostrar todos los resúmenes"
+      "showAll": "Mostrar todos los resúmenes",
+      "allExpanded": "Todos los resúmenes están desplegados",
+      "allCollapsed": "Todos los resúmenes están plegados"
     },
     "languages": {
       "en": "Inglés",

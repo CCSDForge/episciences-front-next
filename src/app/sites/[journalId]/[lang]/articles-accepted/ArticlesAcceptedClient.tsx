@@ -30,6 +30,9 @@ import ArticlesAcceptedSidebar, {
 } from '@/components/Sidebars/ArticlesAcceptedSidebar/ArticlesAcceptedSidebar';
 import Pagination from '@/components/Pagination/Pagination';
 import Tag from '@/components/Tag/Tag';
+import LiveRegion from '@/components/LiveRegion/LiveRegion';
+import ToggleAllAbstractsButton from '@/components/ToggleAllAbstractsButton/ToggleAllAbstractsButton';
+import { useAbstractsToggle } from '@/hooks/useAbstractsToggle';
 import './ArticlesAccepted.scss';
 import { handleKeyboardClick } from '@/utils/keyboard';
 
@@ -133,8 +136,13 @@ export default function ArticlesAcceptedClient({
   const [currentPage, setCurrentPage] = useState(1);
   // Only the user's own choices live in state; the lists themselves are derived below.
   const [checkedTypes, setCheckedTypes] = useState<Set<string>>(new Set());
-  const [openedAbstractIds, setOpenedAbstractIds] = useState<Set<number>>(new Set());
-  const [showAllAbstracts, setShowAllAbstracts] = useState(false);
+  const {
+    allOpened: allAbstractsOpened,
+    isOpened: isAbstractOpened,
+    toggle: toggleAbstract,
+    toggleAll: toggleAllAbstracts,
+    announcement: abstractsAnnouncement,
+  } = useAbstractsToggle(t);
   const [openedFiltersMobileModal, setOpenedFiltersMobileModal] = useState(false);
 
   const isStaticBuild = process.env.NEXT_PUBLIC_STATIC_BUILD === 'true';
@@ -217,20 +225,6 @@ export default function ArticlesAcceptedClient({
     [types]
   );
 
-  const toggleAbstract = (articleId?: number): void => {
-    if (!articleId) return;
-
-    setOpenedAbstractIds(prev => {
-      const next = new Set(prev);
-      if (next.has(articleId)) {
-        next.delete(articleId);
-      } else {
-        next.add(articleId);
-      }
-      return next;
-    });
-  };
-
   // Only the current query's result is shown: `data` may still hold the previous query's.
   // While the default query is refetched (empty server payload), the server render stays up.
   const displayArticlesAccepted = shouldSkipFetch
@@ -251,20 +245,9 @@ export default function ArticlesAcceptedClient({
       .filter((article: any) => article?.title)
       .map((article: any) => ({
         ...article,
-        openedAbstract: openedAbstractIds.has(article.id),
+        openedAbstract: isAbstractOpened(article.id),
       }));
-  }, [displayArticlesAccepted, openedAbstractIds]);
-
-  const toggleAllAbstracts = (): void => {
-    const isShown = !showAllAbstracts;
-
-    setShowAllAbstracts(isShown);
-    setOpenedAbstractIds(
-      isShown
-        ? new Set(articlesToRender.map(article => article.id).filter(Boolean) as number[])
-        : new Set()
-    );
-  };
+  }, [displayArticlesAccepted, isAbstractOpened]);
 
   const breadcrumbItems = [
     {
@@ -277,6 +260,7 @@ export default function ArticlesAcceptedClient({
 
   return (
     <main className="articlesAccepted">
+      <LiveRegion message={abstractsAnnouncement} />
       <PageTitle title={breadcrumbLabels?.articlesAccepted || t('pages.articlesAccepted.title')} />
 
       <Breadcrumb
@@ -352,25 +336,19 @@ export default function ArticlesAcceptedClient({
             </div>
           </div>
         )}
-        <div
+        <ToggleAllAbstractsButton
+          allOpened={allAbstractsOpened}
+          onToggle={toggleAllAbstracts}
+          t={t}
           className="articlesAccepted-filters-abstracts"
-          role="button"
-          tabIndex={0}
-          onClick={toggleAllAbstracts}
-          onKeyDown={e => handleKeyboardClick(e, toggleAllAbstracts)}
-        >
-          {`${showAllAbstracts ? t('common.toggleAbstracts.hideAll') : t('common.toggleAbstracts.showAll')}`}
-        </div>
+        />
       </div>
-      <div
+      <ToggleAllAbstractsButton
+        allOpened={allAbstractsOpened}
+        onToggle={toggleAllAbstracts}
+        t={t}
         className="articlesAccepted-filters-abstracts articlesAccepted-filters-abstracts-mobile"
-        role="button"
-        tabIndex={0}
-        onClick={toggleAllAbstracts}
-        onKeyDown={e => handleKeyboardClick(e, toggleAllAbstracts)}
-      >
-        {`${showAllAbstracts ? t('common.toggleAbstracts.hideAll') : t('common.toggleAbstracts.showAll')}`}
-      </div>
+      />
       <div className="articlesAccepted-content">
         <div className="articlesAccepted-content-results">
           <ArticlesAcceptedSidebar t={t} types={types} onCheckTypeCallback={onCheckType} />

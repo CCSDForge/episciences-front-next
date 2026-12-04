@@ -1,6 +1,6 @@
 'use client';
 
-import { memo, useState } from 'react';
+import { memo, useId } from 'react';
 import { Link } from '@/components/Link/Link';
 import { TFunction } from 'i18next';
 import MathJax from '@/components/MathJax/MathJax';
@@ -12,7 +12,6 @@ import { IArticle } from '@/types/article';
 import { getArticleTypeLabel, getAbstractText } from '@/utils/article';
 import { formatDate } from '@/utils/date';
 import { AvailableLanguage } from '@/utils/i18n';
-import { handleKeyboardClick } from '@/utils/keyboard';
 import ArticleCardActions from '@/components/ArticleCardActions/ArticleCardActions';
 
 interface IVolumeArticleCardProps {
@@ -20,6 +19,10 @@ interface IVolumeArticleCardProps {
   readonly rvcode?: string;
   readonly t: TFunction<'translation', undefined>;
   readonly article: IArticle;
+  /** Controlled by the list so that "Show all abstracts" can expand every card. */
+  readonly openedAbstract: boolean;
+  /** Receives the article id, so the parent can pass one stable callback to every card. */
+  readonly onToggleAbstract: (articleId: number) => void;
 }
 
 function VolumeArticleCard({
@@ -27,12 +30,13 @@ function VolumeArticleCard({
   rvcode,
   t,
   article,
+  openedAbstract,
+  onToggleAbstract,
 }: IVolumeArticleCardProps): React.JSX.Element {
-  const [openedAbstract, setOpenedAbstract] = useState(false);
-
   const articlePath = `/${PATHS.articles}/${article.id}`.replace(/\/\/+/g, '/');
 
-  const toggleAbstract = (): void => setOpenedAbstract(prev => !prev);
+  const abstractId = useId();
+  const toggleAbstract = (): void => onToggleAbstract(article.id);
 
   return (
     <div className="volumeArticleCard">
@@ -52,23 +56,23 @@ function VolumeArticleCard({
       </div>
       {article.abstract && (
         <div className="volumeArticleCard-abstract">
-          <div
-            className={`volumeArticleCard-abstract-title ${!openedAbstract && 'volumeArticleCard-abstract-title-closed'}`}
-            role="button"
-            tabIndex={0}
+          <button
+            type="button"
+            className={`volumeArticleCard-abstract-title ${openedAbstract ? '' : 'volumeArticleCard-abstract-title-closed'}`}
             onClick={toggleAbstract}
-            onKeyDown={e => handleKeyboardClick(e, toggleAbstract)}
             aria-expanded={openedAbstract}
+            aria-controls={abstractId}
           >
-            <div className="volumeArticleCard-abstract-title-text">{t('common.abstract')}</div>
+            <span className="volumeArticleCard-abstract-title-text">{t('common.abstract')}</span>
             {openedAbstract ? (
               <CaretUpBlackIcon size={14} className="volumeArticleCard-abstract-title-caret" />
             ) : (
               <CaretDownBlackIcon size={14} className="volumeArticleCard-abstract-title-caret" />
             )}
-          </div>
+          </button>
           <div
-            className={`volumeArticleCard-abstract-content ${openedAbstract && 'volumeArticleCard-abstract-content-opened'}`}
+            id={abstractId}
+            className={`volumeArticleCard-abstract-content ${openedAbstract ? 'volumeArticleCard-abstract-content-opened' : ''}`}
           >
             <MathJax dynamic>{getAbstractText(article.abstract, language)}</MathJax>
           </div>

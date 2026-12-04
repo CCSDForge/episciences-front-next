@@ -49,7 +49,9 @@
     "abstract": "Abstract",
     "toggleAbstracts": {
       "hideAll": "Hide all abstracts",
-      "showAll": "Show all abstracts"
+      "showAll": "Show all abstracts",
+      "allExpanded": "All abstracts expanded",
+      "allCollapsed": "All abstracts collapsed"
     },
     "languages": {
       "en": "English",
