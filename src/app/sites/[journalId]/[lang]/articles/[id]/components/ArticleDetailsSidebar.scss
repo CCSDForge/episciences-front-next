@@ -1,3 +1,4 @@
+@use '@/styles/mixins';
 @use '@/styles/breakpoints.scss';
 .articleDetailsSidebar {
   min-width: 370px;
@@ -332,6 +333,93 @@
           font-size: 16px;
           font-weight: normal;
         }
+      }
+    }
+  }
+
+  &-recommended {
+    display: flex;
+    flex-direction: column;
+    gap: 25px;
+    margin-top: 16px;
+    margin-bottom: 16px;
+
+    &-title {
+      background: none;
+      border: none;
+      font: inherit;
+      color: inherit;
+      width: 100%;
+      text-align: left;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      cursor: pointer;
+      border-bottom: 1px solid var(--grey-light);
+      padding-bottom: 8px;
+
+      &-text {
+        font-size: 16px;
+        font-weight: bold;
+      }
+
+      &-caret {
+        width: 14px;
+      }
+    }
+
+    &-content {
+      display: none;
+
+      &-opened {
+        display: block;
+      }
+    }
+
+    &-list {
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+      margin: 0;
+      padding: 0;
+      list-style: none;
+    }
+
+    &-card {
+      display: flex;
+      flex-direction: column;
+      gap: 16px;
+      padding: 24px 24px 16px;
+      border: 1px solid;
+      @include mixins.elevated-card;
+      border-bottom: 4px solid var(--accent-border);
+      color: inherit;
+      text-decoration: none;
+
+      &-title {
+        display: -webkit-box;
+        -webkit-box-orient: vertical;
+        -webkit-line-clamp: 3;
+        line-clamp: 3;
+        overflow: hidden;
+        font-size: 16px;
+        font-weight: 600;
+        line-height: 1.4;
+        overflow-wrap: anywhere;
+      }
+
+      &-seeMore {
+        display: flex;
+        align-items: center;
+        justify-content: flex-end;
+        gap: 8px;
+        color: var(--primary-text);
+        font-size: 14px;
+        font-weight: 600;
+      }
+
+      &:hover &-title {
+        text-decoration: underline;
       }
     }
   }

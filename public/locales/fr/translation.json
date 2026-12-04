@@ -368,6 +368,7 @@
         "views": "Vues",
         "downloads": "Téléchargements"
       },
+      "recommendedArticles": "Articles recommandés",
       "relationships": {
         "isSameAs": "Est identique à",
         "hasPreprint": "A une prépublication",

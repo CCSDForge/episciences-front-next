@@ -142,7 +142,7 @@ describe('SidebarCollapsibleWrapper', () => {
     expect(screen.getByRole('button')).toHaveAttribute('aria-expanded', 'true');
   });
 
-  it('toggles closed on click and swaps the caret icon', async () => {
+  it('toggles closed on click, keeping the caret decorative', async () => {
     const user = userEvent.setup();
     render(
       <SidebarCollapsibleWrapper title="Publication details" className="custom-wrapper">
@@ -150,12 +150,15 @@ describe('SidebarCollapsibleWrapper', () => {
       </SidebarCollapsibleWrapper>
     );
 
-    const trigger = screen.getByRole('button');
-    expect(screen.getByLabelText('Collapse')).toBeInTheDocument();
+    // Accessible name is the title only: the state comes from aria-expanded, not an
+    // (untranslated) icon label.
+    const trigger = screen.getByRole('button', { name: 'Publication details' });
+    const contentId = trigger.getAttribute('aria-controls');
+    expect(document.getElementById(contentId as string)).toHaveTextContent('Detail content');
 
     await user.click(trigger);
 
     expect(trigger).toHaveAttribute('aria-expanded', 'false');
-    expect(screen.getByLabelText('Expand')).toBeInTheDocument();
+    expect(trigger.querySelector('svg')).toHaveAttribute('aria-hidden', 'true');
   });
 });
