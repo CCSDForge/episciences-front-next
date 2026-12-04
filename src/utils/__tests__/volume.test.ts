@@ -1,5 +1,12 @@
 import { describe, it, expect } from 'vitest';
-import { formatVolumeMetadata, formatVolume, VOLUME_TYPE, volumeTypes } from '../volume';
+import {
+  formatVolumeMetadata,
+  formatVolume,
+  getVolumeLabel,
+  getVolumeLongLabel,
+  VOLUME_TYPE,
+  volumeTypes,
+} from '../volume';
 import { RawVolumeMetadata, RawVolume } from '../../types/volume';
 
 describe('volume utilities', () => {
@@ -292,5 +299,39 @@ describe('volume utilities', () => {
         expect(typeof vt.value).toBe('string');
       });
     });
+  });
+});
+
+describe('getVolumeLabel / getVolumeLongLabel', () => {
+  const t = (key: string): string =>
+    ({
+      'common.volumeCard.volume': 'Volume',
+      'common.volumeCard.specialIssue': 'Special issue',
+      'common.volumeCard.proceeding': 'Proceedings',
+    })[key] ?? key;
+
+  it('labels a regular volume, a special issue and proceedings', () => {
+    expect(getVolumeLabel({ num: '5' }, t)).toBe('Volume 5');
+    expect(getVolumeLabel({ num: 3, types: [VOLUME_TYPE.SPECIAL_ISSUE] }, t)).toBe(
+      'Special issue 3'
+    );
+    expect(
+      getVolumeLabel({ num: '2', types: [VOLUME_TYPE.SPECIAL_ISSUE, VOLUME_TYPE.PROCEEDINGS] }, t)
+    ).toBe('Proceedings 2');
+  });
+
+  it('omits a missing number', () => {
+    expect(getVolumeLabel({ num: null }, t)).toBe('Volume');
+  });
+
+  it('appends the title only when it adds information', () => {
+    expect(getVolumeLongLabel({ num: '5' }, 'Category theory', t)).toBe(
+      'Volume 5 - Category theory'
+    );
+    expect(getVolumeLongLabel({ num: '5' }, 'Volume 5', t)).toBe('Volume 5');
+    expect(getVolumeLongLabel({ num: '5' }, 'Volume 5 (2023)', t)).toBe('Volume 5 (2023)');
+    expect(getVolumeLongLabel({ num: '5' }, 'volume 5 (2023)', t)).toBe('volume 5 (2023)');
+    expect(getVolumeLongLabel({ num: '5' }, '  ', t)).toBe('Volume 5');
+    expect(getVolumeLongLabel({ num: '5' }, undefined, t)).toBe('Volume 5');
   });
 });

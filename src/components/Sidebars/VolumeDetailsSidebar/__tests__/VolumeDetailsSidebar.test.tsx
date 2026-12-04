@@ -6,8 +6,8 @@ import { VOLUME_TYPE } from '@/utils/volume';
 // --- Mocks ---
 
 vi.mock('@/components/Link/Link', () => ({
-  Link: ({ href, children, target, className }: any) => (
-    <a href={href} target={target} className={className}>
+  Link: ({ href, children, target, className, 'aria-label': ariaLabel }: any) => (
+    <a href={href} target={target} className={className} aria-label={ariaLabel}>
       {children}
     </a>
   ),
@@ -47,6 +47,7 @@ const mockT = vi.fn((key: string) => {
     'common.articles': 'articles',
     'common.article': 'article',
     'pages.volumeDetails.actions.downloadAll': 'Download all',
+    'components.header.newWindow': '(new window)',
     'pages.volumeDetails.relatedVolumes.volumes': 'Other Volumes',
     'pages.volumeDetails.relatedVolumes.specialIssues': 'Other Special Issues',
     'pages.volumeDetails.relatedVolumes.proceedings': 'Other Proceedings',
@@ -223,6 +224,15 @@ describe('VolumeDetailsSidebar', () => {
       expect(screen.getByText('Download all')).toBeInTheDocument();
     });
 
+    it('names the download link after the volume and warns about the new window', () => {
+      render(<VolumeDetailsSidebar {...defaultProps} />);
+      expect(
+        screen.getByRole('link', {
+          name: 'Download all - Volume 2 - Volume Title (new window)',
+        })
+      ).toBeInTheDocument();
+    });
+
     it('does not render download link when volume is absent', () => {
       render(<VolumeDetailsSidebar {...defaultProps} volume={undefined} />);
       expect(screen.queryByText('Download all')).not.toBeInTheDocument();
@@ -240,6 +250,7 @@ describe('VolumeDetailsSidebar', () => {
       };
       render(<VolumeDetailsSidebar {...defaultProps} volume={volume} />);
       expect(screen.getByText('Index')).toBeInTheDocument();
+      expect(screen.getByRole('link', { name: 'Index (new window)' })).toBeInTheDocument();
     });
 
     it('excludes "tile" metadata', () => {

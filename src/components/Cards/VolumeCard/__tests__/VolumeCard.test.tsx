@@ -58,6 +58,8 @@ const mockT = vi.fn((key: string) => {
     'common.article': 'article',
     'common.about': 'About',
     'common.pdf': 'PDF',
+    'pages.articleDetails.download.openPDF': 'Open PDF',
+    'components.header.newWindow': '(new window)',
   };
   return translations[key] || key;
 });
@@ -233,16 +235,23 @@ describe('VolumeListCard', () => {
       num: '7',
       title: { en: 'Volume 7', fr: 'Volume 7' },
     };
-    render(<VolumeListCard language="en" t={mockT as any} volume={duplicateVolume} />);
-    const links = screen.getAllByRole('link', { name: /Volume 7/ });
-    // Only the num links should appear (desktop + mobile), not an extra title link
+    const { container } = render(
+      <VolumeListCard language="en" t={mockT as any} volume={duplicateVolume} />
+    );
+    expect(container.querySelector('.volumeCard-content-title')).not.toBeInTheDocument();
+    // ...and the PDF link does not repeat it either
     expect(
-      links.every(
-        l =>
-          l.classList.contains('volumeCard-content-num') ||
-          l.classList.contains('volumeCard-content-num-mobile')
-      )
-    ).toBe(true);
+      screen.getByRole('link', { name: 'Open PDF - Volume 7 (new window)' })
+    ).toBeInTheDocument();
+  });
+
+  it('names the PDF link after the volume and warns about the new window', () => {
+    render(<VolumeListCard language="en" t={mockT as any} volume={baseVolume} />);
+    const link = screen.getByRole('link', {
+      name: 'Open PDF - Volume 7 - English Volume Title (new window)',
+    });
+    expect(link).toHaveAttribute('target', '_blank');
+    expect(link).toHaveAttribute('rel', 'noopener noreferrer');
   });
 
   it('renders title link when title differs from formatted volume number', () => {
@@ -306,5 +315,15 @@ describe('VolumeTileCard', () => {
   it('renders title link when title differs from formatted volume number', () => {
     render(<VolumeTileCard language="en" t={mockT as any} volume={baseVolume} />);
     expect(screen.getByRole('link', { name: 'English Volume Title' })).toBeInTheDocument();
+  });
+
+  it('names the PDF link after the volume type, number and title', () => {
+    const special: IVolume = { ...baseVolume, types: ['special_issue'] };
+    render(<VolumeTileCard language="en" t={mockT as any} volume={special} />);
+    expect(
+      screen.getByRole('link', {
+        name: 'Open PDF - Special Issue 7 - English Volume Title (new window)',
+      })
+    ).toBeInTheDocument();
   });
 });

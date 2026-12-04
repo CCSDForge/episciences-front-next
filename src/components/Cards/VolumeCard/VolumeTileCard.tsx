@@ -12,7 +12,8 @@ import { PATHS } from '@/config/paths';
 import { IJournal } from '@/types/journal';
 import { IVolume } from '@/types/volume';
 import { AvailableLanguage } from '@/utils/i18n';
-import { VOLUME_TYPE } from '@/utils/volume';
+import { getVolumeLabel, getVolumeLongLabel, VOLUME_TYPE } from '@/utils/volume';
+import { getFileLinkLabel } from '@/utils/link-label';
 
 interface IVolumeTileCardProps {
   readonly language: AvailableLanguage;
@@ -32,18 +33,7 @@ function VolumeTileCard({
   const volumeDetailPath = `/${PATHS.volumes}/${volume.id}`.replace(/\/\/+/g, '/');
   const displayJournalCode = (journalCode || currentJournal?.code || '').toUpperCase();
 
-  const formatVolumeNum = (): string => {
-    const num = volume.num != null ? ` ${volume.num}` : '';
-    if (volume.types?.length) {
-      if (volume.types.includes(VOLUME_TYPE.PROCEEDINGS)) {
-        return `${t('common.volumeCard.proceeding')}${num}`;
-      }
-      if (volume.types.includes(VOLUME_TYPE.SPECIAL_ISSUE)) {
-        return `${t('common.volumeCard.specialIssue')}${num}`;
-      }
-    }
-    return `${t('common.volumeCard.volume')}${num}`;
-  };
+  const formatVolumeNum = (): string => getVolumeLabel(volume, t);
 
   return (
     <div className="volumeCard volumeCard-tile">
@@ -110,8 +100,14 @@ function VolumeTileCard({
           <Link
             href={volume.downloadLink}
             target="_blank"
+            rel="noopener noreferrer"
             lang={language}
             className="volumeCard-tile-text-download"
+            aria-label={getFileLinkLabel(
+              t('pages.articleDetails.download.openPDF'),
+              getVolumeLongLabel(volume, volume.title?.[language], t),
+              t('components.header.newWindow')
+            )}
           >
             <DownloadBlackIcon size={16} className="volumeCard-tile-text-download-icon" />
             <div className="volumeCard-tile-text-download-text">{t('common.pdf')}</div>

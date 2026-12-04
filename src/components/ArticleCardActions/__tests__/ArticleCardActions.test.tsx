@@ -30,6 +30,7 @@ const mockT = vi.fn((key: string) => {
     'common.cite': 'Cite',
     'common.loading': 'Loading...',
     'pages.articleDetails.download.openPDF': 'Open PDF',
+    'components.header.newWindow': '(new window)',
   };
   return map[key] ?? key;
 });
@@ -64,9 +65,9 @@ beforeEach(() => {
 
 describe('ArticleCardActions', () => {
   describe('PDF link', () => {
-    it('links to the download route with a descriptive accessible name', () => {
+    it('links to the download route, naming the article and the new window', () => {
       renderActions();
-      const link = screen.getByRole('link', { name: 'Open PDF - On Graphs' });
+      const link = screen.getByRole('link', { name: 'Open PDF - On Graphs (new window)' });
       expect(link).toHaveAttribute('href', '/en/articles/7/download');
       expect(link.querySelector('.articleCardActions-action')).toBeInTheDocument();
     });

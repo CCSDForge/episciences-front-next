@@ -5,8 +5,8 @@ import IssuesSection from '../IssuesSection';
 // --- Mocks ---
 
 vi.mock('@/components/Link/Link', () => ({
-  Link: ({ href, children, target }: any) => (
-    <a href={href} target={target}>
+  Link: ({ href, children, target, rel, 'aria-label': ariaLabel }: any) => (
+    <a href={href} target={target} rel={rel} aria-label={ariaLabel}>
       {children}
     </a>
   ),
@@ -33,6 +33,8 @@ const mockT = vi.fn((key: string) => {
     'common.articles': 'articles',
     'common.article': 'article',
     'common.pdf': 'PDF',
+    'pages.articleDetails.download.openPDF': 'Open PDF',
+    'components.header.newWindow': '(new window)',
   };
   return t[key] ?? key;
 }) as any;
@@ -167,6 +169,15 @@ describe('IssuesSection', () => {
       const issueWithDownload = { ...baseIssue, downloadLink: 'https://example.com/issue.pdf' };
       render(<IssuesSection {...defaultProps} issues={[issueWithDownload]} />);
       expect(screen.getByText('PDF')).toBeInTheDocument();
+    });
+
+    it('names the PDF link after the special issue and warns about the new window', () => {
+      const issueWithDownload = { ...baseIssue, downloadLink: 'https://example.com/issue.pdf' };
+      render(<IssuesSection {...defaultProps} issues={[issueWithDownload]} />);
+      const link = screen.getByRole('link', {
+        name: 'Open PDF - Special Issue 3 - Physics Today (new window)',
+      });
+      expect(link).toHaveAttribute('rel', 'noopener noreferrer');
     });
 
     it('does not render download link when downloadLink is absent', () => {

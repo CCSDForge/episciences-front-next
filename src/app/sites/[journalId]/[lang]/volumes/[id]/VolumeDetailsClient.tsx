@@ -34,6 +34,7 @@ import {
 } from '@/components/icons';
 import './VolumeDetails.scss';
 import { DOI_URL } from '@/config/external-urls';
+import { getFileLinkLabel } from '@/utils/link-label';
 
 // Lazy load mobile modal
 const VolumeDetailsMobileModal = dynamic(
@@ -494,6 +495,11 @@ export default function VolumeDetailsClient({
                             href={`https://${journalId || currentJournal?.code}.episciences.org/public/volumes/${volume?.id}/${getEdito()!.file!}`}
                             target="_blank"
                             rel="noopener noreferrer"
+                            aria-label={getFileLinkLabel(
+                              t('pages.articleDetails.download.openPDF'),
+                              getEdito()?.title?.[language],
+                              t('components.header.newWindow')
+                            )}
                           >
                             <div className="volumeDetails-content-results-content-edito-anchor-icons-download">
                               <DownloadBlackIcon

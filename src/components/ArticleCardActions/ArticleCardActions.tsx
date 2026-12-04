@@ -8,6 +8,7 @@ import { PATHS } from '@/config/paths';
 import { useCitationsDropdown } from '@/hooks/useCitationsDropdown';
 import { ICitation } from '@/utils/article';
 import { AvailableLanguage } from '@/utils/i18n';
+import { getFileLinkLabel } from '@/utils/link-label';
 import './ArticleCardActions.scss';
 
 interface IArticleCardActionsProps {
@@ -93,7 +94,11 @@ export default function ArticleCardActions({
       {article.pdfLink && (
         <DownloadArticleButton
           downloadHref={`/${language}/${PATHS.articles}/${article.id}/download`}
-          ariaLabel={`${t('pages.articleDetails.download.openPDF')} - ${article.title}`}
+          ariaLabel={getFileLinkLabel(
+            t('pages.articleDetails.download.openPDF'),
+            article.title,
+            t('components.header.newWindow')
+          )}
         >
           <span className="articleCardActions-action">
             <DownloadBlackIcon size={16} className="articleCardActions-action-icon" />
