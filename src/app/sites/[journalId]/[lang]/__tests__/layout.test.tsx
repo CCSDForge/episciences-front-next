@@ -195,10 +195,45 @@ describe('LanguageLayout', () => {
     expect(props.initialVolume).toBeNull();
   });
 
-  it('falls back to null/empty preload values and still renders children when preloading throws', async () => {
+  it('keeps the journal and translations when the volumes preload throws', async () => {
     vi.mocked(fetchVolumes).mockRejectedValue(new Error('network error'));
     vi.mocked(getJournalByCode).mockResolvedValue(validJournal as never);
-    vi.mocked(getServerTranslations).mockResolvedValue({} as never);
+    vi.mocked(getServerTranslations).mockResolvedValue({ common: { hello: 'Hello' } } as never);
+
+    const jsx = await LanguageLayout({
+      params: Promise.resolve({ journalId: 'journal', lang: 'en' }),
+      children: <div data-testid="page-content">Page</div>,
+    });
+    const { getByTestId } = render(jsx);
+
+    const props = JSON.parse(getByTestId('client-providers').getAttribute('data-props')!);
+    expect(props.initialVolume).toBeNull();
+    expect(props.initialJournal).toEqual(validJournal);
+    expect(props.translations).toEqual({ common: { hello: 'Hello' } });
+    expect(getByTestId('page-content')).toBeInTheDocument();
+  });
+
+  it('keeps the translations when the journal preload throws', async () => {
+    vi.mocked(fetchVolumes).mockResolvedValue({ data: [] } as never);
+    vi.mocked(getJournalByCode).mockRejectedValue(new Error('Failed to fetch journal'));
+    vi.mocked(getServerTranslations).mockResolvedValue({ common: { hello: 'Bonjour' } } as never);
+
+    const jsx = await LanguageLayout({
+      params: Promise.resolve({ journalId: 'journal', lang: 'fr' }),
+      children: <div data-testid="page-content">Page</div>,
+    });
+    const { getByTestId } = render(jsx);
+
+    const props = JSON.parse(getByTestId('client-providers').getAttribute('data-props')!);
+    expect(props.initialJournal).toBeNull();
+    expect(props.translations).toEqual({ common: { hello: 'Bonjour' } });
+    expect(getByTestId('page-content')).toBeInTheDocument();
+  });
+
+  it('falls back to empty values when every preload throws', async () => {
+    vi.mocked(fetchVolumes).mockRejectedValue(new Error('network error'));
+    vi.mocked(getJournalByCode).mockRejectedValue(new Error('network error'));
+    vi.mocked(getServerTranslations).mockRejectedValue(new Error('fs error'));
 
     const jsx = await LanguageLayout({
       params: Promise.resolve({ journalId: 'journal', lang: 'en' }),
