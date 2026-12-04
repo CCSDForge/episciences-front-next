@@ -12,6 +12,8 @@ import CiteDropdown from './CiteDropdown';
 import MetadataDropdown from './MetadataDropdown';
 import ShareDropdown from './ShareDropdown';
 import SidebarCollapsibleWrapper from './SidebarCollapsibleWrapper';
+import RecommendedArticlesSection from './RecommendedArticlesSection';
+import { IRecommendedArticle } from '@/services/recommendedArticles';
 import DownloadArticleButton from '@/components/DownloadArticleButton/DownloadArticleButton';
 
 import './ArticleDetailsSidebar.scss';
@@ -22,6 +24,7 @@ interface ArticleDetailsSidebarServerProps {
   readonly metadataCSL?: string | null;
   readonly metadataBibTeX?: string | null;
   readonly metrics?: React.JSX.Element;
+  readonly recommendedArticles?: IRecommendedArticle[];
   readonly translations: Translations;
   readonly language?: string;
   readonly rvcode?: string;
@@ -33,6 +36,7 @@ export default function ArticleDetailsSidebarServer({
   metadataCSL,
   metadataBibTeX,
   metrics,
+  recommendedArticles,
   translations,
   language = 'en',
   rvcode = '',
@@ -339,6 +343,12 @@ export default function ArticleDetailsSidebarServer({
 
       {renderFunding()}
       {renderMetrics()}
+      <RecommendedArticlesSection
+        articles={recommendedArticles}
+        title={t('pages.articleDetails.recommendedArticles', translations)}
+        seeMoreLabel={t('common.seeMore', translations)}
+        language={language}
+      />
     </div>
   );
 }

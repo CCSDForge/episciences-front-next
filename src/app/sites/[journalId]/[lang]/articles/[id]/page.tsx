@@ -16,6 +16,7 @@ import { loadJournalConfig } from '@/utils/env-loader';
 import { getJournalBaseUrl } from '@/utils/signposting';
 import { logger } from '@/lib/logger';
 import { resolveRepositoryPreviews } from '@/services/repositories';
+import { fetchRecommendedArticles } from '@/services/recommendedArticles';
 
 interface ArticleDetailsPageProps {
   readonly params: Promise<{
@@ -198,7 +199,11 @@ export default async function ArticleDetailsPage(props: ArticleDetailsPageProps)
       relatedItem.relationshipType !== INTER_WORK_RELATIONSHIP.IS_SAME_AS &&
       relatedItem.relationshipType !== INTER_WORK_RELATIONSHIP.HAS_PREPRINT
   );
-  const repositoryPreviews = await resolveRepositoryPreviews(previewableRelatedItems);
+  // Independent fetches: run in parallel. fetchRecommendedArticles never throws.
+  const [repositoryPreviews, recommendedArticles] = await Promise.all([
+    resolveRepositoryPreviews(previewableRelatedItems),
+    fetchRecommendedArticles(relatedVolume, article.id, journalId),
+  ]);
 
   return (
     <ArticleDetailsServer
@@ -211,6 +216,7 @@ export default async function ArticleDetailsPage(props: ArticleDetailsPageProps)
       translations={translations}
       language={language}
       repositoryPreviews={repositoryPreviews}
+      recommendedArticles={recommendedArticles}
     />
   );
 }

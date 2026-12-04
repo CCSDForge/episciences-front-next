@@ -361,6 +361,7 @@
         "views": "Views",
         "downloads": "Downloads"
       },
+      "recommendedArticles": "Recommended articles",
       "relationships": {
         "isSameAs": "Is same as",
         "hasPreprint": "Has preprint",

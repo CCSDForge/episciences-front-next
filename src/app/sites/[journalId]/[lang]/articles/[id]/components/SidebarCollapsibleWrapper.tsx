@@ -1,6 +1,6 @@
 'use client';
 
-import React, { useState, ReactNode } from 'react';
+import React, { useId, useState, ReactNode } from 'react';
 import { CaretUpGreyIcon, CaretDownGreyIcon } from '@/components/icons';
 
 interface SidebarCollapsibleWrapperProps {
@@ -21,6 +21,7 @@ export default function SidebarCollapsibleWrapper({
   className = 'articleDetailsSidebar-publicationDetails',
 }: SidebarCollapsibleWrapperProps): React.JSX.Element {
   const [isOpen, setIsOpen] = useState(initialOpen);
+  const contentId = useId();
   const contentOpenedClass = isOpen ? `${className}-content-opened` : '';
 
   return (
@@ -29,16 +30,20 @@ export default function SidebarCollapsibleWrapper({
         type="button"
         className={`${className}-title`}
         aria-expanded={isOpen}
+        aria-controls={contentId}
         onClick={() => setIsOpen(!isOpen)}
       >
         <div className={`${className}-title-text`}>{title}</div>
+        {/* Decorative: the open/closed state is conveyed by aria-expanded */}
         {isOpen ? (
-          <CaretUpGreyIcon size={16} className={`${className}-title-caret`} ariaLabel="Collapse" />
+          <CaretUpGreyIcon size={16} className={`${className}-title-caret`} />
         ) : (
-          <CaretDownGreyIcon size={16} className={`${className}-title-caret`} ariaLabel="Expand" />
+          <CaretDownGreyIcon size={16} className={`${className}-title-caret`} />
         )}
       </button>
-      <div className={`${className}-content ${contentOpenedClass}`}>{children}</div>
+      <div id={contentId} className={`${className}-content ${contentOpenedClass}`}>
+        {children}
+      </div>
     </div>
   );
 }

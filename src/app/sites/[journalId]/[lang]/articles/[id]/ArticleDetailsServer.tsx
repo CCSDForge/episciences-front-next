@@ -24,6 +24,7 @@ import SignpostingLinks from '@/components/SignpostingLinks/SignpostingLinks';
 import JsonLd from '@/components/Meta/JsonLd';
 import { generateScholarlyArticleJsonLd } from '@/utils/schema';
 import { RepositoryPreview } from '@/types/repository-preview';
+import { IRecommendedArticle } from '@/services/recommendedArticles';
 import './ArticleDetails.scss';
 
 interface ArticleDetailsServerProps {
@@ -37,6 +38,8 @@ interface ArticleDetailsServerProps {
   readonly language?: string;
   /** Server-resolved repository previews (e.g. Nakala), keyed by `${identifierType}-${value}`. */
   readonly repositoryPreviews?: Record<string, RepositoryPreview>;
+  /** Up to 5 random articles from the same volume; the sidebar block is hidden when empty. */
+  readonly recommendedArticles?: IRecommendedArticle[];
 }
 
 interface EnhancedArticleAuthor extends IArticleAuthor {
@@ -64,6 +67,7 @@ export default function ArticleDetailsServer({
   translations,
   language,
   repositoryPreviews,
+  recommendedArticles,
 }: ArticleDetailsServerProps): React.JSX.Element {
   // Process authors and institutions
   const allAuthors: EnhancedArticleAuthor[] = [];
@@ -293,6 +297,7 @@ export default function ArticleDetailsServer({
             relatedVolume={relatedVolume}
             metadataCSL={metadataCSL}
             metadataBibTeX={metadataBibTeX}
+            recommendedArticles={recommendedArticles}
             translations={translations}
             language={language}
             rvcode={rvcode}
