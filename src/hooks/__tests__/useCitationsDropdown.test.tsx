@@ -164,7 +164,10 @@ describe('useCitationsDropdown', () => {
   // ─────────────────────────────────────────────────────────────────────────
   describe('citation data loading', () => {
     it('populates citations when both CSL and BibTeX data are available', async () => {
-      vi.mocked(useFetchArticleMetadataQuery).mockReturnValue({ data: 'mock-data' } as any);
+      vi.mocked(useFetchArticleMetadataQuery).mockReturnValue({
+        data: 'mock-data',
+        isSuccess: true,
+      } as any);
       vi.mocked(getCitations).mockResolvedValue([
         { key: CITATION_TEMPLATE.APA, citation: 'Author et al. 2024' },
         { key: CITATION_TEMPLATE.BIBTEX, citation: '@article{...}' },
@@ -179,7 +182,10 @@ describe('useCitationsDropdown', () => {
     });
 
     it('fills BibTeX citation when metadataBibTeX is present', async () => {
-      vi.mocked(useFetchArticleMetadataQuery).mockReturnValue({ data: 'bibtex-raw' } as any);
+      vi.mocked(useFetchArticleMetadataQuery).mockReturnValue({
+        data: 'bibtex-raw',
+        isSuccess: true,
+      } as any);
       vi.mocked(getCitations).mockResolvedValue([
         { key: CITATION_TEMPLATE.APA, citation: 'APA text' },
         { key: CITATION_TEMPLATE.BIBTEX, citation: '' }, // initially empty
@@ -193,17 +199,76 @@ describe('useCitationsDropdown', () => {
       expect(bibtex?.citation).toBe('bibtex-raw');
     });
 
-    it('does not populate citations when only CSL is available', async () => {
-      // First call (CSL) returns data, second call (BibTeX) returns undefined
+    it('does not populate citations while BibTeX is still pending', async () => {
+      // First call (CSL) succeeded, second call (BibTeX) still in flight
       vi.mocked(useFetchArticleMetadataQuery)
-        .mockReturnValueOnce({ data: 'csl-data' } as any)
+        .mockReturnValueOnce({ data: 'csl-data', isSuccess: true } as any)
         .mockReturnValueOnce({ data: undefined } as any);
 
       const { result } = renderHook(() => useCitationsDropdown(42, 'rv', mockT as any));
 
       await act(async () => {});
 
+      expect(getCitations).not.toHaveBeenCalled();
       expect(result.current.citations).toEqual([]);
+      expect(result.current.citationsUnavailable).toBe(false);
+    });
+
+    it('is not unavailable before any request has settled', () => {
+      const { result } = renderHook(() => useCitationsDropdown(42, 'rv', mockT as any));
+      expect(result.current.citationsUnavailable).toBe(false);
+    });
+
+    it('flags citations as unavailable when both exports fail (API 404)', async () => {
+      vi.mocked(useFetchArticleMetadataQuery).mockReturnValue({
+        data: undefined,
+        isError: true,
+      } as any);
+      vi.mocked(getCitations).mockResolvedValue([]);
+
+      const { result } = renderHook(() => useCitationsDropdown(42, 'rv', mockT as any));
+
+      await act(async () => {});
+
+      expect(result.current.citations).toEqual([]);
+      expect(result.current.citationsUnavailable).toBe(true);
+    });
+
+    it('flags citations as unavailable when CSL fails even if BibTeX succeeds', async () => {
+      vi.mocked(useFetchArticleMetadataQuery).mockImplementation(
+        (args: any) =>
+          (args.type === 'csl'
+            ? { data: undefined, isError: true }
+            : { data: 'bibtex-raw', isSuccess: true }) as any
+      );
+      vi.mocked(getCitations).mockResolvedValue([]);
+
+      const { result } = renderHook(() => useCitationsDropdown(42, 'rv', mockT as any));
+
+      await act(async () => {});
+
+      expect(getCitations).toHaveBeenCalledWith(undefined);
+      expect(result.current.citationsUnavailable).toBe(true);
+    });
+
+    it('drops citations with empty content', async () => {
+      vi.mocked(useFetchArticleMetadataQuery).mockImplementation(
+        (args: any) =>
+          (args.type === 'csl'
+            ? { data: 'csl-data', isSuccess: true }
+            : { data: undefined, isError: true }) as any
+      );
+      vi.mocked(getCitations).mockResolvedValue([
+        { key: CITATION_TEMPLATE.APA, citation: 'APA text' },
+        { key: CITATION_TEMPLATE.BIBTEX, citation: '' },
+      ]);
+
+      const { result } = renderHook(() => useCitationsDropdown(42, 'rv', mockT as any));
+
+      await act(async () => {});
+
+      expect(result.current.citations.map(c => c.key)).toEqual([CITATION_TEMPLATE.APA]);
+      expect(result.current.citationsUnavailable).toBe(false);
     });
 
     it('passes articleId and rvcode to the query', () => {

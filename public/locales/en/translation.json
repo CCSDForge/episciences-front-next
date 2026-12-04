@@ -1,6 +1,7 @@
 {
   "common": {
     "loading": "Loading",
+    "citationsUnavailable": "Citation unavailable",
     "breadcrumb": "Breadcrumb",
     "tableOfContents": "Table of contents",
     "subsectionsOf": "Subsections of {{title}}",

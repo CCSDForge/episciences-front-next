@@ -1,6 +1,7 @@
 {
   "common": {
     "loading": "Cargando",
+    "citationsUnavailable": "Cita no disponible",
     "breadcrumb": "Ruta de navegación",
     "tableOfContents": "Índice",
     "subsectionsOf": "Subsecciones de {{title}}",

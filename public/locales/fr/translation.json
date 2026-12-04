@@ -1,6 +1,7 @@
 {
   "common": {
     "loading": "Chargement",
+    "citationsUnavailable": "Citation indisponible",
     "breadcrumb": "Fil d'Ariane",
     "tableOfContents": "Table des matières",
     "subsectionsOf": "Sous-sections de {{title}}",

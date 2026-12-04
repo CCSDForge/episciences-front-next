@@ -41,6 +41,7 @@ function ArticleCard({
 }: IArticleCardProps): React.JSX.Element {
   const {
     citations,
+    citationsUnavailable,
     showCitationsDropdown,
     citationsDropdownRef,
     copyCitation,
@@ -148,7 +149,9 @@ function ArticleCard({
                       aria-disabled="true"
                       className="articleCard-anchor-icons-cite-loading"
                     >
-                      {t('common.loading')}
+                      {citationsUnavailable
+                        ? t('common.citationsUnavailable')
+                        : t('common.loading')}
                     </span>
                   )}
                 </div>

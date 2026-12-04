@@ -13,6 +13,8 @@ import {
 
 export interface IUseCitationsDropdownReturn {
   citations: ICitation[];
+  /** True once both exports have settled and no citation could be built (e.g. API 404). */
+  citationsUnavailable: boolean;
   showCitationsDropdown: boolean;
   citationsDropdownRef: React.RefObject<HTMLDivElement | null>;
   copyCitation: (citation: ICitation) => void;
@@ -29,13 +31,18 @@ export function useCitationsDropdown(
   t: TFunction<'translation', undefined>
 ): IUseCitationsDropdownReturn {
   const [citations, setCitations] = useState<ICitation[]>([]);
+  const [citationsUnavailable, setCitationsUnavailable] = useState(false);
   const [showCitationsDropdown, setShowCitationsDropdown] = useState(false);
   const [shouldLoadCitations, setShouldLoadCitations] = useState(false);
 
   const citationsDropdownRef = useRef<HTMLDivElement | null>(null);
   const closeTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
 
-  const { data: metadataCSL } = useFetchArticleMetadataQuery(
+  const {
+    data: metadataCSL,
+    isSuccess: isCSLSuccess,
+    isError: isCSLError,
+  } = useFetchArticleMetadataQuery(
     {
       rvcode: rvcode ?? '',
       paperid: articleId.toString(),
@@ -46,7 +53,11 @@ export function useCitationsDropdown(
     }
   );
 
-  const { data: metadataBibTeX } = useFetchArticleMetadataQuery(
+  const {
+    data: metadataBibTeX,
+    isSuccess: isBibTeXSuccess,
+    isError: isBibTeXError,
+  } = useFetchArticleMetadataQuery(
     {
       rvcode: rvcode ?? '',
       paperid: articleId.toString(),
@@ -82,10 +93,20 @@ export function useCitationsDropdown(
     };
   }, []);
 
-  // Build citation list once both CSL and BibTeX data are available
+  const isCSLSettled = isCSLSuccess || isCSLError;
+  const isBibTeXSettled = isBibTeXSuccess || isBibTeXError;
+
+  // Build citation list once both CSL and BibTeX requests have settled.
+  // The API may answer 404 when the export formats are not available for a
+  // document: in that case, flag citations as unavailable instead of leaving
+  // the dropdown stuck on "Loading".
   useEffect(() => {
+    if (!isCSLSettled || !isBibTeXSettled) return;
+
+    let cancelled = false;
+
     const fetchCitations = async () => {
-      const fetchedCitations = await getCitations(metadataCSL as string);
+      const fetchedCitations = await getCitations(metadataCSL as string | undefined);
 
       const bibtexIndex = fetchedCitations.findIndex(
         citation => citation.key === CITATION_TEMPLATE.BIBTEX
@@ -94,13 +115,21 @@ export function useCitationsDropdown(
         fetchedCitations[bibtexIndex].citation = metadataBibTeX as string;
       }
 
-      setCitations(fetchedCitations);
+      const usableCitations = fetchedCitations.filter(
+        citation => citation.citation && citation.citation.trim() !== ''
+      );
+
+      if (cancelled) return;
+      setCitations(usableCitations);
+      setCitationsUnavailable(usableCitations.length === 0);
     };
 
-    if (metadataCSL && metadataBibTeX) {
-      fetchCitations();
-    }
-  }, [metadataCSL, metadataBibTeX]);
+    fetchCitations();
+
+    return () => {
+      cancelled = true;
+    };
+  }, [isCSLSettled, isBibTeXSettled, metadataCSL, metadataBibTeX]);
 
   const copyCitation = (citation: ICitation): void => {
     copyToClipboardCitation(citation, t);
@@ -139,6 +168,7 @@ export function useCitationsDropdown(
 
   return {
     citations,
+    citationsUnavailable,
     showCitationsDropdown,
     citationsDropdownRef,
     copyCitation,
