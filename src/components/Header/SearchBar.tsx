@@ -10,6 +10,7 @@ import { useState, useRef, useEffect } from 'react';
 import { useRouter } from 'next/navigation';
 import { useTranslation } from 'react-i18next';
 import { useIsHydrated } from '@/hooks/useIsHydrated';
+import NewWindowNotice from '@/components/NewWindowNotice/NewWindowNotice';
 
 interface SearchBarProps {
   readonly lang?: string;
@@ -102,7 +103,7 @@ export default function SearchBar({
               <a href={submitManagerLink} target="_blank" rel="noopener noreferrer">
                 {t('components.header.search.submitButton')}
                 <ExternalLinkIcon size={14} />
-                <span className="sr-only">{t('components.header.newWindow')}</span>
+                <NewWindowNotice label={t('components.header.newWindow')} />
               </a>
             ) : (
               <button type="submit" disabled>
@@ -120,7 +121,7 @@ export default function SearchBar({
     <a href={submitManagerLink} target="_blank" rel="noopener noreferrer">
       {t('components.header.search.submitButton')}
       <ExternalLinkIcon size={14} />
-      <span className="sr-only">{t('components.header.newWindow')}</span>
+      <NewWindowNotice label={t('components.header.newWindow')} />
     </a>
   ) : (
     <button type="button" disabled>

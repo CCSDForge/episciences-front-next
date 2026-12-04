@@ -22,6 +22,7 @@ import { AvailableLanguage } from '@/utils/i18n';
 import { defaultBoardRole, getBoardRoles, sortBoardRoles } from '@/services/board';
 import { handleKeyboardClick } from '@/utils/keyboard';
 import { ORCID_URL } from '@/config/external-urls';
+import NewWindowNotice from '@/components/NewWindowNotice/NewWindowNotice';
 
 /**
  * Renders an affiliation with optional ROR link
@@ -247,7 +248,7 @@ export default function BoardCard({
               <Link href={member.website} title={member.website} target="_blank">
                 <div className="boardCard-full-expanded-social-website">
                   <div>{t('pages.boards.website')}</div>
-                  <span className="sr-only">{t('components.header.newWindow')}</span>
+                  <NewWindowNotice label={t('components.header.newWindow')} />
                   <ExternalLinkBlackIcon
                     size={16}
                     className="boardCard-full-expanded-social-website-img"
