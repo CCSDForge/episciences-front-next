@@ -1,6 +1,6 @@
 'use client';
 
-import { useState, useEffect, useRef } from 'react';
+import { useState, useEffect, useRef, useCallback } from 'react';
 import { TFunction } from 'i18next';
 import { useFetchArticleMetadataQuery } from '@/store/features/article/article.query';
 import {
@@ -18,6 +18,7 @@ export interface IUseCitationsDropdownReturn {
   showCitationsDropdown: boolean;
   citationsDropdownRef: React.RefObject<HTMLDivElement | null>;
   copyCitation: (citation: ICitation) => void;
+  closeCitationsDropdown: () => void;
   handleTriggerMouseEnter: () => void;
   handleTriggerClick: () => void;
   handleTriggerMouseLeave: () => void;
@@ -37,6 +38,9 @@ export function useCitationsDropdown(
 
   const citationsDropdownRef = useRef<HTMLDivElement | null>(null);
   const closeTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
+  // Set when hovering opened the dropdown, so the click that usually follows the hover
+  // keeps it open instead of immediately toggling it closed.
+  const openedByHoverRef = useRef(false);
 
   const {
     data: metadataCSL,
@@ -136,13 +140,27 @@ export function useCitationsDropdown(
     setShowCitationsDropdown(false);
   };
 
+  const closeCitationsDropdown = useCallback((): void => {
+    if (closeTimerRef.current) {
+      clearTimeout(closeTimerRef.current);
+      closeTimerRef.current = null;
+    }
+    setShowCitationsDropdown(false);
+  }, []);
+
   const handleTriggerMouseEnter = (): void => {
     setShouldLoadCitations(true);
+    if (!showCitationsDropdown) openedByHoverRef.current = true;
     setShowCitationsDropdown(true);
   };
 
   const handleTriggerClick = (): void => {
     setShouldLoadCitations(true);
+    if (openedByHoverRef.current) {
+      openedByHoverRef.current = false;
+      setShowCitationsDropdown(true);
+      return;
+    }
     setShowCitationsDropdown(prev => !prev);
   };
 
@@ -157,7 +175,10 @@ export function useCitationsDropdown(
     }
   };
 
-  const handleTriggerMouseLeave = (): void => scheduleClose();
+  const handleTriggerMouseLeave = (): void => {
+    openedByHoverRef.current = false;
+    scheduleClose();
+  };
 
   const handleDropdownMouseEnter = (): void => cancelClose();
 
@@ -172,6 +193,7 @@ export function useCitationsDropdown(
     showCitationsDropdown,
     citationsDropdownRef,
     copyCitation,
+    closeCitationsDropdown,
     handleTriggerMouseEnter,
     handleTriggerClick,
     handleTriggerMouseLeave,

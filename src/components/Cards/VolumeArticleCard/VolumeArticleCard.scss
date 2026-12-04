@@ -77,17 +77,5 @@
       font-size: 14px;
       font-style: italic;
     }
-
-    &-icons {
-      &-download {
-        display: flex;
-        justify-content: flex-end;
-        align-items: flex-end;
-        flex: 1;
-        gap: 8px;
-        color: var(--primary-text);
-        font-size: 13px;
-      }
-    }
   }
 }

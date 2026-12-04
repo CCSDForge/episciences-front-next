@@ -13,6 +13,8 @@ import { ARTICLES_PER_PAGE } from '@/utils/pagination';
 interface IArticleCardsProps {
   readonly articles: IArticle[];
   readonly language: AvailableLanguage;
+  /** Journal code, needed to fetch citation exports for the "Cite" action. */
+  readonly rvcode?: string;
   readonly t: TFunction<'translation', undefined>;
   readonly className: string;
   readonly itemsPerPage?: number;
@@ -21,13 +23,20 @@ interface IArticleCardsProps {
 function ArticleCards({
   articles,
   language,
+  rvcode,
   t,
   className,
 }: Omit<IArticleCardsProps, 'itemsPerPage'>): React.JSX.Element {
   return (
     <div className={className}>
       {articles.map(article => (
-        <VolumeArticleCard key={article.id} language={language} t={t} article={article} />
+        <VolumeArticleCard
+          key={article.id}
+          language={language}
+          rvcode={rvcode}
+          t={t}
+          article={article}
+        />
       ))}
     </div>
   );
@@ -75,6 +84,7 @@ function ArticleCardsFirstPage({
 function UrlPaginatedArticleList({
   articles,
   language,
+  rvcode,
   t,
   className,
   itemsPerPage = ARTICLES_PER_PAGE,
@@ -113,7 +123,13 @@ function UrlPaginatedArticleList({
   return (
     <>
       <LiveRegion message={announcement} />
-      <ArticleCards articles={pageArticles} language={language} t={t} className={className} />
+      <ArticleCards
+        articles={pageArticles}
+        language={language}
+        rvcode={rvcode}
+        t={t}
+        className={className}
+      />
       <Pagination
         currentPage={currentPage}
         itemsPerPage={itemsPerPage}

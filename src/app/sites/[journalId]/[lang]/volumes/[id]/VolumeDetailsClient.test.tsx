@@ -6,6 +6,11 @@ import { useFetchVolumesQuery } from '@/store/features/volume/volume.query';
 import { IVolume } from '@/types/volume';
 import { VOLUME_TYPE } from '@/utils/volume';
 
+// Article cards lazily fetch citation exports through RTK Query (needs a store otherwise)
+vi.mock('@/store/features/article/article.query', () => ({
+  useFetchArticleMetadataQuery: () => ({ data: undefined }),
+}));
+
 vi.mock('react-i18next', () => ({
   useTranslation: () => ({
     t: (key: string) => key,

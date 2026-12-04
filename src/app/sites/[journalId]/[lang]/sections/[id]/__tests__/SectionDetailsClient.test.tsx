@@ -6,6 +6,11 @@ import { IArticle } from '@/types/article';
 
 const changeLanguageMock = vi.fn();
 
+// Article cards lazily fetch citation exports through RTK Query (needs a store otherwise)
+vi.mock('@/store/features/article/article.query', () => ({
+  useFetchArticleMetadataQuery: () => ({ data: undefined }),
+}));
+
 vi.mock('react-i18next', () => ({
   useTranslation: () => ({
     t: (key: string) => key,

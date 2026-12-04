@@ -513,6 +513,7 @@ export default function VolumeDetailsClient({
                 <PaginatedArticleList
                   articles={validArticles}
                   language={language}
+                  rvcode={rvcode}
                   t={t}
                   className="volumeDetails-content-results-content-cards"
                 />

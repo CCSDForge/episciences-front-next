@@ -4,7 +4,7 @@ import { memo, useState } from 'react';
 import { Link } from '@/components/Link/Link';
 import { TFunction } from 'i18next';
 import MathJax from '@/components/MathJax/MathJax';
-import { CaretUpBlackIcon, CaretDownBlackIcon, DownloadBlackIcon } from '@/components/icons';
+import { CaretUpBlackIcon, CaretDownBlackIcon } from '@/components/icons';
 import './VolumeArticleCard.scss';
 
 import { PATHS } from '@/config/paths';
@@ -13,15 +13,21 @@ import { getArticleTypeLabel, getAbstractText } from '@/utils/article';
 import { formatDate } from '@/utils/date';
 import { AvailableLanguage } from '@/utils/i18n';
 import { handleKeyboardClick } from '@/utils/keyboard';
-import DownloadArticleButton from '@/components/DownloadArticleButton/DownloadArticleButton';
+import ArticleCardActions from '@/components/ArticleCardActions/ArticleCardActions';
 
 interface IVolumeArticleCardProps {
   readonly language: AvailableLanguage;
+  readonly rvcode?: string;
   readonly t: TFunction<'translation', undefined>;
   readonly article: IArticle;
 }
 
-function VolumeArticleCard({ language, t, article }: IVolumeArticleCardProps): React.JSX.Element {
+function VolumeArticleCard({
+  language,
+  rvcode,
+  t,
+  article,
+}: IVolumeArticleCardProps): React.JSX.Element {
   const [openedAbstract, setOpenedAbstract] = useState(false);
 
   const articlePath = `/${PATHS.articles}/${article.id}`.replace(/\/\/+/g, '/');
@@ -72,24 +78,7 @@ function VolumeArticleCard({ language, t, article }: IVolumeArticleCardProps): R
         <div className="volumeArticleCard-anchor-publicationDate">
           {`${t('common.publishedOn')} ${formatDate(article?.publicationDate!, language)}`}
         </div>
-        <div className="volumeArticleCard-anchor-icons">
-          {article.pdfLink && (
-            <DownloadArticleButton
-              downloadHref={`/${language}/${PATHS.articles}/${article.id}/download`}
-              ariaLabel={`${t('pages.articleDetails.download.openPDF')} - ${article.title}`}
-            >
-              <div className="volumeArticleCard-anchor-icons-download">
-                <DownloadBlackIcon
-                  size={16}
-                  className="volumeArticleCard-anchor-icons-download-icon"
-                />
-                <div className="volumeArticleCard-anchor-icons-download-text">
-                  {t('common.pdf')}
-                </div>
-              </div>
-            </DownloadArticleButton>
-          )}
-        </div>
+        <ArticleCardActions language={language} rvcode={rvcode} t={t} article={article} />
       </div>
     </div>
   );

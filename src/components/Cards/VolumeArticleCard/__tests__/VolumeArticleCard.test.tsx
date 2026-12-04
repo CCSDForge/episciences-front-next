@@ -42,6 +42,13 @@ vi.mock('@/components/icons', () => ({
   DownloadBlackIcon: ({ ariaLabel }: { ariaLabel?: string }) => (
     <span data-testid="download-icon" aria-label={ariaLabel} />
   ),
+  QuoteBlackIcon: ({ ariaLabel }: { ariaLabel?: string }) => (
+    <span data-testid="quote-icon" aria-label={ariaLabel} />
+  ),
+}));
+
+vi.mock('@/store/features/article/article.query', () => ({
+  useFetchArticleMetadataQuery: vi.fn(() => ({ data: undefined })),
 }));
 
 vi.mock('@/utils/date', () => ({
@@ -73,6 +80,7 @@ const mockT = vi.fn((key: string) => {
     'common.abstract': 'Abstract',
     'common.publishedOn': 'Published on',
     'common.pdf': 'PDF',
+    'common.cite': 'Cite',
   };
   return translations[key] || key;
 });
@@ -107,6 +115,20 @@ describe('VolumeArticleCard', () => {
     it('does not render the download link when pdfLink is absent', () => {
       render(<VolumeArticleCard language="en" t={mockT as any} article={baseArticle} />);
       expect(screen.queryByText('PDF')).not.toBeInTheDocument();
+    });
+
+    it('renders the Cite trigger, like ArticleCard', () => {
+      render(
+        <VolumeArticleCard
+          language="en"
+          rvcode="testjournal"
+          t={mockT as any}
+          article={baseArticle}
+        />
+      );
+      expect(
+        screen.getByRole('button', { name: 'Cite - A Study on Quantum Computing' })
+      ).toHaveAttribute('aria-expanded', 'false');
     });
 
     it('renders the download link when pdfLink is present', () => {

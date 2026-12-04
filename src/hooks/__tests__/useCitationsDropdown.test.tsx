@@ -109,6 +109,16 @@ describe('useCitationsDropdown', () => {
       expect(result.current.showCitationsDropdown).toBe(false);
     });
 
+    it('keeps the dropdown open when the click follows the hover that opened it', () => {
+      const { result } = renderHook(() => useCitationsDropdown(42, 'rv', mockT as any));
+      act(() => result.current.handleTriggerMouseEnter());
+      act(() => result.current.handleTriggerClick());
+      expect(result.current.showCitationsDropdown).toBe(true);
+      // A further click toggles it closed again
+      act(() => result.current.handleTriggerClick());
+      expect(result.current.showCitationsDropdown).toBe(false);
+    });
+
     it('activates citation loading (skip becomes false)', () => {
       const { result } = renderHook(() => useCitationsDropdown(42, 'rv', mockT as any));
       act(() => result.current.handleTriggerClick());
@@ -116,6 +126,22 @@ describe('useCitationsDropdown', () => {
         expect.anything(),
         expect.objectContaining({ skip: false })
       );
+    });
+  });
+
+  describe('closeCitationsDropdown', () => {
+    it('closes the dropdown and cancels any pending close timer', () => {
+      vi.useFakeTimers();
+      const { result } = renderHook(() => useCitationsDropdown(42, 'rv', mockT as any));
+      act(() => result.current.handleTriggerMouseEnter());
+      act(() => result.current.handleTriggerMouseLeave());
+      act(() => result.current.closeCitationsDropdown());
+      expect(result.current.showCitationsDropdown).toBe(false);
+      act(() => {
+        vi.runAllTimers();
+      });
+      expect(result.current.showCitationsDropdown).toBe(false);
+      vi.useRealTimers();
     });
   });
 
