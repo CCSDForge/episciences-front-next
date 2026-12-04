@@ -22,6 +22,7 @@ import { AvailableLanguage } from '@/utils/i18n';
 import { defaultBoardRole, getBoardRoles, sortBoardRoles } from '@/services/board';
 import { handleKeyboardClick } from '@/utils/keyboard';
 import { ORCID_URL } from '@/config/external-urls';
+import NewWindowNotice from '@/components/NewWindowNotice/NewWindowNotice';
 
 /**
  * Renders an affiliation with optional ROR link
@@ -215,39 +216,62 @@ export default function BoardCard({
             {(member.twitter || member.mastodon || member.bluesky) && (
               <div className="boardCard-full-expanded-social-networks">
                 {member.twitter && (
-                  <Link href={member.twitter} title={member.twitter} target="_blank">
+                  <Link
+                    href={member.twitter}
+                    title={member.twitter}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                  >
                     <TwitterIcon
                       size={20}
                       className="boardCard-full-expanded-social-networks-icon"
                       ariaLabel="X (Twitter)"
                     />
+                    <NewWindowNotice label={t('components.header.newWindow')} />
                   </Link>
                 )}
                 {member.mastodon && (
-                  <Link href={member.mastodon} title={member.mastodon} target="_blank">
+                  <Link
+                    href={member.mastodon}
+                    title={member.mastodon}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                  >
                     <MastodonIcon
                       size={20}
                       className="boardCard-full-expanded-social-networks-icon"
                       ariaLabel="Mastodon"
                     />
+                    <NewWindowNotice label={t('components.header.newWindow')} />
                   </Link>
                 )}
                 {member.bluesky && (
-                  <Link href={member.bluesky} title={member.bluesky} target="_blank">
+                  <Link
+                    href={member.bluesky}
+                    title={member.bluesky}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                  >
                     <BlueskyIcon
                       size={20}
                       className="boardCard-full-expanded-social-networks-icon"
                       ariaLabel="Bluesky"
                     />
+                    <NewWindowNotice label={t('components.header.newWindow')} />
                   </Link>
                 )}
               </div>
             )}
             {member.website && (
-              <Link href={member.website} title={member.website} target="_blank">
+              <Link
+                href={member.website}
+                title={member.website}
+                target="_blank"
+                rel="noopener noreferrer"
+              >
                 <div className="boardCard-full-expanded-social-website">
                   <div>{t('pages.boards.website')}</div>
-                  <span className="sr-only">{t('components.header.newWindow')}</span>
+                  <NewWindowNotice label={t('components.header.newWindow')} />
                   <ExternalLinkBlackIcon
                     size={16}
                     className="boardCard-full-expanded-social-website-img"

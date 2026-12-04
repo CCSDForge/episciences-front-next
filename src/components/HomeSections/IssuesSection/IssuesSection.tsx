@@ -10,6 +10,8 @@ import { IJournal } from '@/types/journal';
 import { PATHS } from '@/config/paths';
 
 import './IssuesSection.scss';
+import { getFileLinkLabel } from '@/utils/link-label';
+import { VOLUME_TYPE, getVolumeLongLabel } from '@/utils/volume';
 
 interface IIssuesSectionProps {
   readonly language: string;
@@ -88,7 +90,17 @@ function IssuesSection({
                 <Link
                   href={issue.downloadLink}
                   target="_blank"
+                  rel="noopener noreferrer"
                   className="issuesSection-card-text-download"
+                  aria-label={getFileLinkLabel(
+                    t('common.pdf'),
+                    getVolumeLongLabel(
+                      { num: issue.num, types: [VOLUME_TYPE.SPECIAL_ISSUE] },
+                      issueTitle,
+                      t
+                    ),
+                    t('components.header.newWindow')
+                  )}
                 >
                   <DownloadBlackIcon size={16} className="issuesSection-card-text-download-icon" />
                   <div className="issuesSection-card-text-download-text">{t('common.pdf')}</div>

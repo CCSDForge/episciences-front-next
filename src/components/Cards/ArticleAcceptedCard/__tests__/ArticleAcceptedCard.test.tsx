@@ -11,12 +11,16 @@ vi.mock('@/components/Link/Link', () => ({
     href,
     children,
     target,
+    rel,
+    'aria-label': ariaLabel,
   }: {
     href: string;
     children: React.ReactNode;
     target?: string;
+    rel?: string;
+    'aria-label'?: string;
   }) => (
-    <a href={href} target={target}>
+    <a href={href} target={target} rel={rel} aria-label={ariaLabel}>
       {children}
     </a>
   ),
@@ -48,6 +52,7 @@ const mockT = vi.fn((key: string) => {
   const map: Record<string, string> = {
     'common.abstract': 'Abstract',
     'common.acceptedOn': 'Accepted on',
+    'components.header.newWindow': '(new window)',
   };
   return map[key] ?? key;
 });
@@ -102,8 +107,11 @@ describe('ArticleAcceptedCard', () => {
           toggleAbstractCallback={mockToggle}
         />
       );
-      const link = screen.getByRole('link', { name: /Deep Learning/ });
+      const link = screen.getByRole('link', {
+        name: 'Deep Learning for Protein Folding (new window)',
+      });
       expect(link).toHaveAttribute('href', 'https://hal.science/hal-99');
+      expect(link).toHaveAttribute('rel', 'noopener noreferrer');
     });
 
     it('does not render title link when docLink is absent', () => {
@@ -201,6 +209,25 @@ describe('ArticleAcceptedCard', () => {
         />
       );
       expect(screen.getByText('hal-99')).toBeInTheDocument();
+    });
+
+    it('names the document link after the article and warns about the new window', () => {
+      const article: IArticleAcceptedCard = {
+        ...baseArticle,
+        docLink: 'https://hal.science/hal-99',
+      };
+      render(
+        <ArticleAcceptedCard
+          language="en"
+          t={mockT as any}
+          article={article}
+          toggleAbstractCallback={mockToggle}
+        />
+      );
+      const link = screen.getByRole('link', {
+        name: 'hal-99 - Deep Learning for Protein Folding (new window)',
+      });
+      expect(link).toHaveAttribute('rel', 'noopener noreferrer');
     });
 
     it('does not render download link when docLink is absent', () => {

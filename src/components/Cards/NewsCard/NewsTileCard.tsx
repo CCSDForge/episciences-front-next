@@ -14,6 +14,7 @@ import { getLocalizedContent } from '@/utils/content-fallback';
 import { truncate } from '@/utils/string';
 import { generateIdFromText } from '@/utils/markdown';
 import { handleKeyboardClick } from '@/utils/keyboard';
+import NewWindowNotice from '@/components/NewWindowNotice/NewWindowNotice';
 
 const MAX_CONTENT_LENGTH = 400;
 
@@ -117,7 +118,7 @@ function NewsTileCard({
               >
                 <ExternalLinkBlackIcon size={16} className="newsCard-content-read-icon" />
                 <div className="newsCard-content-read-text">{t('common.read')}</div>
-                <span className="sr-only">{t('components.header.newWindow')}</span>
+                <NewWindowNotice label={t('components.header.newWindow')} />
               </Link>
             </div>
           )}
@@ -156,7 +157,7 @@ function NewsTileCard({
               >
                 <ExternalLinkBlackIcon size={16} className="newsCard-content-read-icon" />
                 <div className="newsCard-content-read-text">{t('common.read')}</div>
-                <span className="sr-only">{t('components.header.newWindow')}</span>
+                <NewWindowNotice label={t('components.header.newWindow')} />
               </Link>
             </div>
           )}

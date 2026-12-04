@@ -11,9 +11,11 @@ import { IJournal } from '@/types/journal';
 import { IVolume, IVolumeMetadata } from '@/types/volume';
 import { AvailableLanguage } from '@/utils/i18n';
 import { getLocalizedContent } from '@/utils/content-fallback';
-import { VOLUME_TYPE } from '@/utils/volume';
+import { VOLUME_TYPE, getVolumeLongLabel } from '@/utils/volume';
 import { VOLUME_COVER_BLUR } from '@/utils/image-placeholders';
 import './VolumeDetailsSidebar.scss';
+import { getFileLinkLabel } from '@/utils/link-label';
+import NewWindowNotice from '@/components/NewWindowNotice/NewWindowNotice';
 
 interface IVolumeDetailsSidebarProps {
   readonly language: AvailableLanguage;
@@ -142,6 +144,11 @@ export default function VolumeDetailsSidebar({
             rel="noopener noreferrer"
             className="volumeDetailsSidebar-actions-action"
             lang={language}
+            aria-label={getFileLinkLabel(
+              t('pages.volumeDetails.actions.downloadAll'),
+              getVolumeLongLabel(volume, volume.title?.[language], t),
+              t('components.header.newWindow')
+            )}
           >
             <DownloadBlackIcon size={16} />
             <span className="volumeDetailsSidebar-actions-action-text">
@@ -162,6 +169,7 @@ export default function VolumeDetailsSidebar({
             <span className="volumeDetailsSidebar-actions-action-text">
               {metadata.title?.[language] || metadata.file}
             </span>
+            <NewWindowNotice label={t('components.header.newWindow')} />
           </Link>
         ))}
       </div>

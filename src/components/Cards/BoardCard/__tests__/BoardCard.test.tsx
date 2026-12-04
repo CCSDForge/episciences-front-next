@@ -1,4 +1,4 @@
-import { render, screen } from '@testing-library/react';
+import { render, screen, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { describe, it, expect, vi } from 'vitest';
 import { checkA11y } from '@/test-utils/axe-helper';
@@ -12,13 +12,15 @@ vi.mock('@/components/Link/Link', () => ({
     children,
     title,
     target,
+    rel,
   }: {
     href: string;
     children: React.ReactNode;
     title?: string;
     target?: string;
+    rel?: string;
   }) => (
-    <a href={href} title={title} target={target}>
+    <a href={href} title={title} target={target} rel={rel}>
       {children}
     </a>
   ),
@@ -277,8 +279,27 @@ describe('BoardCard', () => {
           onToggle={vi.fn()}
         />
       );
-      expect(screen.getByText('pages.boards.website')).toBeInTheDocument();
-      expect(screen.getByText('components.header.newWindow')).toHaveClass('sr-only');
+      const website = screen.getByText('pages.boards.website').closest('a');
+      expect(website).toHaveAttribute('rel', 'noopener noreferrer');
+      expect(within(website!).getByText('components.header.newWindow')).toHaveClass('sr-only');
+    });
+
+    it('announces the new window and sets rel on social network links', () => {
+      render(
+        <BoardCard
+          language="en"
+          t={mockT as any}
+          member={fullMember}
+          state="expanded"
+          onToggle={vi.fn()}
+        />
+      );
+      for (const testId of ['twitter-icon', 'mastodon-icon', 'bluesky-icon']) {
+        const link = screen.getByTestId(testId).closest('a');
+        expect(link).toHaveAttribute('target', '_blank');
+        expect(link).toHaveAttribute('rel', 'noopener noreferrer');
+        expect(within(link!).getByText('components.header.newWindow')).toHaveClass('sr-only');
+      }
     });
 
     it('does not render social icons when member has no social networks', () => {

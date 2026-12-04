@@ -20,6 +20,7 @@ import fs from 'node:fs';
 import path from 'node:path';
 import './Header.scss';
 import '@/components/SkipLink/SkipLink.scss';
+import NewWindowNotice from '@/components/NewWindowNotice/NewWindowNotice';
 
 const logoEpisciences = '/icons/logo-text.svg';
 
@@ -186,7 +187,7 @@ export default async function HeaderServer({
                     ariaLabel={t('components.header.signIn', translations)}
                     size={28}
                   />
-                  <span className="sr-only">{t('components.header.newWindow', translations)}</span>
+                  <NewWindowNotice label={t('components.header.newWindow', translations)} />
                 </Link>
               </>
             )}
@@ -263,7 +264,7 @@ export default async function HeaderServer({
                   ariaLabel={t('components.header.signIn', translations)}
                   size={28}
                 />
-                <span className="sr-only">{t('components.header.newWindow', translations)}</span>
+                <NewWindowNotice label={t('components.header.newWindow', translations)} />
               </Link>
             </>
           )}

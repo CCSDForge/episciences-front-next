@@ -17,6 +17,8 @@ import { IRecommendedArticle } from '@/services/recommendedArticles';
 import DownloadArticleButton from '@/components/DownloadArticleButton/DownloadArticleButton';
 
 import './ArticleDetailsSidebar.scss';
+import { getFileLinkLabel } from '@/utils/link-label';
+import NewWindowNotice from '@/components/NewWindowNotice/NewWindowNotice';
 
 interface ArticleDetailsSidebarServerProps {
   readonly article: IArticle;
@@ -157,6 +159,7 @@ export default function ArticleDetailsSidebarServer({
             rel="noopener noreferrer"
           >
             {label}
+            <NewWindowNotice label={t('components.header.newWindow', translations)} />
           </a>
         ) : (
           <div className="articleDetailsSidebar-license-content">{label}</div>
@@ -265,7 +268,11 @@ export default function ArticleDetailsSidebarServer({
         {article?.pdfLink && (
           <DownloadArticleButton
             downloadHref={getLocalizedPath(`${PATHS.articles}/${article.id}/download`)}
-            ariaLabel={`${t('pages.articleDetails.download.openPDF', translations)} - ${article.title}`}
+            ariaLabel={getFileLinkLabel(
+              t('pages.articleDetails.actions.download', translations),
+              article.title,
+              t('components.header.newWindow', translations)
+            )}
           >
             <div className="articleDetailsSidebar-links-link">
               <DownloadBlackIcon size={14} className="articleDetailsSidebar-links-link-icon" />
@@ -289,6 +296,7 @@ export default function ArticleDetailsSidebarServer({
               })}{' '}
               {article.repositoryName}
             </div>
+            <NewWindowNotice label={t('components.header.newWindow', translations)} />
           </a>
         )}
 
@@ -327,6 +335,7 @@ export default function ArticleDetailsSidebarServer({
             rel="noopener noreferrer"
           >
             {article.doi}
+            <NewWindowNotice label={t('components.header.newWindow', translations)} />
           </a>
         </div>
       )}

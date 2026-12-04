@@ -11,6 +11,8 @@ import { IArticle } from '@/types/article';
 import { getArticleTypeLabel, getAbstractText } from '@/utils/article';
 import { formatDate } from '@/utils/date';
 import { AvailableLanguage } from '@/utils/i18n';
+import { getFileLinkLabel } from '@/utils/link-label';
+import NewWindowNotice from '@/components/NewWindowNotice/NewWindowNotice';
 
 export interface IArticleAcceptedCard extends IArticle {
   openedAbstract: boolean;
@@ -35,9 +37,10 @@ function ArticleAcceptedCard({
         <div className="articleAcceptedCard-tag">{t(getArticleTypeLabel(article.tag))}</div>
       )}
       {article.docLink && (
-        <Link href={article.docLink} target="_blank">
+        <Link href={article.docLink} target="_blank" rel="noopener noreferrer">
           <div className="articleAcceptedCard-title">
             <MathJax dynamic>{article.title}</MathJax>
+            <NewWindowNotice label={t('components.header.newWindow')} />
           </div>
         </Link>
       )}
@@ -74,7 +77,16 @@ function ArticleAcceptedCard({
         )}
         <div className="articleAcceptedCard-anchor-icons">
           {article.docLink && (
-            <Link href={article.docLink} target="_blank">
+            <Link
+              href={article.docLink}
+              target="_blank"
+              rel="noopener noreferrer"
+              aria-label={getFileLinkLabel(
+                article.repositoryIdentifier || t('common.pdf'),
+                article.title,
+                t('components.header.newWindow')
+              )}
+            >
               <div className="articleAcceptedCard-anchor-icons-download">
                 <DownloadBlackIcon
                   size={16}
