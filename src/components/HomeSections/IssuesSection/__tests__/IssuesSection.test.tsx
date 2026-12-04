@@ -33,7 +33,6 @@ const mockT = vi.fn((key: string) => {
     'common.articles': 'articles',
     'common.article': 'article',
     'common.pdf': 'PDF',
-    'pages.articleDetails.download.openPDF': 'Open PDF',
     'components.header.newWindow': '(new window)',
   };
   return t[key] ?? key;
@@ -175,7 +174,7 @@ describe('IssuesSection', () => {
       const issueWithDownload = { ...baseIssue, downloadLink: 'https://example.com/issue.pdf' };
       render(<IssuesSection {...defaultProps} issues={[issueWithDownload]} />);
       const link = screen.getByRole('link', {
-        name: 'Open PDF - Special Issue 3 - Physics Today (new window)',
+        name: 'PDF - Special Issue 3 - Physics Today (new window)',
       });
       expect(link).toHaveAttribute('rel', 'noopener noreferrer');
     });

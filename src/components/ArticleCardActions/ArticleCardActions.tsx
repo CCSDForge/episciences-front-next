@@ -95,7 +95,7 @@ export default function ArticleCardActions({
         <DownloadArticleButton
           downloadHref={`/${language}/${PATHS.articles}/${article.id}/download`}
           ariaLabel={getFileLinkLabel(
-            t('pages.articleDetails.download.openPDF'),
+            t('common.pdf'),
             article.title,
             t('components.header.newWindow')
           )}

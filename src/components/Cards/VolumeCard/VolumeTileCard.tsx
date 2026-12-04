@@ -104,7 +104,7 @@ function VolumeTileCard({
             lang={language}
             className="volumeCard-tile-text-download"
             aria-label={getFileLinkLabel(
-              t('pages.articleDetails.download.openPDF'),
+              t('common.pdf'),
               getVolumeLongLabel(volume, volume.title?.[language], t),
               t('components.header.newWindow')
             )}

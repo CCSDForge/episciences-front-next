@@ -496,7 +496,7 @@ export default function VolumeDetailsClient({
                             target="_blank"
                             rel="noopener noreferrer"
                             aria-label={getFileLinkLabel(
-                              t('pages.articleDetails.download.openPDF'),
+                              t('common.pdf'),
                               getEdito()?.title?.[language],
                               t('components.header.newWindow')
                             )}

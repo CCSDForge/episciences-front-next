@@ -93,7 +93,7 @@ function IssuesSection({
                   rel="noopener noreferrer"
                   className="issuesSection-card-text-download"
                   aria-label={getFileLinkLabel(
-                    t('pages.articleDetails.download.openPDF'),
+                    t('common.pdf'),
                     getVolumeLongLabel(
                       { num: issue.num, types: [VOLUME_TYPE.SPECIAL_ISSUE] },
                       issueTitle,

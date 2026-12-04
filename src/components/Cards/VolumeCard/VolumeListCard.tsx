@@ -115,7 +115,7 @@ function VolumeListCard({ language, t, volume }: IVolumeListCardProps): React.JS
             lang={language}
             className="volumeCard-content-download"
             aria-label={getFileLinkLabel(
-              t('pages.articleDetails.download.openPDF'),
+              t('common.pdf'),
               getVolumeLongLabel(volume, volume.title?.[language], t),
               t('components.header.newWindow')
             )}

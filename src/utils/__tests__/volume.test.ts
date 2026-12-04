@@ -334,4 +334,23 @@ describe('getVolumeLabel / getVolumeLongLabel', () => {
     expect(getVolumeLongLabel({ num: '5' }, '  ', t)).toBe('Volume 5');
     expect(getVolumeLongLabel({ num: '5' }, undefined, t)).toBe('Volume 5');
   });
+
+  it('keeps the label when the title only starts with the same characters', () => {
+    expect(
+      getVolumeLongLabel(
+        { num: '2', types: [VOLUME_TYPE.PROCEEDINGS] },
+        'Proceedings 2023 Conference',
+        t
+      )
+    ).toBe('Proceedings 2 - Proceedings 2023 Conference');
+    expect(getVolumeLongLabel({ num: '1' }, 'Volume 10th anniversary', t)).toBe(
+      'Volume 1 - Volume 10th anniversary'
+    );
+    expect(getVolumeLongLabel({ num: null }, 'Volumetric methods', t)).toBe(
+      'Volume - Volumetric methods'
+    );
+    expect(getVolumeLongLabel({ num: '5' }, 'Volume 5: Category theory', t)).toBe(
+      'Volume 5: Category theory'
+    );
+  });
 });

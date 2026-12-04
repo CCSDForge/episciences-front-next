@@ -58,7 +58,6 @@ const mockT = vi.fn((key: string) => {
     'common.article': 'article',
     'common.about': 'About',
     'common.pdf': 'PDF',
-    'pages.articleDetails.download.openPDF': 'Open PDF',
     'components.header.newWindow': '(new window)',
   };
   return translations[key] || key;
@@ -240,15 +239,13 @@ describe('VolumeListCard', () => {
     );
     expect(container.querySelector('.volumeCard-content-title')).not.toBeInTheDocument();
     // ...and the PDF link does not repeat it either
-    expect(
-      screen.getByRole('link', { name: 'Open PDF - Volume 7 (new window)' })
-    ).toBeInTheDocument();
+    expect(screen.getByRole('link', { name: 'PDF - Volume 7 (new window)' })).toBeInTheDocument();
   });
 
   it('names the PDF link after the volume and warns about the new window', () => {
     render(<VolumeListCard language="en" t={mockT as any} volume={baseVolume} />);
     const link = screen.getByRole('link', {
-      name: 'Open PDF - Volume 7 - English Volume Title (new window)',
+      name: 'PDF - Volume 7 - English Volume Title (new window)',
     });
     expect(link).toHaveAttribute('target', '_blank');
     expect(link).toHaveAttribute('rel', 'noopener noreferrer');
@@ -322,7 +319,7 @@ describe('VolumeTileCard', () => {
     render(<VolumeTileCard language="en" t={mockT as any} volume={special} />);
     expect(
       screen.getByRole('link', {
-        name: 'Open PDF - Special Issue 7 - English Volume Title (new window)',
+        name: 'PDF - Special Issue 7 - English Volume Title (new window)',
       })
     ).toBeInTheDocument();
   });

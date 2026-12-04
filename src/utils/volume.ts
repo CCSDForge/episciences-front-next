@@ -99,7 +99,15 @@ export function getVolumeLongLabel(
   const label = getVolumeLabel(volume, t);
   const trimmedTitle = title?.trim();
   if (!trimmedTitle) return label;
-  // A title like "Volume 5 (2023)" already carries the label
-  if (trimmedTitle.toLowerCase().startsWith(label.toLowerCase())) return trimmedTitle;
+  // A title like "Volume 5 (2023)" already carries the label, but "Volume 50" or
+  // "Proceedings 2023" does not carry "Volume 5" / "Proceedings 2"
+  if (titleStartsWithLabel(trimmedTitle, label)) return trimmedTitle;
   return `${label} - ${trimmedTitle}`;
+}
+
+/** Case-insensitive prefix match that must end on a word or number boundary. */
+function titleStartsWithLabel(title: string, label: string): boolean {
+  if (!title.toLowerCase().startsWith(label.toLowerCase())) return false;
+  const next = title.charAt(label.length);
+  return next === '' || !/[\p{L}\p{N}]/u.test(next);
 }

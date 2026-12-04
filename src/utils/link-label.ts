@@ -7,8 +7,8 @@
  *   (WCAG 2.4.4 Link Purpose);
  * - warns that a new window opens (WCAG technique G201).
  *
- * @example getFileLinkLabel('Open PDF', 'Volume 5 - Category theory', '(new window)')
- *          // "Open PDF - Volume 5 - Category theory (new window)"
+ * @example getFileLinkLabel('PDF', 'Volume 5 - Category theory', '(new window)')
+ *          // "PDF - Volume 5 - Category theory (new window)"
  */
 export function getFileLinkLabel(
   visibleText: string,
