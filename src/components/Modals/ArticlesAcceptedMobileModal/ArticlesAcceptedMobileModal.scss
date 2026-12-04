@@ -32,8 +32,15 @@
     }
 
     &-close {
-      width: 12px;
+      display: flex;
+      padding: 0;
+      background: none;
+      border: none;
       cursor: pointer;
+
+      svg {
+        width: 12px;
+      }
     }
   }
 

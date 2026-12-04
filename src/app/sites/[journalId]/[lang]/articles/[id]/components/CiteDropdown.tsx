@@ -126,13 +126,7 @@ export default function CiteDropdown({
     <SidebarDropdown.Provider onOpen={loadCitations}>
       <SidebarDropdown.Frame>
         <SidebarDropdown.Trigger
-          icon={
-            <QuoteBlackIcon
-              size={14}
-              className="articleDetailsSidebar-links-link-icon"
-              ariaLabel="cite icon"
-            />
-          }
+          icon={<QuoteBlackIcon size={14} className="articleDetailsSidebar-links-link-icon" />}
           label={label || t('pages.articleDetails.actions.cite')}
         />
         <SidebarDropdown.Menu>

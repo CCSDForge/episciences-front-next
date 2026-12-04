@@ -271,10 +271,14 @@ export default async function HeaderServer({
       </div>
 
       {/* Post-header navigation */}
-      <nav className="header-postheader" aria-label="Main navigation">
+      <nav
+        className="header-postheader"
+        aria-label={t('components.header.mainNavigation', translations)}
+      >
         {/* Burger menu - visible only on mobile via CSS */}
         <MobileBurgerMenu
           lang={lang}
+          menuLabel={t('components.header.menu', translations)}
           sections={[
             buildMobileSection(
               t('components.header.content', translations),

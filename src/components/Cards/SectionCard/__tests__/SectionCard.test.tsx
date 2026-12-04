@@ -169,12 +169,15 @@ describe('SectionCard', () => {
       expect(btn).toHaveAttribute('tabindex', '0');
     });
 
-    it('carets have descriptive aria-labels', async () => {
+    it('exposes the toggle state via aria-expanded (carets are decorative)', async () => {
       const user = userEvent.setup();
       render(<SectionCard {...defaultProps} />);
-      expect(screen.getByTestId('caret-down')).toHaveAttribute('aria-label', 'Expand description');
-      await user.click(screen.getByRole('button', { name: /About/ }));
-      expect(screen.getByTestId('caret-up')).toHaveAttribute('aria-label', 'Collapse description');
+      const toggle = screen.getByRole('button', { name: /About/ });
+      expect(toggle).toHaveAttribute('aria-expanded', 'false');
+      expect(screen.getByTestId('caret-down')).not.toHaveAttribute('aria-label');
+      await user.click(toggle);
+      expect(toggle).toHaveAttribute('aria-expanded', 'true');
+      expect(screen.getByTestId('caret-up')).not.toHaveAttribute('aria-label');
     });
   });
 });

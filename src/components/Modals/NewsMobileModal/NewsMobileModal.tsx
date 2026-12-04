@@ -69,15 +69,14 @@ export default function NewsMobileModal({
           <h2 id="news-modal-title" className="newsMobileModal-title-text">
             {t('common.filters.filter')}
           </h2>
-          <CloseBlackIcon
-            size={24}
+          <button
+            type="button"
             className="newsMobileModal-title-close"
-            ariaLabel="Close"
             onClick={onClose}
-            onKeyDown={e => handleKeyboardClick(e, onClose)}
-            role="button"
-            tabIndex={0}
-          />
+            aria-label={t('common.close')}
+          >
+            <CloseBlackIcon size={24} />
+          </button>
         </div>
         <div className="newsMobileModal-filters">
           <div className="newsMobileModal-filters-years">
@@ -94,14 +93,12 @@ export default function NewsMobileModal({
                 <CaretUpGreyIcon
                   size={16}
                   className="newsMobileModal-filters-years-title-caret"
-                  ariaLabel="Collapse"
                   onClick={(): void => toggleSection(FILTERS_SECTION.YEAR)}
                 />
               ) : (
                 <CaretDownGreyIcon
                   size={16}
                   className="newsMobileModal-filters-years-title-caret"
-                  ariaLabel="Expand"
                   onClick={(): void => toggleSection(FILTERS_SECTION.YEAR)}
                 />
               )}

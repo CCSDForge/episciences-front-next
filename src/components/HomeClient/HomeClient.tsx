@@ -215,7 +215,7 @@ function HomeClientInner({
             <Link href={PATHS.articles} prefetch={false} lang={language}>
               <div className="home-subtitle-all">
                 <div className="home-subtitle-all-text">{t('pages.home.blocks.articles.see')}</div>
-                <CaretRightGreyIcon size={16} ariaLabel="See more" />
+                <CaretRightGreyIcon size={16} />
               </div>
             </Link>
           </div>
@@ -237,7 +237,7 @@ function HomeClientInner({
             <Link href={PATHS.news} prefetch={false} lang={language}>
               <div className="home-subtitle-all">
                 <div className="home-subtitle-all-text">{t('pages.home.blocks.news.see')}</div>
-                <CaretRightGreyIcon size={16} ariaLabel="See more" />
+                <CaretRightGreyIcon size={16} />
               </div>
             </Link>
           </div>
@@ -251,7 +251,7 @@ function HomeClientInner({
             <Link href={PATHS.boards} prefetch={false} lang={language}>
               <div className="home-subtitle-all">
                 <div className="home-subtitle-all-text">{t('pages.home.blocks.members.see')}</div>
-                <CaretRightGreyIcon size={16} ariaLabel="See more" />
+                <CaretRightGreyIcon size={16} />
               </div>
             </Link>
           </div>
@@ -286,7 +286,7 @@ function HomeClientInner({
                 <div className="home-subtitle-all-text">
                   {t('pages.home.blocks.specialIssues.see')}
                 </div>
-                <CaretRightGreyIcon size={16} ariaLabel="See more" />
+                <CaretRightGreyIcon size={16} />
               </div>
             </Link>
           </div>
@@ -308,7 +308,7 @@ function HomeClientInner({
                 <div className="home-subtitle-all-text">
                   {t('pages.home.blocks.articlesAccepted.see')}
                 </div>
-                <CaretRightGreyIcon size={16} ariaLabel="See more" />
+                <CaretRightGreyIcon size={16} />
               </div>
             </Link>
           </div>

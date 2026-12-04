@@ -1,5 +1,15 @@
 {
   "common": {
+    "loading": "Loading",
+    "breadcrumb": "Breadcrumb",
+    "tableOfContents": "Table of contents",
+    "subsectionsOf": "Subsections of {{title}}",
+    "previousSlide": "Previous slide",
+    "nextSlide": "Next slide",
+    "goToSlide": "Go to slide {{index}}",
+    "firstSlide": "This is the first slide",
+    "lastSlide": "This is the last slide",
+    "close": "Close",
     "orcidOf": "ORCID iD of {{name}}",
     "pagination": {
       "pageLoaded": "Page {{page}} loaded"
@@ -94,6 +104,8 @@
   },
   "components": {
     "header": {
+      "menu": "Menu",
+      "mainNavigation": "Main navigation",
       "journal": "Open Access Journals",
       "content": "Articles & Issues",
       "about": "About",
@@ -205,6 +217,8 @@
       "error": "Failed to load PDF"
     },
     "pagination": {
+      "jumpForward": "Jump forward",
+      "jumpBackward": "Jump backward",
       "previous": "Previous page",
       "previousDisabled": "Previous page (disabled)",
       "next": "Next page",
@@ -260,6 +274,8 @@
       "description": "Browse all articles published in this journal"
     },
     "articleDetails": {
+      "authorAffiliations": "Author affiliations",
+      "documentPreview": "Document preview",
       "title": "Article",
       "sections": {
         "graphicalAbstract": "Graphical abstract",
@@ -478,6 +494,8 @@
       "description": "Section details and related articles"
     },
     "authors": {
+      "closeDetails": "Close author details",
+      "searchAuthors": "Search authors",
       "title": "Authors",
       "searchName": "search a name",
       "others": "Others",
@@ -518,6 +536,7 @@
       "description": "Publication statistics and metrics"
     },
     "boards": {
+      "website": "Website",
       "title": "Boards",
       "tableOfContents": "Table of contents",
       "types": {

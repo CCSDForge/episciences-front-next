@@ -18,7 +18,8 @@ vi.mock('@/components/icons', () => ({
     <span
       data-testid="search-icon"
       data-size={size}
-      role="img"
+      role={ariaLabel ? 'img' : undefined}
+      aria-hidden={!ariaLabel}
       aria-label={ariaLabel}
       className={className}
     />
@@ -29,6 +30,7 @@ describe('AuthorsSearchInput', () => {
   const defaultProps = {
     value: '',
     placeholder: 'Search by author name...',
+    ariaLabel: 'Rechercher des auteurs',
     onChangeCallback: vi.fn(),
   };
 
@@ -83,11 +85,11 @@ describe('AuthorsSearchInput', () => {
       expect(label?.getAttribute('for')).toBe(input.getAttribute('id'));
     });
 
-    it('uses default aria-label "Search authors"', () => {
+    it('renders the translated label as a visually hidden <label>', () => {
       const { container } = render(<AuthorsSearchInput {...defaultProps} />);
 
       const label = container.querySelector('label.sr-only');
-      expect(label).toHaveTextContent('Search authors');
+      expect(label).toHaveTextContent('Rechercher des auteurs');
     });
 
     it('uses custom aria-label when provided', () => {
@@ -161,11 +163,12 @@ describe('AuthorsSearchInput', () => {
   });
 
   describe('Icon accessibility', () => {
-    it('search icon has aria-label', () => {
+    it('search icon is decorative (the input carries the accessible name)', () => {
       render(<AuthorsSearchInput {...defaultProps} />);
 
       const icon = screen.getByTestId('search-icon');
-      expect(icon).toHaveAttribute('aria-label', 'Search');
+      expect(icon).not.toHaveAttribute('aria-label');
+      expect(icon).toHaveAttribute('aria-hidden', 'true');
     });
   });
 

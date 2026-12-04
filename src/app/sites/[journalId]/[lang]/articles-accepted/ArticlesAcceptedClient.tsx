@@ -313,7 +313,6 @@ export default function ArticlesAcceptedClient({
               <FilterIcon
                 size={16}
                 className="articlesAccepted-title-count-filtersMobile-tile-icon"
-                ariaLabel="Filters"
               />
               <div className="articlesAccepted-title-count-filtersMobile-tile-text">
                 {taggedFilters.length > 0

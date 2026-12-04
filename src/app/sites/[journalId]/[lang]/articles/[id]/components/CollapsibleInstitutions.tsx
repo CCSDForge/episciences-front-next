@@ -1,7 +1,7 @@
 'use client';
 
 import { OrcidIcon, RorIcon, CaretUpIcon, CaretDownIcon } from '@/components/icons';
-import { useState } from 'react';
+import { useId, useState } from 'react';
 import { Link } from '@/components/Link/Link';
 import { IInstitution } from '@/types/article';
 
@@ -15,14 +15,18 @@ interface CollapsibleInstitutionsProps {
   readonly authors: Author[];
   readonly institutions: IInstitution[];
   readonly isMobile: boolean;
+  /** Server-translated accessible name of the affiliations toggle (state is given by aria-expanded). */
+  readonly toggleLabel: string;
 }
 
 export default function CollapsibleInstitutions({
   authors,
   institutions,
   isMobile,
+  toggleLabel,
 }: CollapsibleInstitutionsProps): React.JSX.Element {
   const [openedInstitutions, setOpenedInstitutions] = useState(true);
+  const institutionsId = useId();
 
   const renderAuthors = () => {
     return authors.map((author, index) => {
@@ -103,23 +107,19 @@ export default function CollapsibleInstitutions({
             className={`articleDetails-content-article-authors articleDetails-content-article-authors-withInstitutions ${isMobile && 'articleDetails-content-article-authors-withInstitutions-mobile'}`}
           >
             <div>{renderAuthors()}</div>
-            {openedInstitutions ? (
-              <CaretUpIcon
-                size={16}
-                className="articleDetails-content-article-authors-withInstitutions-caret"
-                ariaLabel="Collapse institutions"
-                onClick={(): void => setOpenedInstitutions(!openedInstitutions)}
-              />
-            ) : (
-              <CaretDownIcon
-                size={16}
-                className="articleDetails-content-article-authors-withInstitutions-caret"
-                ariaLabel="Expand institutions"
-                onClick={(): void => setOpenedInstitutions(!openedInstitutions)}
-              />
-            )}
+            <button
+              type="button"
+              className="articleDetails-content-article-authors-withInstitutions-caret"
+              aria-expanded={openedInstitutions}
+              aria-controls={institutionsId}
+              aria-label={toggleLabel}
+              onClick={(): void => setOpenedInstitutions(!openedInstitutions)}
+            >
+              {openedInstitutions ? <CaretUpIcon size={16} /> : <CaretDownIcon size={16} />}
+            </button>
           </div>
           <div
+            id={institutionsId}
             className={`articleDetails-content-article-institutions ${isMobile && 'articleDetails-content-article-institutions-mobile'}`}
           >
             {renderInstitutions()}

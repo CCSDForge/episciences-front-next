@@ -28,10 +28,16 @@
     color: var(--primary-text);
 
     &-close {
-      all: unset;
       display: flex;
-      width: 12px;
+      padding: 0;
+      background: none;
+      border: none;
+      color: inherit;
       cursor: pointer;
+
+      svg {
+        width: 12px;
+      }
     }
   }
 

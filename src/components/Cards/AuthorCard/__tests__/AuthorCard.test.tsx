@@ -75,9 +75,13 @@ describe('AuthorCard', () => {
       expect(screen.queryByTestId('caret-down')).not.toBeInTheDocument();
     });
 
-    it('caret-right has appropriate aria-label', () => {
+    it('exposes the collapsed state via aria-expanded (caret is decorative)', () => {
       render(<AuthorCard {...defaultProps} expandedCard={false} />);
-      expect(screen.getByTestId('caret-right')).toHaveAttribute('aria-label', 'Expand author');
+      expect(screen.getByTestId('caret-right')).not.toHaveAttribute('aria-label');
+      expect(screen.getByRole('button', { name: /Alice Martin/ })).toHaveAttribute(
+        'aria-expanded',
+        'false'
+      );
     });
   });
 
@@ -91,9 +95,13 @@ describe('AuthorCard', () => {
       expect(screen.queryByTestId('caret-right')).not.toBeInTheDocument();
     });
 
-    it('caret-down has appropriate aria-label', () => {
+    it('exposes the expanded state via aria-expanded (caret is decorative)', () => {
       render(<AuthorCard {...defaultProps} expandedCard={true} />);
-      expect(screen.getByTestId('caret-down')).toHaveAttribute('aria-label', 'Collapse author');
+      expect(screen.getByTestId('caret-down')).not.toHaveAttribute('aria-label');
+      expect(screen.getByRole('button', { name: /Alice Martin/ })).toHaveAttribute(
+        'aria-expanded',
+        'true'
+      );
     });
 
     it('applies expanded CSS class to name when expanded', () => {

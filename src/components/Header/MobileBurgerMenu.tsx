@@ -18,9 +18,11 @@ interface BurgerMenuSection {
 interface MobileBurgerMenuProps {
   readonly sections: BurgerMenuSection[];
   readonly lang: string;
+  /** Server-translated accessible name of the menu trigger (state is given by aria-expanded). */
+  readonly menuLabel: string;
 }
 
-export default function MobileBurgerMenu({ sections, lang }: MobileBurgerMenuProps) {
+export default function MobileBurgerMenu({ sections, lang, menuLabel }: MobileBurgerMenuProps) {
   const [showMenu, setShowMenu] = useState(false);
   const ref = useRef<HTMLDivElement>(null);
 
@@ -56,11 +58,11 @@ export default function MobileBurgerMenu({ sections, lang }: MobileBurgerMenuPro
         className="header-postheader-burger-trigger"
         onClick={() => setShowMenu(prev => !prev)}
         onKeyDown={handleKeyDown}
-        aria-label="Toggle mobile menu"
+        aria-label={menuLabel}
         aria-expanded={showMenu}
         aria-haspopup="true"
       >
-        <BurgerIcon size={24} className="header-postheader-burger-icon" ariaLabel="Menu" />
+        <BurgerIcon size={24} className="header-postheader-burger-icon" />
       </button>
       {showMenu && (
         <div className="header-postheader-burger-content header-postheader-burger-content-displayed">

@@ -69,7 +69,12 @@ export default function StatisticsMobileModal({
           <h2 id="modal-title" className="title-text">
             {t('common.filters.filter')}
           </h2>
-          <button type="button" className="titleClose" onClick={onClose} aria-label="Close">
+          <button
+            type="button"
+            className="titleClose"
+            onClick={onClose}
+            aria-label={t('common.close')}
+          >
             <CloseBlackIcon size={24} />
           </button>
         </div>
@@ -87,14 +92,12 @@ export default function StatisticsMobileModal({
                 <CaretUpGreyIcon
                   size={16}
                   className="filtersYearsTitleCaret"
-                  ariaLabel="Collapse"
                   onClick={(): void => toggleSection(FILTERS_SECTION.YEAR)}
                 />
               ) : (
                 <CaretDownGreyIcon
                   size={16}
                   className="filtersYearsTitleCaret"
-                  ariaLabel="Expand"
                   onClick={(): void => toggleSection(FILTERS_SECTION.YEAR)}
                 />
               )}

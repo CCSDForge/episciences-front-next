@@ -30,6 +30,7 @@ function AuthorCard({
           tabIndex={0}
           onClick={setExpandedAuthorIndexCallback}
           onKeyDown={e => handleKeyboardClick(e, setExpandedAuthorIndexCallback)}
+          aria-expanded={expandedCard}
         >
           <div
             className={`authorCard-title-name-text ${expandedCard ? 'authorCard-title-name-text-expanded' : ''}`}
@@ -37,17 +38,9 @@ function AuthorCard({
             {author.name}
           </div>
           {expandedCard ? (
-            <CaretDownBlackIcon
-              size={16}
-              className="authorCard-title-name-caret"
-              ariaLabel="Collapse author"
-            />
+            <CaretDownBlackIcon size={16} className="authorCard-title-name-caret" />
           ) : (
-            <CaretRightBlackIcon
-              size={16}
-              className="authorCard-title-name-caret"
-              ariaLabel="Expand author"
-            />
+            <CaretRightBlackIcon size={16} className="authorCard-title-name-caret" />
           )}
         </div>
         <div className="authorCard-title-count">

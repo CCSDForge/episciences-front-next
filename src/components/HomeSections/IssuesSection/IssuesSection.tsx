@@ -77,11 +77,7 @@ function IssuesSection({
               <div className="issuesSection-card-text-title">{issueTitle}</div>
               <div className="issuesSection-card-text-year">{issueYear}</div>
               <div className="issuesSection-card-text-count">
-                <FileGreyIcon
-                  size={16}
-                  className="issuesSection-card-text-count-icon"
-                  ariaLabel="Articles"
-                />
+                <FileGreyIcon size={16} className="issuesSection-card-text-count-icon" />
                 <div className="issuesSection-card-text-count-text">
                   {issue.articles?.length > 1
                     ? `${issue.articles.length} ${t('common.articles')}`
@@ -94,11 +90,7 @@ function IssuesSection({
                   target="_blank"
                   className="issuesSection-card-text-download"
                 >
-                  <DownloadBlackIcon
-                    size={16}
-                    className="issuesSection-card-text-download-icon"
-                    ariaLabel="Download PDF"
-                  />
+                  <DownloadBlackIcon size={16} className="issuesSection-card-text-download-icon" />
                   <div className="issuesSection-card-text-download-text">{t('common.pdf')}</div>
                 </Link>
               )}

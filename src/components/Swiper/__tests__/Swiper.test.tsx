@@ -5,8 +5,13 @@ import Swiper from '../Swiper';
 
 // Mock the Swiper library components
 vi.mock('swiper/react', () => ({
-  Swiper: ({ children }: { children: React.ReactNode }) => (
-    <div data-testid="swiper-container" role="region" aria-label="Carousel">
+  Swiper: ({ children, a11y }: { children: React.ReactNode; a11y?: Record<string, string> }) => (
+    <div
+      data-testid="swiper-container"
+      role="region"
+      aria-label="Carousel"
+      data-a11y={JSON.stringify(a11y ?? null)}
+    >
       {children}
     </div>
   ),
@@ -19,6 +24,7 @@ vi.mock('swiper/react', () => ({
 
 // Mock Swiper modules
 vi.mock('swiper/modules', () => ({
+  A11y: {},
   Pagination: {},
   Navigation: {},
 }));
@@ -42,7 +48,8 @@ vi.mock('@/components/icons', () => ({
     <span
       data-testid="caret-left-icon"
       data-size={size}
-      role="img"
+      role={ariaLabel ? 'img' : undefined}
+      aria-hidden={!ariaLabel}
       aria-label={ariaLabel}
       className={className}
     />
@@ -59,7 +66,8 @@ vi.mock('@/components/icons', () => ({
     <span
       data-testid="caret-right-icon"
       data-size={size}
-      role="img"
+      role={ariaLabel ? 'img' : undefined}
+      aria-hidden={!ariaLabel}
       aria-label={ariaLabel}
       className={className}
     />
@@ -164,28 +172,32 @@ describe('Swiper', () => {
   });
 
   describe('Navigation accessibility', () => {
-    it('previous icon has aria-label "Previous"', () => {
+    it('keeps navigation icons decorative', () => {
       render(<Swiper {...defaultProps} />);
 
-      const prevIcon = screen.getByTestId('caret-left-icon');
-      expect(prevIcon).toHaveAttribute('aria-label', 'Previous');
+      for (const icon of [
+        screen.getByTestId('caret-left-icon'),
+        screen.getByTestId('caret-right-icon'),
+      ]) {
+        expect(icon).not.toHaveAttribute('aria-label');
+        expect(icon).toHaveAttribute('aria-hidden', 'true');
+      }
     });
 
-    it('next icon has aria-label "Next"', () => {
+    it('passes translated messages to the Swiper A11y module', () => {
       render(<Swiper {...defaultProps} />);
 
-      const nextIcon = screen.getByTestId('caret-right-icon');
-      expect(nextIcon).toHaveAttribute('aria-label', 'Next');
-    });
-
-    it('navigation icons have role="img"', () => {
-      render(<Swiper {...defaultProps} />);
-
-      const prevIcon = screen.getByTestId('caret-left-icon');
-      const nextIcon = screen.getByTestId('caret-right-icon');
-
-      expect(prevIcon).toHaveAttribute('role', 'img');
-      expect(nextIcon).toHaveAttribute('role', 'img');
+      const a11y = JSON.parse(
+        screen.getByTestId('swiper-container').getAttribute('data-a11y') as string
+      );
+      expect(a11y).toEqual({
+        prevSlideMessage: 'common.previousSlide',
+        nextSlideMessage: 'common.nextSlide',
+        firstSlideMessage: 'common.firstSlide',
+        lastSlideMessage: 'common.lastSlide',
+        paginationBulletMessage: 'common.goToSlide',
+      });
+      expect(mockT).toHaveBeenCalledWith('common.goToSlide', { index: '{{index}}' });
     });
   });
 

@@ -1,5 +1,15 @@
 {
   "common": {
+    "loading": "Cargando",
+    "breadcrumb": "Ruta de navegación",
+    "tableOfContents": "Índice",
+    "subsectionsOf": "Subsecciones de {{title}}",
+    "previousSlide": "Diapositiva anterior",
+    "nextSlide": "Diapositiva siguiente",
+    "goToSlide": "Ir a la diapositiva {{index}}",
+    "firstSlide": "Esta es la primera diapositiva",
+    "lastSlide": "Esta es la última diapositiva",
+    "close": "Cerrar",
     "orcidOf": "ORCID iD de {{name}}",
     "pagination": {
       "pageLoaded": "Página {{page}} cargada"
@@ -94,6 +104,8 @@
   },
   "components": {
     "header": {
+      "menu": "Menú",
+      "mainNavigation": "Navegación principal",
       "journal": "Revistas de acceso abierto",
       "content": "Artículos y números",
       "about": "Acerca de",
@@ -205,6 +217,8 @@
       "error": "Error al cargar el PDF"
     },
     "pagination": {
+      "jumpForward": "Avanzar varias páginas",
+      "jumpBackward": "Retroceder varias páginas",
       "previous": "Página anterior",
       "previousDisabled": "Página anterior (desactivado)",
       "next": "Página siguiente",
@@ -260,6 +274,8 @@
       "description": "Explore todos los artículos publicados en esta revista"
     },
     "articleDetails": {
+      "authorAffiliations": "Afiliaciones de los autores",
+      "documentPreview": "Vista previa del documento",
       "title": "Artículo",
       "sections": {
         "graphicalAbstract": "Resumen gráfico",
@@ -478,6 +494,8 @@
       "description": "Detalles de la sección y artículos relacionados"
     },
     "authors": {
+      "closeDetails": "Cerrar los detalles del autor",
+      "searchAuthors": "Buscar autores",
       "title": "Autores",
       "searchName": "buscar un nombre",
       "others": "Otros",
@@ -518,6 +536,7 @@
       "description": "Estadísticas y métricas de publicación"
     },
     "boards": {
+      "website": "Sitio web",
       "title": "Comités",
       "tableOfContents": "Índice",
       "types": {

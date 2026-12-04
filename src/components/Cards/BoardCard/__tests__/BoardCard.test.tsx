@@ -302,7 +302,8 @@ describe('BoardCard', () => {
           onToggle={vi.fn()}
         />
       );
-      expect(screen.getByText('Website')).toBeInTheDocument();
+      expect(screen.getByText('pages.boards.website')).toBeInTheDocument();
+      expect(screen.getByText('components.header.newWindow')).toHaveClass('sr-only');
     });
 
     it('does not render social icons when member has no social networks', () => {

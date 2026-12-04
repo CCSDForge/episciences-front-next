@@ -54,6 +54,7 @@ Usually the right type is clear. Three of them cause the most questions:
 - **Markdown Root-Relative Image Resolution**: Corrected root-relative image path rewriting (e.g. `/<journal>/resources/...`) in Markdown pages by deriving the journal code directly from the path or environment and resolving against the journal host instead of the Next.js origin.
 - **Journal 404 Page Layout**: Wrapped the journal 404 (`not-found`) page content inside a `<main>` landmark with proper top margin offset under the fixed header.
 - **Board Carousel Grouping & Sorting**: Aligned homepage members carousel grouping with `memberMatchesBoardType`, resolved boards order server-side to prevent hydration mismatches, prioritized chief editor positioning, and precalculated member ranks.
+- **Untranslated Accessibility Labels**: Removed or translated hardcoded English `aria-label`s across the site (article details, cards, mobile filter modals, sidebars, header, home carousels, pagination). Icons next to visible text are now decorative, and open/closed state relies on `aria-expanded` instead of "Collapse"/"Expand" icon labels. Mouse-only clickable SVG icons (author affiliations toggle, About/For Authors table of contents, author details and modal close icons) are now native buttons. Enabled Swiper's `A11y` module with translated messages, translated iframe titles and the pre-hydration search bar, and added a hidden "(new window)" hint on links opening a new tab. Adds 16 translation keys (en/fr/es).
 
 ### Security
 

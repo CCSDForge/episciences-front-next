@@ -36,31 +36,33 @@ const sections = [
 describe('MobileBurgerMenu', () => {
   describe('initial rendering', () => {
     it('renders the burger icon', () => {
-      render(<MobileBurgerMenu sections={sections} lang="en" />);
+      render(<MobileBurgerMenu sections={sections} lang="en" menuLabel="Toggle mobile menu" />);
       expect(screen.getByTestId('burger-icon')).toBeInTheDocument();
     });
 
     it('menu is collapsed initially', () => {
-      const { container } = render(<MobileBurgerMenu sections={sections} lang="en" />);
+      const { container } = render(
+        <MobileBurgerMenu sections={sections} lang="en" menuLabel="Toggle mobile menu" />
+      );
       expect(
         container.querySelector('.header-postheader-burger-content-displayed')
       ).not.toBeInTheDocument();
     });
 
     it('does not render menu items initially', () => {
-      render(<MobileBurgerMenu sections={sections} lang="en" />);
+      render(<MobileBurgerMenu sections={sections} lang="en" menuLabel="Toggle mobile menu" />);
       expect(screen.queryByText('About')).not.toBeInTheDocument();
       expect(screen.queryByText('Editorial Board')).not.toBeInTheDocument();
     });
 
     it('has role="button" and aria-label', () => {
-      render(<MobileBurgerMenu sections={sections} lang="en" />);
+      render(<MobileBurgerMenu sections={sections} lang="en" menuLabel="Toggle mobile menu" />);
       const trigger = screen.getByRole('button', { name: /Toggle mobile menu/i });
       expect(trigger).toBeInTheDocument();
     });
 
     it('has aria-expanded="false" initially', () => {
-      render(<MobileBurgerMenu sections={sections} lang="en" />);
+      render(<MobileBurgerMenu sections={sections} lang="en" menuLabel="Toggle mobile menu" />);
       const trigger = screen.getByRole('button', { name: /Toggle mobile menu/i });
       expect(trigger).toHaveAttribute('aria-expanded', 'false');
     });
@@ -69,7 +71,7 @@ describe('MobileBurgerMenu', () => {
   describe('open/close behaviour', () => {
     it('shows menu items after clicking trigger', async () => {
       const user = userEvent.setup();
-      render(<MobileBurgerMenu sections={sections} lang="en" />);
+      render(<MobileBurgerMenu sections={sections} lang="en" menuLabel="Toggle mobile menu" />);
 
       await user.click(screen.getByRole('button', { name: /Toggle mobile menu/i }));
 
@@ -79,7 +81,7 @@ describe('MobileBurgerMenu', () => {
 
     it('updates aria-expanded to true when open', async () => {
       const user = userEvent.setup();
-      render(<MobileBurgerMenu sections={sections} lang="en" />);
+      render(<MobileBurgerMenu sections={sections} lang="en" menuLabel="Toggle mobile menu" />);
 
       await user.click(screen.getByRole('button', { name: /Toggle mobile menu/i }));
       expect(screen.getByRole('button', { name: /Toggle mobile menu/i })).toHaveAttribute(
@@ -90,7 +92,7 @@ describe('MobileBurgerMenu', () => {
 
     it('closes menu on second click', async () => {
       const user = userEvent.setup();
-      render(<MobileBurgerMenu sections={sections} lang="en" />);
+      render(<MobileBurgerMenu sections={sections} lang="en" menuLabel="Toggle mobile menu" />);
 
       const trigger = screen.getByRole('button', { name: /Toggle mobile menu/i });
       await user.click(trigger);
@@ -101,7 +103,7 @@ describe('MobileBurgerMenu', () => {
 
     it('opens menu with Enter key', async () => {
       const user = userEvent.setup();
-      render(<MobileBurgerMenu sections={sections} lang="en" />);
+      render(<MobileBurgerMenu sections={sections} lang="en" menuLabel="Toggle mobile menu" />);
 
       const trigger = screen.getByRole('button', { name: /Toggle mobile menu/i });
       trigger.focus();
@@ -112,7 +114,7 @@ describe('MobileBurgerMenu', () => {
 
     it('opens menu with Space key', async () => {
       const user = userEvent.setup();
-      render(<MobileBurgerMenu sections={sections} lang="en" />);
+      render(<MobileBurgerMenu sections={sections} lang="en" menuLabel="Toggle mobile menu" />);
 
       const trigger = screen.getByRole('button', { name: /Toggle mobile menu/i });
       trigger.focus();
@@ -123,7 +125,7 @@ describe('MobileBurgerMenu', () => {
 
     it('closes menu with Escape key', async () => {
       const user = userEvent.setup();
-      render(<MobileBurgerMenu sections={sections} lang="en" />);
+      render(<MobileBurgerMenu sections={sections} lang="en" menuLabel="Toggle mobile menu" />);
 
       const trigger = screen.getByRole('button', { name: /Toggle mobile menu/i });
       await user.click(trigger);
@@ -137,7 +139,7 @@ describe('MobileBurgerMenu', () => {
   describe('menu content', () => {
     it('renders section title when provided', async () => {
       const user = userEvent.setup();
-      render(<MobileBurgerMenu sections={sections} lang="en" />);
+      render(<MobileBurgerMenu sections={sections} lang="en" menuLabel="Toggle mobile menu" />);
 
       await user.click(screen.getByRole('button', { name: /Toggle mobile menu/i }));
 
@@ -147,12 +149,16 @@ describe('MobileBurgerMenu', () => {
     it('does not render section title when not provided', async () => {
       const user = userEvent.setup();
       const sectionsNoTitle = [{ items: [{ key: 'a', label: 'Link A', path: '/a' }] }];
-      render(<MobileBurgerMenu sections={sectionsNoTitle} lang="en" />);
+      render(
+        <MobileBurgerMenu sections={sectionsNoTitle} lang="en" menuLabel="Toggle mobile menu" />
+      );
 
       await user.click(screen.getByRole('button', { name: /Toggle mobile menu/i }));
 
       // No title element should exist in the section
-      const { container } = render(<MobileBurgerMenu sections={sectionsNoTitle} lang="en" />);
+      const { container } = render(
+        <MobileBurgerMenu sections={sectionsNoTitle} lang="en" menuLabel="Toggle mobile menu" />
+      );
       const titles = container.querySelectorAll(
         '.header-postheader-burger-content-links-section-links-title'
       );
@@ -161,7 +167,7 @@ describe('MobileBurgerMenu', () => {
 
     it('renders correct links with correct hrefs', async () => {
       const user = userEvent.setup();
-      render(<MobileBurgerMenu sections={sections} lang="en" />);
+      render(<MobileBurgerMenu sections={sections} lang="en" menuLabel="Toggle mobile menu" />);
 
       await user.click(screen.getByRole('button', { name: /Toggle mobile menu/i }));
 
@@ -171,7 +177,9 @@ describe('MobileBurgerMenu', () => {
 
     it('adds bordered class to all sections except the last', async () => {
       const user = userEvent.setup();
-      const { container } = render(<MobileBurgerMenu sections={sections} lang="en" />);
+      const { container } = render(
+        <MobileBurgerMenu sections={sections} lang="en" menuLabel="Toggle mobile menu" />
+      );
 
       await user.click(screen.getByRole('button', { name: /Toggle mobile menu/i }));
 
@@ -188,7 +196,7 @@ describe('MobileBurgerMenu', () => {
       const user = userEvent.setup();
       render(
         <div>
-          <MobileBurgerMenu sections={sections} lang="en" />
+          <MobileBurgerMenu sections={sections} lang="en" menuLabel="Toggle mobile menu" />
           <button data-testid="outside">Outside</button>
         </div>
       );
@@ -204,26 +212,30 @@ describe('MobileBurgerMenu', () => {
 
   describe('accessibility', () => {
     it('trigger is a native button element', () => {
-      render(<MobileBurgerMenu sections={sections} lang="en" />);
+      render(<MobileBurgerMenu sections={sections} lang="en" menuLabel="Toggle mobile menu" />);
       const trigger = screen.getByRole('button', { name: /Toggle mobile menu/i });
       expect(trigger.tagName).toBe('BUTTON');
     });
 
     it('trigger has aria-haspopup', () => {
-      render(<MobileBurgerMenu sections={sections} lang="en" />);
+      render(<MobileBurgerMenu sections={sections} lang="en" menuLabel="Toggle mobile menu" />);
       const trigger = screen.getByRole('button', { name: /Toggle mobile menu/i });
       expect(trigger).toHaveAttribute('aria-haspopup', 'true');
     });
 
     it('should have no violations when closed', async () => {
-      const { container } = render(<MobileBurgerMenu sections={sections} lang="en" />);
+      const { container } = render(
+        <MobileBurgerMenu sections={sections} lang="en" menuLabel="Toggle mobile menu" />
+      );
       const results = await checkA11y(container);
       expect(results).toHaveNoViolations();
     });
 
     it('should have no violations when open', async () => {
       const user = userEvent.setup();
-      const { container } = render(<MobileBurgerMenu sections={sections} lang="en" />);
+      const { container } = render(
+        <MobileBurgerMenu sections={sections} lang="en" menuLabel="Toggle mobile menu" />
+      );
 
       await user.click(screen.getByRole('button', { name: /Toggle mobile menu/i }));
 

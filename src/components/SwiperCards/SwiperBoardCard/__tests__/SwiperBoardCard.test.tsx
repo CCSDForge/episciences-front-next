@@ -25,7 +25,12 @@ vi.mock('@/components/icons', () => ({
     <span data-testid="orcid-icon" aria-label={ariaLabel} />
   ),
   UserIcon: ({ ariaLabel }: { ariaLabel?: string }) => (
-    <svg data-testid="user-icon" role="img" aria-label={ariaLabel} />
+    <svg
+      data-testid="user-icon"
+      role={ariaLabel ? 'img' : undefined}
+      aria-hidden={!ariaLabel}
+      aria-label={ariaLabel}
+    />
   ),
   RorIcon: ({ ariaLabel }: { ariaLabel?: string }) => (
     <span data-testid="ror-icon" aria-label={ariaLabel} />

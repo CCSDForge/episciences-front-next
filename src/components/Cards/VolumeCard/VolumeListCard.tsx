@@ -62,7 +62,7 @@ function VolumeListCard({ language, t, volume }: IVolumeListCardProps): React.JS
         {volume.year && <div className="volumeCard-resume-year">{volume.year}</div>}
         {renderVolumeListNum(true)}
         <div className="volumeCard-resume-count">
-          <FileGreyIcon size={16} className="volumeCard-resume-count-icon" ariaLabel="Articles" />
+          <FileGreyIcon size={16} className="volumeCard-resume-count-icon" />
           <span className="volumeCard-resume-count-text">
             {volume.articles.length > 1
               ? `${volume.articles.length} ${t('common.articles')}`
@@ -102,13 +102,11 @@ function VolumeListCard({ language, t, volume }: IVolumeListCardProps): React.JS
                 <CaretUpBlackIcon
                   size={14}
                   className="volumeCard-content-description-title-caret"
-                  ariaLabel="Collapse description"
                 />
               ) : (
                 <CaretDownBlackIcon
                   size={14}
                   className="volumeCard-content-description-title-caret"
-                  ariaLabel="Expand description"
                 />
               )}
             </div>
@@ -126,11 +124,7 @@ function VolumeListCard({ language, t, volume }: IVolumeListCardProps): React.JS
             lang={language}
             className="volumeCard-content-download"
           >
-            <DownloadBlackIcon
-              size={16}
-              className="volumeCard-content-download-icon"
-              ariaLabel="Download PDF"
-            />
+            <DownloadBlackIcon size={16} className="volumeCard-content-download-icon" />
             <div className="volumeCard-content-download-text">{t('common.pdf')}</div>
           </Link>
         )}

@@ -75,20 +75,13 @@ function ArticleCard({
             type="button"
             className={`articleCard-abstract-title ${!article.openedAbstract ? 'articleCard-abstract-title-closed' : ''}`}
             onClick={toggleAbstractCallback}
+            aria-expanded={Boolean(article.openedAbstract)}
           >
             <div className="articleCard-abstract-title-text">{t('common.abstract')}</div>
             {article.openedAbstract ? (
-              <CaretUpBlackIcon
-                size={14}
-                className="articleCard-abstract-title-caret"
-                ariaLabel="Collapse abstract"
-              />
+              <CaretUpBlackIcon size={14} className="articleCard-abstract-title-caret" />
             ) : (
-              <CaretDownBlackIcon
-                size={14}
-                className="articleCard-abstract-title-caret"
-                ariaLabel="Expand abstract"
-              />
+              <CaretDownBlackIcon size={14} className="articleCard-abstract-title-caret" />
             )}
           </button>
           <div
@@ -109,11 +102,7 @@ function ArticleCard({
               ariaLabel={`${t('pages.articleDetails.download.openPDF')} - ${article.title}`}
             >
               <div className="articleCard-anchor-icons-download">
-                <DownloadBlackIcon
-                  size={16}
-                  className="articleCard-anchor-icons-download-icon"
-                  ariaLabel="Download PDF"
-                />
+                <DownloadBlackIcon size={16} className="articleCard-anchor-icons-download-icon" />
                 <div className="articleCard-anchor-icons-download-text">{t('common.pdf')}</div>
               </div>
             </DownloadArticleButton>
@@ -129,11 +118,7 @@ function ArticleCard({
                 onMouseLeave={handleTriggerMouseLeave}
                 onClick={handleTriggerClick}
               >
-                <QuoteBlackIcon
-                  size={16}
-                  className="articleCard-anchor-icons-cite-icon"
-                  ariaLabel="Cite article"
-                />
+                <QuoteBlackIcon size={16} className="articleCard-anchor-icons-cite-icon" />
                 <div className="articleCard-anchor-icons-cite-text">{t('common.cite')}</div>
               </button>
               <div

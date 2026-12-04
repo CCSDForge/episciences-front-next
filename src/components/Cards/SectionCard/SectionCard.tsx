@@ -48,20 +48,13 @@ function SectionCard({ language, t, section }: ISectionCardProps): React.JSX.Ele
             tabIndex={0}
             onClick={toggleDescription}
             onKeyDown={e => handleKeyboardClick(e, toggleDescription)}
+            aria-expanded={openedDescription}
           >
             <div className="sectionCard-description-title-text">{t('common.about')}</div>
             {openedDescription ? (
-              <CaretUpBlackIcon
-                size={14}
-                className="sectionCard-description-title-caret"
-                ariaLabel="Collapse description"
-              />
+              <CaretUpBlackIcon size={14} className="sectionCard-description-title-caret" />
             ) : (
-              <CaretDownBlackIcon
-                size={14}
-                className="sectionCard-description-title-caret"
-                ariaLabel="Expand description"
-              />
+              <CaretDownBlackIcon size={14} className="sectionCard-description-title-caret" />
             )}
           </div>
           <div

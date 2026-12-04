@@ -109,6 +109,7 @@ export default function ArticleDetailsServer({
             authors={allAuthors}
             institutions={institutions}
             isMobile={isMobile}
+            toggleLabel={t('pages.articleDetails.authorAffiliations', translations)}
           />
         )}
       </>
@@ -231,6 +232,7 @@ export default function ArticleDetailsServer({
     return (
       <PreviewSection
         previewHref={`/${language || defaultLanguage}/articles/${article.id}/preview`}
+        title={t('pages.articleDetails.documentPreview', translations)}
       />
     );
   };
