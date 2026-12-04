@@ -193,6 +193,8 @@ describe('Swiper', () => {
       expect(a11y).toEqual({
         prevSlideMessage: 'common.previousSlide',
         nextSlideMessage: 'common.nextSlide',
+        firstSlideMessage: 'common.firstSlide',
+        lastSlideMessage: 'common.lastSlide',
         paginationBulletMessage: 'common.goToSlide',
       });
       expect(mockT).toHaveBeenCalledWith('common.goToSlide', { index: '{{index}}' });

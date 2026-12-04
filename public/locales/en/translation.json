@@ -7,6 +7,9 @@
     "previousSlide": "Previous slide",
     "nextSlide": "Next slide",
     "goToSlide": "Go to slide {{index}}",
+    "firstSlide": "This is the first slide",
+    "lastSlide": "This is the last slide",
+    "close": "Close",
     "orcidOf": "ORCID iD of {{name}}",
     "pagination": {
       "pageLoaded": "Page {{page}} loaded"

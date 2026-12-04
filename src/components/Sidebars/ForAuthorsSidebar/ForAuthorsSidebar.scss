@@ -39,7 +39,10 @@
         }
       }
 
-      &-text,
+      &-text {
+        cursor: pointer;
+      }
+
       &-caret {
         display: flex;
         align-items: center;

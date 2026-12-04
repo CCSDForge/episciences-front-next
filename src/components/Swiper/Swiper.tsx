@@ -96,6 +96,8 @@ export default function Swiper({
           a11y={{
             prevSlideMessage: t('common.previousSlide'),
             nextSlideMessage: t('common.nextSlide'),
+            firstSlideMessage: t('common.firstSlide'),
+            lastSlideMessage: t('common.lastSlide'),
             // Swiper fills {{index}} itself: pass the placeholder through i18next untouched
             paginationBulletMessage: t('common.goToSlide', { index: '{{index}}' }),
           }}

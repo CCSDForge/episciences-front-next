@@ -7,6 +7,9 @@
     "previousSlide": "Diapositiva anterior",
     "nextSlide": "Diapositiva siguiente",
     "goToSlide": "Ir a la diapositiva {{index}}",
+    "firstSlide": "Esta es la primera diapositiva",
+    "lastSlide": "Esta es la última diapositiva",
+    "close": "Cerrar",
     "orcidOf": "ORCID iD de {{name}}",
     "pagination": {
       "pageLoaded": "Página {{page}} cargada"
