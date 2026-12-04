@@ -90,12 +90,14 @@ describe('ReferencesSection', () => {
 
 describe('PreviewSection', () => {
   it('returns null when previewHref is empty', () => {
-    const { container } = render(<PreviewSection previewHref="" />);
+    const { container } = render(<PreviewSection previewHref="" title="Aperçu du document" />);
     expect(container).toBeEmptyDOMElement();
   });
 
   it('renders a PDFProxyIframe when previewHref is provided', () => {
-    const { container } = render(<PreviewSection previewHref="https://example.com/doc.pdf" />);
+    const { container } = render(
+      <PreviewSection previewHref="https://example.com/doc.pdf" title="Aperçu du document" />
+    );
     expect(
       container.querySelector('.articleDetails-content-article-section-content-preview')
     ).toBeInTheDocument();

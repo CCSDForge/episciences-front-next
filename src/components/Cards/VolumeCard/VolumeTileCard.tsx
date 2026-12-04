@@ -99,11 +99,7 @@ function VolumeTileCard({
         )}
         <div className="volumeCard-tile-text-year">{volume.year}</div>
         <div className="volumeCard-tile-text-count">
-          <FileGreyIcon
-            size={16}
-            className="volumeCard-tile-text-count-icon"
-            ariaLabel="Articles"
-          />
+          <FileGreyIcon size={16} className="volumeCard-tile-text-count-icon" />
           <div className="volumeCard-tile-text-count-text">
             {volume.articles.length > 1
               ? `${volume.articles.length} ${t('common.articles')}`
@@ -117,11 +113,7 @@ function VolumeTileCard({
             lang={language}
             className="volumeCard-tile-text-download"
           >
-            <DownloadBlackIcon
-              size={16}
-              className="volumeCard-tile-text-download-icon"
-              ariaLabel="Download PDF"
-            />
+            <DownloadBlackIcon size={16} className="volumeCard-tile-text-download-icon" />
             <div className="volumeCard-tile-text-download-text">{t('common.pdf')}</div>
           </Link>
         )}

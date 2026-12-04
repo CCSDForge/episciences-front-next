@@ -89,23 +89,25 @@ export default function SearchBar({
         <div className="header-postheader-search-delimiter"></div>
         <form className="header-postheader-search-form">
           <div className="header-postheader-search-input">
-            <SearchIcon
-              size={16}
-              className="header-postheader-search-input-icon"
-              ariaLabel="Search"
+            <SearchIcon size={16} className="header-postheader-search-input-icon" />
+            <input
+              type="text"
+              placeholder={t('components.header.search.placeholder')}
+              aria-label={t('components.header.search.placeholder')}
+              disabled
             />
-            <input type="text" placeholder="search" disabled />
           </div>
           <div className="header-postheader-search-submit">
             {submitManagerLink ? (
               <a href={submitManagerLink} target="_blank" rel="noopener noreferrer">
-                Submit
-                <ExternalLinkIcon size={14} ariaLabel="External link" />
+                {t('components.header.search.submitButton')}
+                <ExternalLinkIcon size={14} />
+                <span className="sr-only">{t('components.header.newWindow')}</span>
               </a>
             ) : (
               <button type="submit" disabled>
-                Submit
-                <ExternalLinkIcon size={14} ariaLabel="External link" />
+                {t('components.header.search.submitButton')}
+                <ExternalLinkIcon size={14} />
               </button>
             )}
           </div>
@@ -117,12 +119,13 @@ export default function SearchBar({
   const submitButton = submitManagerLink ? (
     <a href={submitManagerLink} target="_blank" rel="noopener noreferrer">
       {t('components.header.search.submitButton')}
-      <ExternalLinkIcon size={14} ariaLabel="External link" />
+      <ExternalLinkIcon size={14} />
+      <span className="sr-only">{t('components.header.newWindow')}</span>
     </a>
   ) : (
     <button type="button" disabled>
       {t('components.header.search.submitButton')}
-      <ExternalLinkIcon size={14} ariaLabel="External link" />
+      <ExternalLinkIcon size={14} />
     </button>
   );
 

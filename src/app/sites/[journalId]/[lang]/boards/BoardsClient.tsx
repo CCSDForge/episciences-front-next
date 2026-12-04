@@ -175,8 +175,6 @@ export default function BoardsClient({
                 title={rolesLabels?.[boardPerTitle.page_code] || boardPerTitle.title}
                 isOpen={openGroups.has(groupIndex)}
                 onToggle={(): void => handleGroupToggle(groupIndex)}
-                collapseLabel="Collapse group"
-                expandLabel="Expand group"
               />
               <div
                 className={`boards-content-groups-group-content ${openGroups.has(groupIndex) && 'boards-content-groups-group-content-active'}`}

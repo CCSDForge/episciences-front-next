@@ -21,8 +21,6 @@ export interface CollapsibleSectionHeaderProps {
   readonly title: ReactNode;
   readonly isOpen: boolean;
   readonly onToggle: () => void;
-  readonly collapseLabel?: string;
-  readonly expandLabel?: string;
   readonly caretSize?: number;
 }
 
@@ -44,8 +42,6 @@ export default function CollapsibleSectionHeader({
   title,
   isOpen,
   onToggle,
-  collapseLabel = 'Collapse section',
-  expandLabel = 'Expand section',
   caretSize = 16,
 }: CollapsibleSectionHeaderProps): React.JSX.Element {
   return (
@@ -61,19 +57,12 @@ export default function CollapsibleSectionHeader({
       <HeadingTag id={headingId} className={headingClassName}>
         {title}
       </HeadingTag>
+      {/* Decorative: the open/closed state is conveyed by aria-expanded */}
       <span className="collapsibleSectionHeader-caret">
         {isOpen ? (
-          <CaretUpBlackIcon
-            size={caretSize}
-            className={caretClassName}
-            ariaLabel={collapseLabel}
-          />
+          <CaretUpBlackIcon size={caretSize} className={caretClassName} />
         ) : (
-          <CaretDownBlackIcon
-            size={caretSize}
-            className={caretClassName}
-            ariaLabel={expandLabel}
-          />
+          <CaretDownBlackIcon size={caretSize} className={caretClassName} />
         )}
       </span>
     </div>

@@ -2,6 +2,16 @@ import { render, screen, fireEvent, waitFor } from '@testing-library/react';
 import { describe, it, expect, vi, beforeEach } from 'vitest';
 import AboutSidebar, { IAboutHeader } from '../AboutSidebar';
 
+vi.mock('react-i18next', () => ({
+  useTranslation: () => ({
+    t: (key: string, opts?: { title?: string }) =>
+      ({
+        'common.tableOfContents': 'Table des matières',
+        'common.subsectionsOf': `Sous-sections de ${opts?.title}`,
+      })[key] ?? key,
+  }),
+}));
+
 describe('AboutSidebar', () => {
   const mockHeaders: IAboutHeader[] = [
     {
@@ -62,14 +72,14 @@ describe('AboutSidebar', () => {
     expect(screen.getByText('Section 3')).toBeInTheDocument();
   });
 
-  it('renders as nav element with correct aria-label', () => {
+  it('renders as nav element with a translated aria-label', () => {
     const { container } = render(
       <AboutSidebar headers={mockHeaders} toggleHeaderCallback={mockToggleCallback} />
     );
 
     const nav = container.querySelector('nav');
     expect(nav).toBeInTheDocument();
-    expect(nav).toHaveAttribute('aria-label', 'Table of contents');
+    expect(nav).toHaveAttribute('aria-label', 'Table des matières');
   });
 
   it('displays sub-headers when parent is opened', () => {
@@ -151,14 +161,10 @@ describe('AboutSidebar', () => {
     document.body.removeChild(mockElement);
   });
 
-  it('toggles header expand/collapse when caret icon is clicked', () => {
+  it('toggles header expand/collapse with a keyboard-accessible button', () => {
     render(<AboutSidebar headers={mockHeaders} toggleHeaderCallback={mockToggleCallback} />);
 
-    // Find the caret icon for Section 1 (which has children)
-    const caretIcons = screen.getAllByLabelText(/Collapse section|Expand section/);
-    const firstCaret = caretIcons[0]; // Section 1 caret
-
-    fireEvent.click(firstCaret);
+    fireEvent.click(screen.getByRole('button', { name: 'Sous-sections de Section 1' }));
 
     expect(mockToggleCallback).toHaveBeenCalledWith('section-1');
   });
@@ -166,17 +172,21 @@ describe('AboutSidebar', () => {
   it('displays CaretUp icon when header is opened', () => {
     render(<AboutSidebar headers={mockHeaders} toggleHeaderCallback={mockToggleCallback} />);
 
-    // Section 1 is opened, so it should have CaretUp
-    const collapseIcon = screen.getByLabelText('Collapse section');
-    expect(collapseIcon).toBeInTheDocument();
+    // Section 1 is opened
+    expect(screen.getByRole('button', { name: 'Sous-sections de Section 1' })).toHaveAttribute(
+      'aria-expanded',
+      'true'
+    );
   });
 
   it('displays CaretDown icon when header is closed', () => {
     render(<AboutSidebar headers={mockHeaders} toggleHeaderCallback={mockToggleCallback} />);
 
-    // Section 2 is closed, so it should have CaretDown
-    const expandIcon = screen.getByLabelText('Expand section');
-    expect(expandIcon).toBeInTheDocument();
+    // Section 2 is closed
+    expect(screen.getByRole('button', { name: 'Sous-sections de Section 2' })).toHaveAttribute(
+      'aria-expanded',
+      'false'
+    );
   });
 
   it('does not display caret icons for headers without children', () => {
@@ -184,7 +194,7 @@ describe('AboutSidebar', () => {
 
     // Section 3 has no children, so its header area should not have caret icons
     const section3Header = screen.getByText('Section 3').closest('.aboutSidebar-header-title');
-    const caretInSection3 = section3Header?.querySelector('[aria-label*="section"]');
+    const caretInSection3 = section3Header?.querySelector('button');
 
     expect(caretInSection3).not.toBeInTheDocument();
   });

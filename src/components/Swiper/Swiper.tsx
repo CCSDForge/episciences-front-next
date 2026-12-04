@@ -2,7 +2,7 @@
 
 import { TFunction } from 'i18next';
 import { Swiper as SwiperReactLib, SwiperSlide } from 'swiper/react';
-import { Pagination, Navigation } from 'swiper/modules';
+import { A11y, Pagination, Navigation } from 'swiper/modules';
 import { useEffect, useMemo, useState } from 'react';
 import { AvailableLanguage } from '@/utils/i18n';
 import { useIsHydrated } from '@/hooks/useIsHydrated';
@@ -86,13 +86,19 @@ export default function Swiper({
     <>
       <div className="swiper-page-wrapper">
         <div className={`${id}-button-prev swiper-button-prev`}>
-          <CaretLeftBlackIcon size={16} className="swiper-button-prev-icon" ariaLabel="Previous" />
+          <CaretLeftBlackIcon size={16} className="swiper-button-prev-icon" />
         </div>
         <SwiperReactLib
           slidesPerView={slidesPerView}
           slidesPerGroup={slidesPerGroup}
           spaceBetween={15}
-          modules={[Pagination, Navigation]}
+          modules={[A11y, Pagination, Navigation]}
+          a11y={{
+            prevSlideMessage: t('common.previousSlide'),
+            nextSlideMessage: t('common.nextSlide'),
+            // Swiper fills {{index}} itself: pass the placeholder through i18next untouched
+            paginationBulletMessage: t('common.goToSlide', { index: '{{index}}' }),
+          }}
           pagination={{
             el: `.${id}-pagination`,
             clickable: true,
@@ -123,7 +129,7 @@ export default function Swiper({
           ))}
         </SwiperReactLib>
         <div className={`${id}-button-next swiper-button-next`}>
-          <CaretRightBlackIcon size={16} className="swiper-button-next-icon" ariaLabel="Next" />
+          <CaretRightBlackIcon size={16} className="swiper-button-next-icon" />
         </div>
       </div>
       <div className={`${id}-pagination swiper-pagination`}></div>

@@ -27,10 +27,18 @@
   }
 
   &-close {
-    width: 17px;
+    display: flex;
+    padding: 0;
+    background: none;
+    border: none;
+    color: inherit;
     align-self: flex-end;
     margin-top: 64px;
     cursor: pointer;
+
+    svg {
+      width: 17px;
+    }
 
     @media (max-width: breakpoints.$xsm) {
       margin-top: 0px;

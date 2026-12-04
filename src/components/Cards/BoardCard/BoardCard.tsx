@@ -83,11 +83,7 @@ function BoardCardPerson({
             blurDataURL={USER_PHOTO_BLUR}
           />
         ) : (
-          <UserIcon
-            size={80}
-            className="boardCard-person-picture-placeholder"
-            ariaLabel="User photo"
-          />
+          <UserIcon size={80} className="boardCard-person-picture-placeholder" />
         )}
       </div>
       <div className={`${base}-title`}>
@@ -242,11 +238,11 @@ export default function BoardCard({
                 onClick={(e: any) => e.stopPropagation()}
               >
                 <div className="boardCard-full-expanded-social-website">
-                  <div>Website</div>
+                  <div>{t('pages.boards.website')}</div>
+                  <span className="sr-only">{t('components.header.newWindow')}</span>
                   <ExternalLinkBlackIcon
                     size={16}
                     className="boardCard-full-expanded-social-website-img"
-                    ariaLabel="External website"
                   />
                 </div>
               </Link>

@@ -163,17 +163,9 @@ export default function VolumeDetailsClient({
     if (!isMounted || !isMobileOnly) return null;
 
     const caretIcon = openedRelatedVolumesMobileModal ? (
-      <CaretUpGreyIcon
-        size={16}
-        className="volumeDetails-id-mobileRelatedList-icon"
-        ariaLabel="Collapse"
-      />
+      <CaretUpGreyIcon size={16} className="volumeDetails-id-mobileRelatedList-icon" />
     ) : (
-      <CaretDownGreyIcon
-        size={16}
-        className="volumeDetails-id-mobileRelatedList-icon"
-        ariaLabel="Expand"
-      />
+      <CaretDownGreyIcon size={16} className="volumeDetails-id-mobileRelatedList-icon" />
     );
 
     if (volume?.types?.length) {
@@ -183,6 +175,8 @@ export default function VolumeDetailsClient({
             className="volumeDetails-id-mobileRelatedList"
             role="button"
             tabIndex={0}
+            aria-haspopup="dialog"
+            aria-expanded={openedRelatedVolumesMobileModal}
             onClick={(): void => setOpenedRelatedVolumesMobileModal(true)}
             onKeyDown={e => handleKeyboardClick(e, () => setOpenedRelatedVolumesMobileModal(true))}
           >
@@ -198,6 +192,8 @@ export default function VolumeDetailsClient({
             className="volumeDetails-id-mobileRelatedList"
             role="button"
             tabIndex={0}
+            aria-haspopup="dialog"
+            aria-expanded={openedRelatedVolumesMobileModal}
             onClick={(): void => setOpenedRelatedVolumesMobileModal(true)}
             onKeyDown={e => handleKeyboardClick(e, () => setOpenedRelatedVolumesMobileModal(true))}
           >
@@ -213,6 +209,8 @@ export default function VolumeDetailsClient({
         className="volumeDetails-id-mobileRelatedList"
         role="button"
         tabIndex={0}
+        aria-haspopup="dialog"
+        aria-expanded={openedRelatedVolumesMobileModal}
         onClick={(): void => setOpenedRelatedVolumesMobileModal(true)}
         onKeyDown={e => handleKeyboardClick(e, () => setOpenedRelatedVolumesMobileModal(true))}
       >
@@ -297,6 +295,7 @@ export default function VolumeDetailsClient({
               <div
                 role="button"
                 tabIndex={0}
+                aria-expanded={showFullMobileDescription}
                 onClick={(): void => setShowFullMobileDescription(!showFullMobileDescription)}
                 onKeyDown={e =>
                   handleKeyboardClick(e, () =>
@@ -307,9 +306,9 @@ export default function VolumeDetailsClient({
               >
                 {showFullMobileDescription ? t('common.seeLess') : t('common.seeMore')}
                 {showFullMobileDescription ? (
-                  <CaretUpGreyLightIcon size={16} ariaLabel="See less" />
+                  <CaretUpGreyLightIcon size={16} />
                 ) : (
-                  <CaretDownGreyLightIcon size={16} ariaLabel="See more" />
+                  <CaretDownGreyLightIcon size={16} />
                 )}
               </div>
             )}
@@ -500,7 +499,6 @@ export default function VolumeDetailsClient({
                               <DownloadBlackIcon
                                 size={16}
                                 className="volumeDetails-content-results-content-edito-anchor-icons-download-download-icon"
-                                ariaLabel="Download PDF"
                               />
                               <div className="volumeDetails-content-results-content-edito-anchor-icons-download-text">
                                 {t('common.pdf')}

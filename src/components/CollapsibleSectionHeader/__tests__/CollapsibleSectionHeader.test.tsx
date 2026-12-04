@@ -62,7 +62,6 @@ describe('CollapsibleSectionHeader', () => {
     );
 
     expect(screen.getByRole('button')).toHaveAttribute('aria-expanded', 'true');
-    expect(screen.getByLabelText('Collapse section')).toBeInTheDocument();
 
     rerender(
       <CollapsibleSectionHeader
@@ -74,22 +73,20 @@ describe('CollapsibleSectionHeader', () => {
     );
 
     expect(screen.getByRole('button')).toHaveAttribute('aria-expanded', 'false');
-    expect(screen.getByLabelText('Expand section')).toBeInTheDocument();
   });
 
-  it('uses custom collapse/expand labels when provided', () => {
+  it('keeps the caret decorative so the accessible name is the title only', () => {
     render(
       <CollapsibleSectionHeader
         triggerClassName="group-title"
         title="Editors"
         isOpen={true}
         onToggle={vi.fn()}
-        collapseLabel="Collapse group"
-        expandLabel="Expand group"
       />
     );
 
-    expect(screen.getByLabelText('Collapse group')).toBeInTheDocument();
+    expect(screen.getByRole('button', { name: 'Editors' })).toBeInTheDocument();
+    expect(screen.getByRole('button').querySelector('svg')).toHaveAttribute('aria-hidden', 'true');
   });
 
   it('wires aria-controls to the given id, and heading id to headingId', () => {

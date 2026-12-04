@@ -1,5 +1,12 @@
 {
   "common": {
+    "loading": "Chargement",
+    "breadcrumb": "Fil d'Ariane",
+    "tableOfContents": "Table des matières",
+    "subsectionsOf": "Sous-sections de {{title}}",
+    "previousSlide": "Diapositive précédente",
+    "nextSlide": "Diapositive suivante",
+    "goToSlide": "Aller à la diapositive {{index}}",
     "orcidOf": "ORCID iD de {{name}}",
     "pagination": {
       "pageLoaded": "Page {{page}} chargée"
@@ -101,6 +108,8 @@
   },
   "components": {
     "header": {
+      "menu": "Menu",
+      "mainNavigation": "Navigation principale",
       "journal": "Revues en libre accès",
       "content": "Articles & volumes",
       "about": "À propos",
@@ -212,6 +221,8 @@
       "error": "Erreur de chargement du PDF"
     },
     "pagination": {
+      "jumpForward": "Avancer de plusieurs pages",
+      "jumpBackward": "Reculer de plusieurs pages",
       "previous": "Page précédente",
       "previousDisabled": "Page précédente (désactivé)",
       "next": "Page suivante",
@@ -267,6 +278,8 @@
       "description": "Parcourez tous les articles publiés dans cette revue"
     },
     "articleDetails": {
+      "authorAffiliations": "Affiliations des auteurs",
+      "documentPreview": "Aperçu du document",
       "title": "Article",
       "sections": {
         "graphicalAbstract": "Résumé graphique",
@@ -484,6 +497,8 @@
       "description": "Détails de la rubrique et articles associés"
     },
     "authors": {
+      "closeDetails": "Fermer le détail de l'auteur",
+      "searchAuthors": "Rechercher des auteurs",
       "title": "Auteurs/Autrices",
       "searchName": "rechercher un nom",
       "others": "Autres",
@@ -524,6 +539,7 @@
       "description": "Statistiques et métriques de publication"
     },
     "boards": {
+      "website": "Site web",
       "title": "Comités",
       "tableOfContents": "Table des matières",
       "types": {

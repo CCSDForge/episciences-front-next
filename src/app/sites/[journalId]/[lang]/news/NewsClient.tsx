@@ -181,9 +181,9 @@ export default function NewsClient({
               className={`${mode === RENDERING_MODE.TILE ? 'news-title-icons-icon-row-black' : 'news-title-icons-icon-row'}`}
             >
               {mode === RENDERING_MODE.TILE ? (
-                <TileBlackIcon size={16} ariaLabel="Tile view" />
+                <TileBlackIcon size={16} />
               ) : (
-                <TileGreyIcon size={16} ariaLabel="Tile view" />
+                <TileGreyIcon size={16} />
               )}
               <span>{t('common.renderingMode.tile')}</span>
             </div>
@@ -200,9 +200,9 @@ export default function NewsClient({
               className={`${mode === RENDERING_MODE.LIST ? 'news-title-icons-icon-row-black' : 'news-title-icons-icon-row'}`}
             >
               {mode === RENDERING_MODE.LIST ? (
-                <ListBlackIcon size={16} ariaLabel="List view" />
+                <ListBlackIcon size={16} />
               ) : (
-                <ListGreyIcon size={16} ariaLabel="List view" />
+                <ListGreyIcon size={16} />
               )}
               <span>{t('common.renderingMode.list')}</span>
             </div>
@@ -222,7 +222,7 @@ export default function NewsClient({
             )
           }
         >
-          <FilterIcon size={16} className="news-filtersMobile-tile-icon" ariaLabel="Filter" />
+          <FilterIcon size={16} className="news-filtersMobile-tile-icon" />
           <div className="news-filtersMobile-tile-text">
             {getSelectedYears().length > 0
               ? `${t('common.filters.editFilters')} (${getSelectedYears().length})`

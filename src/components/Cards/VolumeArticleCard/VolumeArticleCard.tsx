@@ -56,17 +56,9 @@ function VolumeArticleCard({ language, t, article }: IVolumeArticleCardProps): R
           >
             <div className="volumeArticleCard-abstract-title-text">{t('common.abstract')}</div>
             {openedAbstract ? (
-              <CaretUpBlackIcon
-                size={14}
-                className="volumeArticleCard-abstract-title-caret"
-                ariaLabel="Collapse abstract"
-              />
+              <CaretUpBlackIcon size={14} className="volumeArticleCard-abstract-title-caret" />
             ) : (
-              <CaretDownBlackIcon
-                size={14}
-                className="volumeArticleCard-abstract-title-caret"
-                ariaLabel="Expand abstract"
-              />
+              <CaretDownBlackIcon size={14} className="volumeArticleCard-abstract-title-caret" />
             )}
           </div>
           <div
@@ -90,7 +82,6 @@ function VolumeArticleCard({ language, t, article }: IVolumeArticleCardProps): R
                 <DownloadBlackIcon
                   size={16}
                   className="volumeArticleCard-anchor-icons-download-icon"
-                  ariaLabel="Download PDF"
                 />
                 <div className="volumeArticleCard-anchor-icons-download-text">
                   {t('common.pdf')}

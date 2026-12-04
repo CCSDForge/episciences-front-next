@@ -219,7 +219,9 @@ export default function LinkedPublicationsSectionServer({
             />
           </Link>
           <iframe
-            title="Software preview"
+            title={t('pages.articleDetails.repositoryPreview.viewerTitle', translations, {
+              provider: 'Software Heritage',
+            })}
             loading="lazy"
             className="articleDetails-content-article-section-content-linkedPublications-publication-embed"
             src={`${swhHomepage}/browse/embed/${relatedItem.value}`}

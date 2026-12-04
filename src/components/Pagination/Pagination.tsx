@@ -83,6 +83,10 @@ const Pagination = memo(function Pagination({
         )
       }
       ariaLabelBuilder={pageNumber => t('components.pagination.page', { number: pageNumber })}
+      breakAriaLabels={{
+        forward: t('components.pagination.jumpForward'),
+        backward: t('components.pagination.jumpBackward'),
+      }}
       activeClassName="pagination-page-active"
       pageRangeDisplayed={3}
       marginPagesDisplayed={2}

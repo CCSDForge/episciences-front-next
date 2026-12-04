@@ -50,20 +50,13 @@ function ArticleAcceptedCard({
             type="button"
             className={`articleAcceptedCard-abstract-title ${!article.openedAbstract && 'articleAcceptedCard-abstract-title-closed'}`}
             onClick={toggleAbstractCallback}
+            aria-expanded={Boolean(article.openedAbstract)}
           >
             <div className="articleAcceptedCard-abstract-title-text">{t('common.abstract')}</div>
             {article.openedAbstract ? (
-              <CaretUpBlackIcon
-                size={14}
-                className="articleAcceptedCard-abstract-title-caret"
-                ariaLabel="Collapse abstract"
-              />
+              <CaretUpBlackIcon size={14} className="articleAcceptedCard-abstract-title-caret" />
             ) : (
-              <CaretDownBlackIcon
-                size={14}
-                className="articleAcceptedCard-abstract-title-caret"
-                ariaLabel="Expand abstract"
-              />
+              <CaretDownBlackIcon size={14} className="articleAcceptedCard-abstract-title-caret" />
             )}
           </button>
           <div
@@ -86,7 +79,6 @@ function ArticleAcceptedCard({
                 <DownloadBlackIcon
                   size={16}
                   className="articleAcceptedCard-anchor-icons-download-download-icon"
-                  ariaLabel="Download"
                 />
                 <div className="articleAcceptedCard-anchor-icons-download-text">
                   {article.repositoryIdentifier}

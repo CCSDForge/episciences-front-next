@@ -152,16 +152,18 @@ describe('AuthorDetailsSidebar', () => {
   // Close button
   // ─────────────────────────────────────────────────────────────────────────
   describe('Close button', () => {
-    it('renders the close button', () => {
+    it('renders a translated, keyboard-accessible close button', () => {
       render(<AuthorDetailsSidebar {...defaultProps} />);
-      expect(screen.getByLabelText('Close author details')).toBeInTheDocument();
+      expect(
+        screen.getByRole('button', { name: 'pages.authors.closeDetails' })
+      ).toBeInTheDocument();
     });
 
     it('calls onCloseDetailsCallback when close button is clicked', async () => {
       const onClose = vi.fn();
       const user = userEvent.setup();
       render(<AuthorDetailsSidebar {...defaultProps} onCloseDetailsCallback={onClose} />);
-      await user.click(screen.getByLabelText('Close author details'));
+      await user.click(screen.getByRole('button', { name: 'pages.authors.closeDetails' }));
       expect(onClose).toHaveBeenCalledOnce();
     });
   });

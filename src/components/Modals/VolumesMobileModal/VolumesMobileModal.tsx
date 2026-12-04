@@ -122,7 +122,7 @@ export default function VolumesMobileModal({
             type="button"
             className="volumesMobileModal-title-close"
             onClick={onClose}
-            aria-label="Close"
+            aria-label={t('common.close')}
           >
             <CloseBlackIcon size={24} />
           </button>
@@ -163,14 +163,12 @@ export default function VolumesMobileModal({
                 <CaretUpGreyIcon
                   size={16}
                   className="volumesMobileModal-filters-types-title-caret"
-                  ariaLabel="Collapse"
                   onClick={(): void => toggleSection(FILTERS_SECTION.TYPE)}
                 />
               ) : (
                 <CaretDownGreyIcon
                   size={16}
                   className="volumesMobileModal-filters-types-title-caret"
-                  ariaLabel="Expand"
                   onClick={(): void => toggleSection(FILTERS_SECTION.TYPE)}
                 />
               )}
@@ -213,14 +211,12 @@ export default function VolumesMobileModal({
                 <CaretUpGreyIcon
                   size={16}
                   className="volumesMobileModal-filters-years-title-caret"
-                  ariaLabel="Collapse"
                   onClick={(): void => toggleSection(FILTERS_SECTION.YEAR)}
                 />
               ) : (
                 <CaretDownGreyIcon
                   size={16}
                   className="volumesMobileModal-filters-years-title-caret"
-                  ariaLabel="Expand"
                   onClick={(): void => toggleSection(FILTERS_SECTION.YEAR)}
                 />
               )}

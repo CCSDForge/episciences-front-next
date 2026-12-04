@@ -78,6 +78,11 @@
           // semantic "strong text" token so they stay legible in both schemes
           // instead of inheriting the muted --grey-dark cascading from above.
           &-caret {
+            display: flex;
+            align-items: center;
+            padding: 4px;
+            background: none;
+            border: none;
             cursor: pointer;
             color: var(--text-strong);
 

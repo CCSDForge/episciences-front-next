@@ -90,12 +90,9 @@ function NewsListCard({ language, t, news }: INewsListCardProps): React.JSX.Elem
               prefetch={false}
               onClick={(e: MouseEvent<HTMLAnchorElement>) => e.stopPropagation()}
             >
-              <ExternalLinkBlackIcon
-                size={16}
-                className="newsCard-content-read-icon"
-                ariaLabel="External link"
-              />
+              <ExternalLinkBlackIcon size={16} className="newsCard-content-read-icon" />
               <div className="newsCard-content-read-text">{t('common.read')}</div>
+              <span className="sr-only">{t('components.header.newWindow')}</span>
             </Link>
           </div>
         )}

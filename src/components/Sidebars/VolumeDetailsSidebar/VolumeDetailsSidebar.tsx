@@ -143,7 +143,7 @@ export default function VolumeDetailsSidebar({
             className="volumeDetailsSidebar-actions-action"
             lang={language}
           >
-            <DownloadBlackIcon size={16} ariaLabel="Download all articles" />
+            <DownloadBlackIcon size={16} />
             <span className="volumeDetailsSidebar-actions-action-text">
               {t('pages.volumeDetails.actions.downloadAll')}
             </span>
@@ -158,12 +158,9 @@ export default function VolumeDetailsSidebar({
             rel="noopener noreferrer"
             lang={language}
           >
-            <DownloadBlackIcon
-              size={16}
-              ariaLabel={`Download ${metadata.title?.[language] || 'file'}`}
-            />
+            <DownloadBlackIcon size={16} />
             <span className="volumeDetailsSidebar-actions-action-text">
-              {metadata.title?.[language]}
+              {metadata.title?.[language] || metadata.file}
             </span>
           </Link>
         ))}

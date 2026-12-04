@@ -264,11 +264,7 @@ export default function ArticleDetailsSidebarServer({
             ariaLabel={`${t('pages.articleDetails.download.openPDF', translations)} - ${article.title}`}
           >
             <div className="articleDetailsSidebar-links-link">
-              <DownloadBlackIcon
-                size={14}
-                className="articleDetailsSidebar-links-link-icon"
-                ariaLabel="Download"
-              />
+              <DownloadBlackIcon size={14} className="articleDetailsSidebar-links-link-icon" />
               <div className="articleDetailsSidebar-links-link-text">
                 {t('pages.articleDetails.actions.download', translations)}
               </div>
@@ -282,11 +278,7 @@ export default function ArticleDetailsSidebarServer({
             rel="noopener noreferrer"
             className="articleDetailsSidebar-links-link"
           >
-            <ExternalLinkBlackIcon
-              size={14}
-              className="articleDetailsSidebar-links-link-icon"
-              ariaLabel="External link"
-            />
+            <ExternalLinkBlackIcon size={14} className="articleDetailsSidebar-links-link-icon" />
             <div className="articleDetailsSidebar-links-link-text">
               {t('pages.articleDetails.actions.openOn', translations, {
                 repositoryName: article.repositoryName,

@@ -41,6 +41,12 @@
 
       &-text,
       &-caret {
+        display: flex;
+        align-items: center;
+        padding: 4px;
+        background: none;
+        border: none;
+        color: inherit;
         cursor: pointer;
       }
     }

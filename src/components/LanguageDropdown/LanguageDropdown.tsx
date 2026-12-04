@@ -209,17 +209,9 @@ export default function LanguageDropdown({
         <TranslateIcon size={16} className="languageDropdown-button-icon" />
         <span className="languageDropdown-button-text">{language.toUpperCase()}</span>
         {showDropdown ? (
-          <CaretUpIcon
-            size={14}
-            className="languageDropdown-button-caret"
-            ariaLabel="Collapse language menu"
-          />
+          <CaretUpIcon size={14} className="languageDropdown-button-caret" />
         ) : (
-          <CaretDownIcon
-            size={14}
-            className="languageDropdown-button-caret"
-            ariaLabel="Expand language menu"
-          />
+          <CaretDownIcon size={14} className="languageDropdown-button-caret" />
         )}
       </button>
       <ul

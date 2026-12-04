@@ -35,12 +35,14 @@ export default function AuthorDetailsSidebar({
 
   return (
     <div className="authorDetailsSidebar">
-      <CloseBlackIcon
-        size={24}
+      <button
+        type="button"
         className="authorDetailsSidebar-close"
-        ariaLabel="Close author details"
+        aria-label={t('pages.authors.closeDetails')}
         onClick={onCloseDetailsCallback}
-      />
+      >
+        <CloseBlackIcon size={24} />
+      </button>
       <div className="authorDetailsSidebar-content">
         <div className="authorDetailsSidebar-content-name">{expandedAuthor?.name}</div>
         {articles?.data.map(article => (
@@ -72,7 +74,6 @@ export default function AuthorDetailsSidebar({
                 <CaretRightGreyIcon
                   size={16}
                   className="authorDetailsSidebar-content-article-seeMore-icon"
-                  ariaLabel="See article details"
                 />
               </div>
             </Link>

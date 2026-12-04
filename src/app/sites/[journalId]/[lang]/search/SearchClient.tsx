@@ -531,11 +531,7 @@ export default function SearchClient({
                 )
               }
             >
-              <FilterIcon
-                size={16}
-                className="articles-title-count-filtersMobile-tile-icon"
-                ariaLabel="Filters"
-              />
+              <FilterIcon size={16} className="articles-title-count-filtersMobile-tile-icon" />
               <div className="articles-title-count-filtersMobile-tile-text">
                 {taggedFilters.length > 0
                   ? `${t('common.filters.editFilters')} (${taggedFilters.length})`
