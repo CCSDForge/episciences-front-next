@@ -63,41 +63,42 @@ export default async function LanguageLayout(props: LanguageLayoutProps) {
   const lang = getLanguageFromParams(params);
   const { journalId } = params;
 
-  // Précharger les données du journal, du dernier volume et les traductions côté serveur
-  let initialVolume = null;
-  let initialJournal = null;
-  let translations = {};
-
-  // Charger la configuration dynamique (couleurs, flags) spécifique au journal
+  // Preload journal, latest volume and translations server-side.
+  // Each preload is settled independently: a failing journal or volumes API call must not
+  // drop the translations, otherwise every client component would render raw i18n keys.
   const journalConfig = getPublicJournalConfig(journalId);
 
-  try {
-    const [volumesData, journalData, translationsData] = await Promise.all([
-      fetchVolumes({
-        rvcode: journalId,
-        language: lang,
-        page: 1,
-        itemsPerPage: 1,
-        types: [],
-        years: [],
-      }),
-      getJournalByCode(journalId),
-      getServerTranslations(lang),
-    ]);
+  const [volumesResult, journalResult, translationsResult] = await Promise.allSettled([
+    fetchVolumes({
+      rvcode: journalId,
+      language: lang,
+      page: 1,
+      itemsPerPage: 1,
+      types: [],
+      years: [],
+    }),
+    getJournalByCode(journalId),
+    getServerTranslations(lang),
+  ]);
 
-    if (volumesData.data.length > 0) {
-      initialVolume = volumesData.data[0];
-    }
+  const initialVolume =
+    volumesResult.status === 'fulfilled' ? (volumesResult.value?.data?.[0] ?? null) : null;
+  const initialJournal =
+    journalResult.status === 'fulfilled' ? (journalResult.value ?? null) : null;
+  const translations =
+    translationsResult.status === 'fulfilled' ? (translationsResult.value ?? {}) : {};
 
-    if (journalData) {
-      initialJournal = journalData;
+  for (const [name, result] of [
+    ['volumes', volumesResult],
+    ['journal', journalResult],
+    ['translations', translationsResult],
+  ] as const) {
+    if (result.status === 'rejected') {
+      logger.error(
+        `Error preloading ${name} for journal ${journalId} in LanguageLayout:`,
+        result.reason
+      );
     }
-
-    if (translationsData) {
-      translations = translationsData;
-    }
-  } catch (error) {
-    logger.error(`Error preloading data for journal ${journalId} in LanguageLayout:`, error);
   }
 
   return (

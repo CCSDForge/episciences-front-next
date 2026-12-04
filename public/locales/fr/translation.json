@@ -95,13 +95,6 @@
       "sections": "Rubriques",
       "authors": "Auteurs/Autrices"
     },
-    "roles": {
-      "chief-editor": "Rédacteur/Rédactrice en chef",
-      "editor": "Rédacteur/Rédactrice",
-      "guest-editor": "Rédacteur invité/Rédactrice invitée",
-      "secretary": "Secrétaire de rédaction",
-      "webmaster": "Webmaster"
-    },
     "contentNotInLanguage": "Ce contenu n'est pas encore disponible dans la langue demandée.",
     "publicationDetails": "Détails de publication",
     "submittedOn": "Soumis le",
@@ -617,6 +610,9 @@
       "title": "Crédits",
       "noContent": "Aucun crédit disponible pour cette revue.",
       "description": "Crédits et mentions légales"
+    },
+    "common": {
+      "noContent": "Aucun contenu disponible pour cette revue."
     },
     "notFound": {
       "title": "Page introuvable",

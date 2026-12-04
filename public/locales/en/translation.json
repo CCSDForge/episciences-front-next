@@ -611,6 +611,9 @@
       "noContent": "No credits available for this journal.",
       "description": "Credits and legal notices"
     },
+    "common": {
+      "noContent": "No content available for this journal."
+    },
     "notFound": {
       "title": "Page not found",
       "code": "404",
