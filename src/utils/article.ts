@@ -575,6 +575,21 @@ export function getLicenseLabelInfo(licenseUrl: string): { parent: string; key: 
     return { parent: 'pages.articleDetails.licenses.creativeCommons', key: `zero${cc0Match[1]}` };
   }
 
+  // SPDX identifiers: https://spdx.org/licenses/CC-BY-NC-4.0.html, .../CC0-1.0.html
+  // Workaround: the API currently omits `name` on SPDX license_ref entries (fix planned
+  // on the API side). Mapping CC identifiers to translated labels stays useful afterwards.
+  const spdxMatch = licenseUrl.match(/spdx\.org\/licenses\/CC(0|-[A-Za-z-]+?)-(\d+\.\d+)(?:\.html)?/i);
+  if (spdxMatch) {
+    const [, spdxType, version] = spdxMatch;
+    if (spdxType === '0') {
+      return { parent: 'pages.articleDetails.licenses.creativeCommons', key: `zero${version}` };
+    }
+    const typeKey = CC_TYPE_MAP[spdxType.slice(1).toLowerCase()];
+    if (typeKey) {
+      return { parent: 'pages.articleDetails.licenses.creativeCommons', key: `${typeKey}${version}` };
+    }
+  }
+
   // arXiv licenses
   if (licenseUrl.includes('arxiv.org/licenses/assumed')) {
     return { parent: 'pages.articleDetails.licenses.arxiv', key: 'assumed' };
