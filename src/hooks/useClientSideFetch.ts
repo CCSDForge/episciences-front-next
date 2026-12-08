@@ -73,6 +73,13 @@ export function useClientSideFetch<T>({
 
       if (signal?.aborted) return;
 
+      // Services return null/undefined as a fallback when the API fails (safeFetchData).
+      // An empty response must not wipe the static data rendered at build time.
+      if (freshData === null || freshData === undefined) {
+        log.debug('Fetch returned no data, keeping static data');
+        return;
+      }
+
       setData(freshData);
     } catch (err) {
       if (signal?.aborted) return;

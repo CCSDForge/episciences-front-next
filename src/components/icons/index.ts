@@ -132,6 +132,14 @@ export type { UserCircleIconProps } from './ui/UserCircleIcon';
 export { default as TranslateIcon } from './ui/TranslateIcon';
 export type { TranslateIconProps } from './ui/TranslateIcon';
 
+// Sun / Moon / Monitor Icons (theme selector)
+export { default as SunIcon } from './ui/SunIcon';
+export type { SunIconProps } from './ui/SunIcon';
+export { default as MoonIcon } from './ui/MoonIcon';
+export type { MoonIconProps } from './ui/MoonIcon';
+export { default as MonitorIcon } from './ui/MonitorIcon';
+export type { MonitorIconProps } from './ui/MonitorIcon';
+
 // ============================================================
 // SOCIAL ICONS
 // ============================================================
@@ -213,6 +221,10 @@ export type { RorIconProps } from './brand/RorIcon';
 // Logo Text Icon (Episciences logo with text)
 export { default as LogoTextIcon } from './brand/LogoTextIcon';
 export type { LogoTextIconProps } from './brand/LogoTextIcon';
+
+// Logo Sign Icon (Episciences sign, without text)
+export { default as LogoSignIcon } from './brand/LogoSignIcon';
+export type { LogoSignIconProps } from './brand/LogoSignIcon';
 
 // ORCID Icon
 export { default as OrcidIcon } from './brand/OrcidIcon';

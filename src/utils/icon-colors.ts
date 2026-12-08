@@ -28,4 +28,5 @@ export const ICON_COLORS = {
 /**
  * Type for icon color values
  */
+/** @public Re-exported by the icons barrel (src/components/icons/index.ts) */
 export type IconColor = (typeof ICON_COLORS)[keyof typeof ICON_COLORS];

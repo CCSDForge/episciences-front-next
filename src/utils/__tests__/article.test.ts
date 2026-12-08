@@ -8,6 +8,25 @@ import {
 } from '../article';
 
 describe('getLicenseLabelInfo', () => {
+  describe('SPDX license URLs', () => {
+    const parent = 'pages.articleDetails.licenses.creativeCommons';
+
+    it.each([
+      ['https://spdx.org/licenses/CC-BY-NC-4.0.html', 'nonCommercial4.0'],
+      ['https://spdx.org/licenses/CC-BY-4.0.html', 'generic4.0'],
+      ['https://spdx.org/licenses/CC-BY-SA-3.0', 'shareAlike3.0'],
+      ['https://spdx.org/licenses/CC-BY-NC-ND-4.0.html', 'noDerivativesNonCommercial4.0'],
+      ['https://spdx.org/licenses/CC-BY-NC-SA-2.5.html', 'nonCommercialShareAlike2.5'],
+      ['https://spdx.org/licenses/CC0-1.0.html', 'zero1.0'],
+    ])('maps %s to %s', (url, key) => {
+      expect(getLicenseLabelInfo(url)).toEqual({ parent, key });
+    });
+
+    it('returns null for non-CC SPDX licenses', () => {
+      expect(getLicenseLabelInfo('https://spdx.org/licenses/MIT.html')).toBeNull();
+    });
+  });
+
   describe('Creative Commons licenses', () => {
     it('should handle CC BY license', () => {
       const result = getLicenseLabelInfo('https://creativecommons.org/licenses/by/4.0/');

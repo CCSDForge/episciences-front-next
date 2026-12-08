@@ -68,7 +68,7 @@ describe('CreditsClient', () => {
     expect(screen.getByRole('heading', { level: 2, name: 'Funders' })).toBeInTheDocument();
     expect(screen.getByText('Managed by the board.')).toBeInTheDocument();
 
-    const trigger = teamHeading.closest('[role="button"]') as HTMLElement;
+    const trigger = teamHeading.querySelector('button') as HTMLElement;
     expect(trigger).toHaveAttribute('aria-expanded', 'true');
 
     await user.click(trigger);

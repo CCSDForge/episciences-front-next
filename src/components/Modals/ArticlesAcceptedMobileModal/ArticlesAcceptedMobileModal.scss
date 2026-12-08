@@ -7,7 +7,7 @@
   // 415px = main's default margin-top (285px) + space for the heading/count row (130px)
   top: 415px;
   bottom: 0px;
-  background: var(--white);
+  background: var(--surface-raised);
   z-index: 3;
   display: flex;
   flex-direction: column;
@@ -32,8 +32,15 @@
     }
 
     &-close {
-      width: 12px;
+      display: flex;
+      padding: 0;
+      background: none;
+      border: none;
       cursor: pointer;
+
+      svg {
+        width: 12px;
+      }
     }
   }
 

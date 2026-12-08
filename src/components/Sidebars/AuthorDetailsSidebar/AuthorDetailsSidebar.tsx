@@ -35,18 +35,20 @@ export default function AuthorDetailsSidebar({
 
   return (
     <div className="authorDetailsSidebar">
-      <CloseBlackIcon
-        size={24}
+      <button
+        type="button"
         className="authorDetailsSidebar-close"
-        ariaLabel="Close author details"
+        aria-label={t('pages.authors.closeDetails')}
         onClick={onCloseDetailsCallback}
-      />
+      >
+        <CloseBlackIcon size={24} />
+      </button>
       <div className="authorDetailsSidebar-content">
         <div className="authorDetailsSidebar-content-name">{expandedAuthor?.name}</div>
         {articles?.data.map(article => (
           <div key={article.id} className="authorDetailsSidebar-content-article">
             <div className="authorDetailsSidebar-content-article-title">
-              <MathJax dynamic>{article.title}</MathJax>
+              <MathJax>{article.title}</MathJax>
             </div>
             <div className="authorDetailsSidebar-content-article-publicationDate">{`${t('common.publishedOn')} ${formatDate(article.publicationDate, language)}`}</div>
             {article.doi && (
@@ -72,7 +74,6 @@ export default function AuthorDetailsSidebar({
                 <CaretRightGreyIcon
                   size={16}
                   className="authorDetailsSidebar-content-article-seeMore-icon"
-                  ariaLabel="See article details"
                 />
               </div>
             </Link>

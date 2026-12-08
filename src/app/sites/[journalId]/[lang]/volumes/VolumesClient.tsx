@@ -351,6 +351,7 @@ export default function VolumesClient({
               className="volumes-title-count-icons-icon"
               role="button"
               tabIndex={0}
+              aria-pressed={mode === RENDERING_MODE.TILE}
               onClick={(): void => setMode(RENDERING_MODE.TILE)}
               onKeyDown={e => handleKeyboardClick(e, (): void => setMode(RENDERING_MODE.TILE))}
             >
@@ -358,9 +359,9 @@ export default function VolumesClient({
                 className={`${mode === RENDERING_MODE.TILE ? 'volumes-title-count-icons-icon-row-black' : 'volumes-title-count-icons-icon-row'}`}
               >
                 {mode === RENDERING_MODE.TILE ? (
-                  <TileBlackIcon size={16} ariaLabel="Tile view" />
+                  <TileBlackIcon size={16} />
                 ) : (
-                  <TileGreyIcon size={16} ariaLabel="Tile view" />
+                  <TileGreyIcon size={16} />
                 )}
                 <span>{t('common.renderingMode.tile')}</span>
               </div>
@@ -369,6 +370,7 @@ export default function VolumesClient({
               className="volumes-title-count-icons-icon"
               role="button"
               tabIndex={0}
+              aria-pressed={mode === RENDERING_MODE.LIST}
               onClick={(): void => setMode(RENDERING_MODE.LIST)}
               onKeyDown={e => handleKeyboardClick(e, (): void => setMode(RENDERING_MODE.LIST))}
             >
@@ -376,9 +378,9 @@ export default function VolumesClient({
                 className={`${mode === RENDERING_MODE.LIST ? 'volumes-title-count-icons-icon-row-black' : 'volumes-title-count-icons-icon-row'}`}
               >
                 {mode === RENDERING_MODE.LIST ? (
-                  <ListBlackIcon size={16} ariaLabel="List view" />
+                  <ListBlackIcon size={16} />
                 ) : (
-                  <ListGreyIcon size={16} ariaLabel="List view" />
+                  <ListGreyIcon size={16} />
                 )}
                 <span>{t('common.renderingMode.list')}</span>
               </div>
@@ -427,11 +429,7 @@ export default function VolumesClient({
               onClick={(): void => toggleFiltersModal()}
               onKeyDown={e => handleKeyboardClick(e, toggleFiltersModal)}
             >
-              <FilterIcon
-                size={16}
-                className="volumes-filters-tags-filterTile-icon"
-                ariaLabel="Filters"
-              />
+              <FilterIcon size={16} className="volumes-filters-tags-filterTile-icon" />
               <div className="volumes-filters-tags-filterTile-text">
                 {taggedFilters.length > 0
                   ? `${t('common.filters.editFilters')} (${taggedFilters.length})`
@@ -476,7 +474,7 @@ export default function VolumesClient({
             )
           }
         >
-          <FilterIcon size={16} className="volumes-filtersMobile-tile-icon" ariaLabel="Filters" />
+          <FilterIcon size={16} className="volumes-filtersMobile-tile-icon" />
           <div className="volumes-filtersMobile-tile-text">
             {taggedFilters.length > 0
               ? `${t('common.filters.editFilters')} (${taggedFilters.length})`

@@ -67,11 +67,7 @@ export default function PresentationSection({
           <Link href={PATHS.news} lang={language}>
             <div className="presentationSection-new-seeMore">
               <div className="presentationSection-new-seeMore-text">{t('common.seeMore')}</div>
-              <CaretRightGreyIcon
-                size={16}
-                className="presentationSection-new-seeMore-icon"
-                ariaLabel="See more"
-              />
+              <CaretRightGreyIcon size={16} className="presentationSection-new-seeMore-icon" />
             </div>
           </Link>
         </div>
@@ -116,11 +112,7 @@ export default function PresentationSection({
           >
             <div className="presentationSection-new-seeMore">
               <div className="presentationSection-new-seeMore-text">{t('common.seeMore')}</div>
-              <CaretRightGreyIcon
-                size={16}
-                className="presentationSection-new-seeMore-icon"
-                ariaLabel="See more"
-              />
+              <CaretRightGreyIcon size={16} className="presentationSection-new-seeMore-icon" />
             </div>
           </Link>
         </div>
@@ -164,11 +156,7 @@ export default function PresentationSection({
           <Link href={PATHS.about} lang={language}>
             <div className="presentationSection-about-seeMore">
               <div className="presentationSection-about-seeMore-text">{t('common.seeMore')}</div>
-              <CaretRightGreyIcon
-                size={16}
-                className="presentationSection-about-seeMore-icon"
-                ariaLabel="See more"
-              />
+              <CaretRightGreyIcon size={16} className="presentationSection-about-seeMore-icon" />
             </div>
           </Link>
         </div>

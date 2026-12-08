@@ -35,7 +35,7 @@ function SwiperArticleAcceptedCard({
       {article?.docLink && (
         <Link href={article?.docLink} target="_blank" lang={language}>
           <div className="swiperArticleAcceptedCard-title">
-            <MathJax dynamic>{article?.title}</MathJax>
+            <MathJax>{article?.title}</MathJax>
           </div>
         </Link>
       )}

@@ -1,5 +1,6 @@
 'use client';
 
+import { useEffect, useRef } from 'react';
 import Image from 'next/image';
 import { TFunction } from 'i18next';
 import { Link } from '@/components/Link/Link';
@@ -11,6 +12,7 @@ import {
   BlueskyIcon,
   ExternalLinkBlackIcon,
   RorIcon,
+  CloseIcon,
 } from '@/components/icons';
 import { USER_PHOTO_BLUR } from '@/utils/image-placeholders';
 import './BoardCard.scss';
@@ -20,6 +22,7 @@ import { AvailableLanguage } from '@/utils/i18n';
 import { defaultBoardRole, getBoardRoles, sortBoardRoles } from '@/services/board';
 import { handleKeyboardClick } from '@/utils/keyboard';
 import { ORCID_URL } from '@/config/external-urls';
+import NewWindowNotice from '@/components/NewWindowNotice/NewWindowNotice';
 
 /**
  * Renders an affiliation with optional ROR link
@@ -83,11 +86,7 @@ function BoardCardPerson({
             blurDataURL={USER_PHOTO_BLUR}
           />
         ) : (
-          <UserIcon
-            size={80}
-            className="boardCard-person-picture-placeholder"
-            ariaLabel="User photo"
-          />
+          <UserIcon size={80} className="boardCard-person-picture-placeholder" />
         )}
       </div>
       <div className={`${base}-title`}>
@@ -116,7 +115,7 @@ function BoardCardPerson({
   );
 }
 
-export type BoardCardState = 'expanded' | 'blurred' | 'default';
+export type BoardCardState = 'expanded' | 'default';
 
 interface IBoardCardProps {
   readonly language: AvailableLanguage;
@@ -147,15 +146,41 @@ export default function BoardCard({
 
   const defaultRoleLabel = rolesLabels ? rolesLabels['member'] : defaultBoardRole(t).label;
 
+  // Expanding/collapsing swaps the rendered element, which would drop keyboard focus.
+  // Move focus to the close button on expand, and back to the card on collapse
+  // (only if focus was lost, so expanding another card keeps focus on that card).
+  const cardRef = useRef<HTMLDivElement>(null);
+  const closeButtonRef = useRef<HTMLButtonElement>(null);
+  const previousStateRef = useRef<BoardCardState>(state);
+
+  useEffect(() => {
+    const previousState = previousStateRef.current;
+    if (previousState === state) return;
+    previousStateRef.current = state;
+
+    if (state === 'expanded') {
+      closeButtonRef.current?.focus();
+    } else if (
+      previousState === 'expanded' &&
+      (document.activeElement === null || document.activeElement === document.body)
+    ) {
+      cardRef.current?.focus();
+    }
+  }, [state]);
+
   if (state === 'expanded') {
     return (
-      <div
-        className="boardCard boardCard-full"
-        role="button"
-        tabIndex={0}
-        onClick={onToggle}
-        onKeyDown={e => handleKeyboardClick(e, onToggle)}
-      >
+      <div className="boardCard boardCard-full">
+        <button
+          ref={closeButtonRef}
+          type="button"
+          className="boardCard-full-close"
+          onClick={onToggle}
+          aria-label={t('pages.boards.closeMemberDetails')}
+          title={t('pages.boards.closeMemberDetails')}
+        >
+          <CloseIcon size={16} />
+        </button>
         <div className="boardCard-full-initial">
           <div className="boardCard-full-initial-person">
             <BoardCardPerson
@@ -195,13 +220,14 @@ export default function BoardCard({
                     href={member.twitter}
                     title={member.twitter}
                     target="_blank"
-                    onClick={(e: any) => e.stopPropagation()}
+                    rel="noopener noreferrer"
                   >
                     <TwitterIcon
                       size={20}
                       className="boardCard-full-expanded-social-networks-icon"
                       ariaLabel="X (Twitter)"
                     />
+                    <NewWindowNotice label={t('components.header.newWindow')} />
                   </Link>
                 )}
                 {member.mastodon && (
@@ -209,13 +235,14 @@ export default function BoardCard({
                     href={member.mastodon}
                     title={member.mastodon}
                     target="_blank"
-                    onClick={(e: any) => e.stopPropagation()}
+                    rel="noopener noreferrer"
                   >
                     <MastodonIcon
                       size={20}
                       className="boardCard-full-expanded-social-networks-icon"
                       ariaLabel="Mastodon"
                     />
+                    <NewWindowNotice label={t('components.header.newWindow')} />
                   </Link>
                 )}
                 {member.bluesky && (
@@ -223,13 +250,14 @@ export default function BoardCard({
                     href={member.bluesky}
                     title={member.bluesky}
                     target="_blank"
-                    onClick={(e: any) => e.stopPropagation()}
+                    rel="noopener noreferrer"
                   >
                     <BlueskyIcon
                       size={20}
                       className="boardCard-full-expanded-social-networks-icon"
                       ariaLabel="Bluesky"
                     />
+                    <NewWindowNotice label={t('components.header.newWindow')} />
                   </Link>
                 )}
               </div>
@@ -239,14 +267,14 @@ export default function BoardCard({
                 href={member.website}
                 title={member.website}
                 target="_blank"
-                onClick={(e: any) => e.stopPropagation()}
+                rel="noopener noreferrer"
               >
                 <div className="boardCard-full-expanded-social-website">
-                  <div>Website</div>
+                  <div>{t('pages.boards.website')}</div>
+                  <NewWindowNotice label={t('components.header.newWindow')} />
                   <ExternalLinkBlackIcon
                     size={16}
                     className="boardCard-full-expanded-social-website-img"
-                    ariaLabel="External website"
                   />
                 </div>
               </Link>
@@ -259,7 +287,8 @@ export default function BoardCard({
 
   return (
     <div
-      className={state === 'blurred' ? 'boardCard boardCard-blur' : 'boardCard'}
+      ref={cardRef}
+      className="boardCard"
       role="button"
       tabIndex={0}
       onClick={onToggle}

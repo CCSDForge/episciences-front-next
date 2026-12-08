@@ -1,5 +1,5 @@
 import { describe, it, expect, vi, beforeEach } from 'vitest';
-import { fetchHomeData, HomeData } from '../home';
+import { fetchHomeData } from '../home';
 
 // Mock dependencies
 vi.mock('@/config/api', () => ({

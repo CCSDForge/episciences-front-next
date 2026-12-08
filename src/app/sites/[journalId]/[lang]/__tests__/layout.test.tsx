@@ -4,7 +4,7 @@ import LanguageLayout, { generateMetadata, generateStaticParams } from '../layou
 import { fetchVolumes } from '@/services/volume';
 import { getJournalByCode } from '@/services/journal';
 import { getServerTranslations } from '@/utils/server-i18n';
-import { getJournalApiUrl, getPublicJournalConfig } from '@/utils/env-loader';
+import { getPublicJournalConfig } from '@/utils/env-loader';
 import { getFilteredJournals } from '@/utils/journal-filter';
 
 vi.mock('@/services/volume', () => ({
@@ -20,7 +20,6 @@ vi.mock('@/utils/server-i18n', () => ({
 }));
 
 vi.mock('@/utils/env-loader', () => ({
-  getJournalApiUrl: vi.fn(() => 'https://api.example.org'),
   getPublicJournalConfig: vi.fn(() => ({ NEXT_PUBLIC_JOURNAL_PRIMARY_COLOR: '#123456' })),
 }));
 
@@ -133,7 +132,6 @@ describe('generateStaticParams', () => {
 describe('LanguageLayout', () => {
   beforeEach(() => {
     vi.clearAllMocks();
-    vi.mocked(getJournalApiUrl).mockReturnValue('https://api.example.org');
     vi.mocked(getPublicJournalConfig).mockReturnValue({
       NEXT_PUBLIC_JOURNAL_PRIMARY_COLOR: '#123456',
     });
@@ -158,6 +156,25 @@ describe('LanguageLayout', () => {
     expect(getByTestId('footer-server')).toHaveAttribute('data-lang', 'fr');
     expect(getByTestId('toast-container')).toBeInTheDocument();
     expect(getByTestId('page-content')).toHaveTextContent('Page');
+  });
+
+  it('wraps the page in the focusable skip-link target, without nesting a <main>', async () => {
+    vi.mocked(fetchVolumes).mockResolvedValue({ data: [] } as never);
+    vi.mocked(getJournalByCode).mockResolvedValue(validJournal as never);
+    vi.mocked(getServerTranslations).mockResolvedValue({} as never);
+
+    const jsx = await LanguageLayout({
+      params: Promise.resolve({ journalId: 'journal', lang: 'fr' }),
+      children: <main data-testid="page-content">Page</main>,
+    });
+    const { getByTestId, container } = render(jsx);
+
+    const target = container.querySelector('#main-content');
+    expect(target).not.toBeNull();
+    expect(target?.tagName).toBe('DIV');
+    expect(target).toHaveAttribute('tabindex', '-1');
+    expect(target).toContainElement(getByTestId('page-content'));
+    expect(container.querySelectorAll('main')).toHaveLength(1);
   });
 
   it('passes the preloaded volume, journal, language and translations to ClientProviders', async () => {
@@ -197,10 +214,45 @@ describe('LanguageLayout', () => {
     expect(props.initialVolume).toBeNull();
   });
 
-  it('falls back to null/empty preload values and still renders children when preloading throws', async () => {
+  it('keeps the journal and translations when the volumes preload throws', async () => {
     vi.mocked(fetchVolumes).mockRejectedValue(new Error('network error'));
     vi.mocked(getJournalByCode).mockResolvedValue(validJournal as never);
-    vi.mocked(getServerTranslations).mockResolvedValue({} as never);
+    vi.mocked(getServerTranslations).mockResolvedValue({ common: { hello: 'Hello' } } as never);
+
+    const jsx = await LanguageLayout({
+      params: Promise.resolve({ journalId: 'journal', lang: 'en' }),
+      children: <div data-testid="page-content">Page</div>,
+    });
+    const { getByTestId } = render(jsx);
+
+    const props = JSON.parse(getByTestId('client-providers').getAttribute('data-props')!);
+    expect(props.initialVolume).toBeNull();
+    expect(props.initialJournal).toEqual(validJournal);
+    expect(props.translations).toEqual({ common: { hello: 'Hello' } });
+    expect(getByTestId('page-content')).toBeInTheDocument();
+  });
+
+  it('keeps the translations when the journal preload throws', async () => {
+    vi.mocked(fetchVolumes).mockResolvedValue({ data: [] } as never);
+    vi.mocked(getJournalByCode).mockRejectedValue(new Error('Failed to fetch journal'));
+    vi.mocked(getServerTranslations).mockResolvedValue({ common: { hello: 'Bonjour' } } as never);
+
+    const jsx = await LanguageLayout({
+      params: Promise.resolve({ journalId: 'journal', lang: 'fr' }),
+      children: <div data-testid="page-content">Page</div>,
+    });
+    const { getByTestId } = render(jsx);
+
+    const props = JSON.parse(getByTestId('client-providers').getAttribute('data-props')!);
+    expect(props.initialJournal).toBeNull();
+    expect(props.translations).toEqual({ common: { hello: 'Bonjour' } });
+    expect(getByTestId('page-content')).toBeInTheDocument();
+  });
+
+  it('falls back to empty values when every preload throws', async () => {
+    vi.mocked(fetchVolumes).mockRejectedValue(new Error('network error'));
+    vi.mocked(getJournalByCode).mockRejectedValue(new Error('network error'));
+    vi.mocked(getServerTranslations).mockRejectedValue(new Error('fs error'));
 
     const jsx = await LanguageLayout({
       params: Promise.resolve({ journalId: 'journal', lang: 'en' }),

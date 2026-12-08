@@ -1,9 +1,5 @@
 import { describe, it, expect, vi, afterEach } from 'vitest';
-import {
-  createBaseQuery,
-  createBaseQueryWithJsonAccept,
-  createBaseQueryWithLdJsonAccept,
-} from '../index';
+import { createBaseQueryWithJsonAccept, createBaseQueryWithLdJsonAccept } from '../index';
 
 describe('store/utils base query factories', () => {
   const originalFetch = global.fetch;
@@ -39,7 +35,7 @@ describe('store/utils base query factories', () => {
   it('uses the dynamic apiEndpoint from journalReducer when present', async () => {
     const fetchMock = mockFetchOnce();
 
-    await createBaseQuery(
+    await createBaseQueryWithJsonAccept(
       'search',
       buildApi({ journalReducer: { apiEndpoint: 'https://dynamic.test' } }) as never,
       {}

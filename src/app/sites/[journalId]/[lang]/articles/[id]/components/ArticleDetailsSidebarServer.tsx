@@ -12,9 +12,13 @@ import CiteDropdown from './CiteDropdown';
 import MetadataDropdown from './MetadataDropdown';
 import ShareDropdown from './ShareDropdown';
 import SidebarCollapsibleWrapper from './SidebarCollapsibleWrapper';
+import RecommendedArticlesSection from './RecommendedArticlesSection';
+import { IRecommendedArticle } from '@/services/recommendedArticles';
 import DownloadArticleButton from '@/components/DownloadArticleButton/DownloadArticleButton';
 
-import '@/components/Sidebars/ArticleDetailsSidebar/ArticleDetailsSidebar.scss';
+import './ArticleDetailsSidebar.scss';
+import { getFileLinkLabel } from '@/utils/link-label';
+import NewWindowNotice from '@/components/NewWindowNotice/NewWindowNotice';
 
 interface ArticleDetailsSidebarServerProps {
   readonly article: IArticle;
@@ -22,6 +26,7 @@ interface ArticleDetailsSidebarServerProps {
   readonly metadataCSL?: string | null;
   readonly metadataBibTeX?: string | null;
   readonly metrics?: React.JSX.Element;
+  readonly recommendedArticles?: IRecommendedArticle[];
   readonly translations: Translations;
   readonly language?: string;
   readonly rvcode?: string;
@@ -33,6 +38,7 @@ export default function ArticleDetailsSidebarServer({
   metadataCSL,
   metadataBibTeX,
   metrics,
+  recommendedArticles,
   translations,
   language = 'en',
   rvcode = '',
@@ -153,6 +159,7 @@ export default function ArticleDetailsSidebarServer({
             rel="noopener noreferrer"
           >
             {label}
+            <NewWindowNotice label={t('components.header.newWindow', translations)} />
           </a>
         ) : (
           <div className="articleDetailsSidebar-license-content">{label}</div>
@@ -261,14 +268,14 @@ export default function ArticleDetailsSidebarServer({
         {article?.pdfLink && (
           <DownloadArticleButton
             downloadHref={getLocalizedPath(`${PATHS.articles}/${article.id}/download`)}
-            ariaLabel={`${t('pages.articleDetails.download.openPDF', translations)} - ${article.title}`}
+            ariaLabel={getFileLinkLabel(
+              t('pages.articleDetails.actions.download', translations),
+              article.title,
+              t('components.header.newWindow', translations)
+            )}
           >
             <div className="articleDetailsSidebar-links-link">
-              <DownloadBlackIcon
-                size={14}
-                className="articleDetailsSidebar-links-link-icon"
-                ariaLabel="Download"
-              />
+              <DownloadBlackIcon size={14} className="articleDetailsSidebar-links-link-icon" />
               <div className="articleDetailsSidebar-links-link-text">
                 {t('pages.articleDetails.actions.download', translations)}
               </div>
@@ -282,17 +289,14 @@ export default function ArticleDetailsSidebarServer({
             rel="noopener noreferrer"
             className="articleDetailsSidebar-links-link"
           >
-            <ExternalLinkBlackIcon
-              size={14}
-              className="articleDetailsSidebar-links-link-icon"
-              ariaLabel="External link"
-            />
+            <ExternalLinkBlackIcon size={14} className="articleDetailsSidebar-links-link-icon" />
             <div className="articleDetailsSidebar-links-link-text">
               {t('pages.articleDetails.actions.openOn', translations, {
                 repositoryName: article.repositoryName,
               })}{' '}
               {article.repositoryName}
             </div>
+            <NewWindowNotice label={t('components.header.newWindow', translations)} />
           </a>
         )}
 
@@ -331,6 +335,7 @@ export default function ArticleDetailsSidebarServer({
             rel="noopener noreferrer"
           >
             {article.doi}
+            <NewWindowNotice label={t('components.header.newWindow', translations)} />
           </a>
         </div>
       )}
@@ -339,6 +344,12 @@ export default function ArticleDetailsSidebarServer({
 
       {renderFunding()}
       {renderMetrics()}
+      <RecommendedArticlesSection
+        articles={recommendedArticles}
+        title={t('pages.articleDetails.recommendedArticles', translations)}
+        seeMoreLabel={t('common.seeMore', translations)}
+        language={language}
+      />
     </div>
   );
 }

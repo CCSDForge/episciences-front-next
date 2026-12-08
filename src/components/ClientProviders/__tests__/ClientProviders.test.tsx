@@ -1,5 +1,5 @@
 import { render, screen, waitFor } from '@testing-library/react';
-import { describe, it, expect, vi, beforeEach, afterEach } from 'vitest';
+import { describe, it, expect, vi, beforeEach } from 'vitest';
 import ClientProviders from '../ClientProviders';
 
 // Mock react-redux Provider
@@ -35,12 +35,11 @@ vi.mock('i18next', () => ({
   },
 }));
 
-// Mock better-react-mathjax
-vi.mock('better-react-mathjax', () => ({
-  MathJaxContext: ({ children }: { children: React.ReactNode }) => (
+// Mock the MathJax provider (it loads MathJax on demand)
+vi.mock('@/components/MathJax/MathJaxProvider', () => ({
+  MathJaxProvider: ({ children }: { children: React.ReactNode }) => (
     <div data-testid="mathjax-provider">{children}</div>
   ),
-  MathJaxBaseContext: require('react').createContext(undefined),
 }));
 
 // Mock Redux store
@@ -75,10 +74,6 @@ vi.mock('@/components/JournalInitializer/JournalInitializer', () => ({
 
 vi.mock('@/components/LastVolumeInitializer/LastVolumeInitializer', () => ({
   LastVolumeInitializer: () => <div data-testid="last-volume-initializer" />,
-}));
-
-vi.mock('@/components/ThemeStyleSwitch/ThemeStyleSwitch', () => ({
-  default: () => <div data-testid="theme-style-switch" />,
 }));
 
 // Mock Redux slice actions
@@ -116,7 +111,7 @@ describe('ClientProviders', () => {
     it.each([
       { description: 'wraps content with Redux Provider', testId: 'redux-provider' },
       { description: 'wraps content with I18nextProvider', testId: 'i18n-provider' },
-      { description: 'wraps content with MathJaxContext', testId: 'mathjax-provider' },
+      { description: 'wraps content with MathJaxProvider', testId: 'mathjax-provider' },
     ])('$description', ({ testId }) => {
       render(
         <ClientProviders>
@@ -130,7 +125,7 @@ describe('ClientProviders', () => {
 
   describe('Provider hierarchy', () => {
     it('providers are nested in correct order', () => {
-      const { container } = render(
+      render(
         <ClientProviders>
           <div data-testid="inner-content">Content</div>
         </ClientProviders>
@@ -173,6 +168,33 @@ describe('ClientProviders', () => {
       );
 
       expect(screen.getByText('Content')).toBeInTheDocument();
+    });
+
+    it('syncs <html lang> with initialLanguage', () => {
+      document.documentElement.lang = 'en';
+      const { rerender } = render(
+        <ClientProviders initialLanguage="fr">
+          <div>Content</div>
+        </ClientProviders>
+      );
+      expect(document.documentElement.lang).toBe('fr');
+
+      rerender(
+        <ClientProviders initialLanguage="es">
+          <div>Content</div>
+        </ClientProviders>
+      );
+      expect(document.documentElement.lang).toBe('es');
+    });
+
+    it('leaves <html lang> untouched without initialLanguage', () => {
+      document.documentElement.lang = 'en';
+      render(
+        <ClientProviders>
+          <div>Content</div>
+        </ClientProviders>
+      );
+      expect(document.documentElement.lang).toBe('en');
     });
 
     it('accepts initialJournal prop', () => {
@@ -232,18 +254,6 @@ describe('ClientProviders', () => {
   });
 
   describe('Client-side initialization', () => {
-    it('renders ThemeStyleSwitch after mount', async () => {
-      render(
-        <ClientProviders>
-          <div>Content</div>
-        </ClientProviders>
-      );
-
-      await waitFor(() => {
-        expect(screen.getByTestId('theme-style-switch')).toBeInTheDocument();
-      });
-    });
-
     it('renders JournalInitializer when no initialJournal provided', async () => {
       render(
         <ClientProviders journalId="test">
@@ -272,7 +282,7 @@ describe('ClientProviders', () => {
       );
 
       await waitFor(() => {
-        expect(screen.getByTestId('theme-style-switch')).toBeInTheDocument();
+        expect(screen.getByText('Content')).toBeInTheDocument();
       });
 
       expect(screen.queryByTestId('journal-initializer')).not.toBeInTheDocument();

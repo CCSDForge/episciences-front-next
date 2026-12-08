@@ -374,9 +374,7 @@ describe('ArticleCard', () => {
           toggleAbstractCallback={mockToggle}
         />
       );
-      expect(
-        container.querySelector('.articleCard-anchor-icons-cite-content-displayed')
-      ).not.toBeInTheDocument();
+      expect(container.querySelector('.articleCardActions-cite-panel')).not.toBeVisible();
     });
 
     it('shows loading text after clicking cite (no data yet)', async () => {
@@ -412,8 +410,37 @@ describe('ArticleCard', () => {
       );
     });
 
+    it('shows an unavailable message when the citation exports fail', async () => {
+      vi.mocked(useFetchArticleMetadataQuery).mockReturnValue({
+        data: undefined,
+        isError: true,
+      } as any);
+      vi.mocked(getCitations).mockResolvedValue([]);
+
+      const user = userEvent.setup();
+      render(
+        <ArticleCard
+          language="en"
+          rvcode="testjournal"
+          t={mockT as any}
+          article={baseArticle}
+          toggleAbstractCallback={mockToggle}
+        />
+      );
+
+      await user.click(screen.getByRole('button', { name: /cite/i }));
+
+      await waitFor(() => {
+        expect(screen.getByText('common.citationsUnavailable')).toBeInTheDocument();
+      });
+      expect(screen.queryByText('common.loading')).not.toBeInTheDocument();
+    });
+
     it('renders citation buttons once data is available', async () => {
-      vi.mocked(useFetchArticleMetadataQuery).mockReturnValue({ data: 'mock-data' } as any);
+      vi.mocked(useFetchArticleMetadataQuery).mockReturnValue({
+        data: 'mock-data',
+        isSuccess: true,
+      } as any);
       vi.mocked(getCitations).mockResolvedValue([
         { key: CITATION_TEMPLATE.APA, citation: 'Author et al. 2024' },
         { key: CITATION_TEMPLATE.BIBTEX, citation: '@article{...}' },
@@ -433,14 +460,17 @@ describe('ArticleCard', () => {
       await user.click(screen.getByRole('button', { name: /cite/i }));
 
       await waitFor(() => {
-        expect(screen.getByRole('menuitem', { name: 'APA' })).toBeInTheDocument();
-        expect(screen.getByRole('menuitem', { name: 'BibTeX' })).toBeInTheDocument();
+        expect(screen.getByRole('button', { name: 'APA' })).toBeInTheDocument();
+        expect(screen.getByRole('button', { name: 'BibTeX' })).toBeInTheDocument();
       });
     });
 
     it('calls copyToClipboardCitation on citation button click', async () => {
       const fakeCitation = { key: CITATION_TEMPLATE.APA, citation: 'Author et al. 2024' };
-      vi.mocked(useFetchArticleMetadataQuery).mockReturnValue({ data: 'mock-data' } as any);
+      vi.mocked(useFetchArticleMetadataQuery).mockReturnValue({
+        data: 'mock-data',
+        isSuccess: true,
+      } as any);
       vi.mocked(getCitations).mockResolvedValue([fakeCitation]);
 
       const user = userEvent.setup();
@@ -454,15 +484,14 @@ describe('ArticleCard', () => {
         />
       );
 
-      await waitFor(() =>
-        expect(screen.getByRole('menuitem', { name: 'APA' })).toBeInTheDocument()
-      );
-      await user.click(screen.getByRole('menuitem', { name: 'APA' }));
+      await user.click(screen.getByRole('button', { name: /cite/i }));
+      await waitFor(() => expect(screen.getByRole('button', { name: 'APA' })).toBeInTheDocument());
+      await user.click(screen.getByRole('button', { name: 'APA' }));
 
       expect(copyToClipboardCitation).toHaveBeenCalledWith(fakeCitation, mockT);
     });
 
-    it('hides dropdown on mouseLeave from cite menu', async () => {
+    it('hides dropdown on mouseLeave from cite panel', async () => {
       const user = userEvent.setup();
       const { container } = render(
         <ArticleCard
@@ -475,17 +504,13 @@ describe('ArticleCard', () => {
       );
 
       await user.hover(screen.getByRole('button', { name: /cite/i }));
-      expect(
-        container.querySelector('.articleCard-anchor-icons-cite-content-displayed')
-      ).toBeInTheDocument();
+      const panel = container.querySelector('.articleCardActions-cite-panel')!;
+      expect(panel).toBeVisible();
 
-      // Move pointer to the menu (cancels any close timer), then leave it
-      const menu = container.querySelector('[role="menu"]')!;
-      await user.hover(menu);
-      await user.unhover(menu);
-      expect(
-        container.querySelector('.articleCard-anchor-icons-cite-content-displayed')
-      ).not.toBeInTheDocument();
+      // Move pointer to the panel (cancels any close timer), then leave it
+      await user.hover(panel);
+      await user.unhover(panel);
+      expect(panel).not.toBeVisible();
     });
   });
 
@@ -578,7 +603,7 @@ describe('ArticleCard', () => {
           toggleAbstractCallback={mockToggle}
         />
       );
-      const citeTrigger = container.querySelector('.articleCard-anchor-icons-cite-trigger');
+      const citeTrigger = container.querySelector('.articleCardActions-cite-trigger');
       expect(citeTrigger?.tagName).toBe('BUTTON');
     });
 

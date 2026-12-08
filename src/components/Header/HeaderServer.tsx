@@ -1,10 +1,12 @@
 import Image from 'next/image';
+import LogoTextIcon from '@/components/icons/brand/LogoTextIcon';
 import { Link } from '@/components/Link/Link';
 import SearchBar from './SearchBar';
 import { logger } from '@/lib/logger';
 
 const log = logger.child({ service: 'header' });
 import LanguageDropdownWrapper from './LanguageDropdownWrapper';
+import ThemeToggleWrapper from './ThemeToggleWrapper';
 import MobileBurgerMenu from './MobileBurgerMenu';
 import UserCircleIcon from '@/components/icons/ui/UserCircleIcon';
 import SkipLink from '@/components/SkipLink/SkipLink';
@@ -18,10 +20,9 @@ import fs from 'node:fs';
 import path from 'node:path';
 import './Header.scss';
 import '@/components/SkipLink/SkipLink.scss';
+import NewWindowNotice from '@/components/NewWindowNotice/NewWindowNotice';
 
 const logoEpisciences = '/icons/logo-text.svg';
-const logoBig = '/logos/logo-big.svg';
-const logoSmall = '/logos/logo-small.svg';
 
 type MenuItemLike = { key: string; label: string; path: string };
 
@@ -151,14 +152,7 @@ export default async function HeaderServer({
       <div className="header-preheader">
         <div className="header-preheader-logo">
           <Link href={episciencesUrl} lang={lang}>
-            <Image
-              src={logoEpisciences}
-              alt="Episciences"
-              width={156}
-              height={45}
-              loading="lazy"
-              unoptimized
-            />
+            <LogoTextIcon size={156} ariaLabel="Episciences" fetchPriority="high" />
           </Link>
         </div>
         <div className="header-preheader-links">
@@ -166,6 +160,10 @@ export default async function HeaderServer({
             {t('components.header.links.openAccessJournals', translations)}
           </Link>
           <div className="header-preheader-links-right">
+            <ThemeToggleWrapper />
+            <span className="header-signin-separator" aria-hidden="true">
+              |
+            </span>
             <LanguageDropdownWrapper lang={lang} acceptedLanguages={acceptedLanguages} />
             {signInUrl && (
               <>
@@ -189,7 +187,7 @@ export default async function HeaderServer({
                     ariaLabel={t('components.header.signIn', translations)}
                     size={28}
                   />
-                  <span className="sr-only">{t('components.header.newWindow', translations)}</span>
+                  <NewWindowNotice label={t('components.header.newWindow', translations)} />
                 </Link>
               </>
             )}
@@ -204,7 +202,9 @@ export default async function HeaderServer({
             <Image
               src={logoSrc}
               alt={`${journalName} logo`}
-              priority
+              // Next.js 16: `priority` is deprecated; above the fold, so fetch it early.
+              loading="eager"
+              fetchPriority="high"
               width={260}
               height={150}
               style={{ width: 'auto', height: 'auto' }}
@@ -227,7 +227,8 @@ export default async function HeaderServer({
             <Image
               src={logoSrc}
               alt={`${journalName} logo`}
-              priority
+              // Hidden until the header is reduced: default lazy loading defers it (same URL as
+              // the full logo, so it is usually already cached by then).
               width={160}
               height={38}
               style={{ width: 'auto', height: 'auto' }}
@@ -239,6 +240,10 @@ export default async function HeaderServer({
           <span>{journalName}</span>
         </div>
         <div className="header-reduced-journal-dropdown">
+          <ThemeToggleWrapper />
+          <span className="header-signin-separator" aria-hidden="true">
+            |
+          </span>
           <LanguageDropdownWrapper lang={lang} acceptedLanguages={acceptedLanguages} />
           {signInUrl && (
             <>
@@ -262,7 +267,7 @@ export default async function HeaderServer({
                   ariaLabel={t('components.header.signIn', translations)}
                   size={28}
                 />
-                <span className="sr-only">{t('components.header.newWindow', translations)}</span>
+                <NewWindowNotice label={t('components.header.newWindow', translations)} />
               </Link>
             </>
           )}
@@ -270,10 +275,14 @@ export default async function HeaderServer({
       </div>
 
       {/* Post-header navigation */}
-      <nav className="header-postheader" aria-label="Main navigation">
+      <nav
+        className="header-postheader"
+        aria-label={t('components.header.mainNavigation', translations)}
+      >
         {/* Burger menu - visible only on mobile via CSS */}
         <MobileBurgerMenu
           lang={lang}
+          menuLabel={t('components.header.menu', translations)}
           sections={[
             buildMobileSection(
               t('components.header.content', translations),

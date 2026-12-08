@@ -1,7 +1,7 @@
 'use client';
 
 import { render, act } from '@testing-library/react';
-import { describe, it, expect, beforeEach, afterEach } from 'vitest';
+import { describe, it, expect, beforeEach, afterEach, vi } from 'vitest';
 import HeaderClientWrapper from '../HeaderClientWrapper';
 
 // Helper: ensure a <header class="header"> exists in the DOM and return it
@@ -108,6 +108,70 @@ describe('HeaderClientWrapper', () => {
       // After unmount, scroll events should no longer update the header class
       act(() => simulateScroll(200));
       expect(header.classList.contains('header-reduced')).toBe(false);
+    });
+  });
+
+  // ─────────────────────────────────────────────────────────────────────────
+  // --header-height CSS variable (skip-link scroll offset)
+  // ─────────────────────────────────────────────────────────────────────────
+  describe('--header-height', () => {
+    let observerCallback: ResizeObserverCallback | null;
+    const observe = vi.fn();
+    const disconnect = vi.fn();
+
+    beforeEach(() => {
+      observerCallback = null;
+      observe.mockClear();
+      disconnect.mockClear();
+      vi.stubGlobal(
+        'ResizeObserver',
+        class {
+          constructor(callback: ResizeObserverCallback) {
+            observerCallback = callback;
+          }
+          observe = observe;
+          unobserve = vi.fn();
+          disconnect = disconnect;
+        }
+      );
+    });
+
+    afterEach(() => {
+      vi.unstubAllGlobals();
+      document.documentElement.style.removeProperty('--header-height');
+    });
+
+    function resizeHeaderTo(height: number) {
+      Object.defineProperty(header, 'offsetHeight', { value: height, configurable: true });
+      act(() => observerCallback?.([], {} as ResizeObserver));
+    }
+
+    it('observes the header and mirrors its height on the root element', () => {
+      render(
+        <HeaderClientWrapper>
+          <div />
+        </HeaderClientWrapper>
+      );
+      expect(observe).toHaveBeenCalledWith(header);
+
+      resizeHeaderTo(285);
+      expect(document.documentElement.style.getPropertyValue('--header-height')).toBe('285px');
+
+      resizeHeaderTo(110);
+      expect(document.documentElement.style.getPropertyValue('--header-height')).toBe('110px');
+    });
+
+    it('disconnects and falls back to the stylesheet value on unmount', () => {
+      const { unmount } = render(
+        <HeaderClientWrapper>
+          <div />
+        </HeaderClientWrapper>
+      );
+      resizeHeaderTo(180);
+      unmount();
+
+      expect(disconnect).toHaveBeenCalled();
+      expect(document.documentElement.style.getPropertyValue('--header-height')).toBe('');
     });
   });
 });

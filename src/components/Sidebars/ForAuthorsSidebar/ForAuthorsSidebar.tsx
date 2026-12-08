@@ -1,6 +1,7 @@
 'use client';
 
 import { usePathname } from 'next/navigation';
+import { useTranslation } from 'react-i18next';
 import { CaretUpGreyIcon, CaretDownGreyIcon } from '@/components/icons';
 import './ForAuthorsSidebar.scss';
 
@@ -20,6 +21,7 @@ export default function ForAuthorsSidebar({
   headers,
   toggleHeaderCallback,
 }: Readonly<IForAuthorsSidebarProps>): React.JSX.Element {
+  const { t } = useTranslation();
   const pathname = usePathname();
 
   const handleAnchorClick = (e: React.MouseEvent<HTMLAnchorElement>, anchorId: string) => {
@@ -36,7 +38,7 @@ export default function ForAuthorsSidebar({
   };
 
   return (
-    <div className="forAuthorsSidebar">
+    <nav className="forAuthorsSidebar" aria-label={t('common.tableOfContents')}>
       {headers.map(header => (
         <div key={header.id} className="forAuthorsSidebar-header">
           <div className="forAuthorsSidebar-header-title">
@@ -47,22 +49,17 @@ export default function ForAuthorsSidebar({
             >
               <div className="forAuthorsSidebar-header-title-text">{header.value}</div>
             </a>
-            {header.children.length > 0 &&
-              (header.opened ? (
-                <CaretUpGreyIcon
-                  size={16}
-                  className="forAuthorsSidebar-header-title-caret"
-                  ariaLabel="Collapse section"
-                  onClick={(): void => toggleHeaderCallback(header.id)}
-                />
-              ) : (
-                <CaretDownGreyIcon
-                  size={16}
-                  className="forAuthorsSidebar-header-title-caret"
-                  ariaLabel="Expand section"
-                  onClick={(): void => toggleHeaderCallback(header.id)}
-                />
-              ))}
+            {header.children.length > 0 && (
+              <button
+                type="button"
+                className="forAuthorsSidebar-header-title-caret"
+                aria-expanded={header.opened}
+                aria-label={t('common.subsectionsOf', { title: header.value })}
+                onClick={(): void => toggleHeaderCallback(header.id)}
+              >
+                {header.opened ? <CaretUpGreyIcon size={16} /> : <CaretDownGreyIcon size={16} />}
+              </button>
+            )}
           </div>
           {header.opened && (
             <div className="forAuthorsSidebar-header-subheaders">
@@ -82,6 +79,6 @@ export default function ForAuthorsSidebar({
           )}
         </div>
       ))}
-    </div>
+    </nav>
   );
 }

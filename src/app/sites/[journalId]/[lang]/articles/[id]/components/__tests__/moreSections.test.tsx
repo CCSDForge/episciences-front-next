@@ -75,7 +75,11 @@ describe('CollapsibleInstitutions', () => {
 
   it('renders authors without the institutions block when there are none', () => {
     const { container } = render(
-      <CollapsibleInstitutions authors={authors} institutions={[]} isMobile={false} />
+      <CollapsibleInstitutions
+        authors={authors}
+        institutions={[]}
+        toggleLabel="Affiliations des auteurs"
+      />
     );
 
     expect(container).toHaveTextContent('Jane Doe');
@@ -85,36 +89,41 @@ describe('CollapsibleInstitutions', () => {
   });
 
   it('renders the ORCID link only for authors that have one', () => {
-    render(<CollapsibleInstitutions authors={authors} institutions={[]} isMobile={false} />);
+    render(
+      <CollapsibleInstitutions
+        authors={authors}
+        institutions={[]}
+        toggleLabel="Affiliations des auteurs"
+      />
+    );
     expect(screen.getAllByRole('link')).toHaveLength(1);
   });
 
-  it('renders institutions and collapses them on caret click', () => {
+  it('renders institutions and collapses them with an accessible toggle button', () => {
     const { container } = render(
-      <CollapsibleInstitutions authors={authors} institutions={institutions} isMobile={false} />
+      <CollapsibleInstitutions
+        authors={authors}
+        institutions={institutions}
+        toggleLabel="Affiliations des auteurs"
+      />
     );
 
     expect(
       container.querySelector('.articleDetails-content-article-institutions')
     ).toHaveTextContent('MIT');
 
-    const caret = screen.getByLabelText('Collapse institutions');
-    fireEvent.click(caret);
+    const toggle = screen.getByRole('button', { name: 'Affiliations des auteurs' });
+    expect(toggle).toHaveAttribute('aria-expanded', 'true');
+    const controlled = document.getElementById(toggle.getAttribute('aria-controls') as string);
+    expect(controlled).toHaveClass('articleDetails-content-article-institutions');
+    expect(toggle.querySelector('svg')).toHaveAttribute('aria-hidden', 'true');
+
+    fireEvent.click(toggle);
 
     expect(
       container.querySelector('.articleDetails-content-article-institutions')
     ).not.toHaveTextContent('MIT');
-    expect(screen.getByLabelText('Expand institutions')).toBeInTheDocument();
-  });
-
-  it('applies the mobile modifier classes when isMobile is true', () => {
-    const { container } = render(
-      <CollapsibleInstitutions authors={authors} institutions={institutions} isMobile={true} />
-    );
-
-    expect(
-      container.querySelector('.articleDetails-content-article-authors-withInstitutions-mobile')
-    ).toBeInTheDocument();
+    expect(toggle).toHaveAttribute('aria-expanded', 'false');
   });
 });
 

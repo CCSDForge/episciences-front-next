@@ -1,4 +1,4 @@
-import React, { cache } from 'react';
+import { cache } from 'react';
 import { Metadata } from 'next';
 import { notFound } from 'next/navigation';
 import { fetchArticle, fetchArticleMetadata } from '@/services/article';
@@ -16,6 +16,7 @@ import { loadJournalConfig } from '@/utils/env-loader';
 import { getJournalBaseUrl } from '@/utils/signposting';
 import { logger } from '@/lib/logger';
 import { resolveRepositoryPreviews } from '@/services/repositories';
+import { fetchRecommendedArticles } from '@/services/recommendedArticles';
 
 interface ArticleDetailsPageProps {
   readonly params: Promise<{
@@ -180,17 +181,6 @@ export default async function ArticleDetailsPage(props: ArticleDetailsPageProps)
     notFound();
   }
 
-  // Fetch related volume if article has volumeId
-  let relatedVolume: IVolume | null = null;
-
-  if (article.volumeId) {
-    try {
-      relatedVolume = await getCachedVolume(journalId, Number(article.volumeId), language);
-    } catch (error) {
-      logger.error('Error fetching volume:', error);
-    }
-  }
-
   // LinkedPublicationsSectionServer never renders isSameAs/hasPreprint items, so skip
   // fetching their repository preview.
   const previewableRelatedItems = (article.relatedItems ?? []).filter(
@@ -198,7 +188,23 @@ export default async function ArticleDetailsPage(props: ArticleDetailsPageProps)
       relatedItem.relationshipType !== INTER_WORK_RELATIONSHIP.IS_SAME_AS &&
       relatedItem.relationshipType !== INTER_WORK_RELATIONSHIP.HAS_PREPRINT
   );
-  const repositoryPreviews = await resolveRepositoryPreviews(previewableRelatedItems);
+
+  // The related volume and the repository previews are independent: fetch them in parallel.
+  // Recommended articles only need the volume, so they start as soon as it resolves instead of
+  // waiting for the (slower, external) repository previews. None of these promises rejects:
+  // fetchVolume, resolveRepositoryPreviews and fetchRecommendedArticles fall back on failure.
+  const relatedVolumePromise: Promise<IVolume | null> = article.volumeId
+    ? getCachedVolume(journalId, Number(article.volumeId), language).catch((error: unknown) => {
+        logger.error('Error fetching volume:', error);
+        return null;
+      })
+    : Promise.resolve(null);
+
+  const [relatedVolume, repositoryPreviews, recommendedArticles] = await Promise.all([
+    relatedVolumePromise,
+    resolveRepositoryPreviews(previewableRelatedItems),
+    relatedVolumePromise.then(volume => fetchRecommendedArticles(volume, article.id, journalId)),
+  ]);
 
   return (
     <ArticleDetailsServer
@@ -211,6 +217,7 @@ export default async function ArticleDetailsPage(props: ArticleDetailsPageProps)
       translations={translations}
       language={language}
       repositoryPreviews={repositoryPreviews}
+      recommendedArticles={recommendedArticles}
     />
   );
 }

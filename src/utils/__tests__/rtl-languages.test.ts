@@ -4,7 +4,6 @@ import {
   isRTLLanguage,
   getTextDirection,
   getLanguageLabel,
-  isRTLLanguageCode,
 } from '../rtl-languages';
 
 describe('rtl-languages utilities', () => {
@@ -242,52 +241,22 @@ describe('rtl-languages utilities', () => {
     });
   });
 
-  describe('isRTLLanguageCode', () => {
-    it('should return true for all RTL language codes', () => {
-      RTL_LANGUAGE_CODES.forEach(code => {
-        expect(isRTLLanguageCode(code)).toBe(true);
-      });
-    });
-
-    it('should return false for LTR language codes', () => {
-      expect(isRTLLanguageCode('en')).toBe(false);
-      expect(isRTLLanguageCode('fr')).toBe(false);
-      expect(isRTLLanguageCode('es')).toBe(false);
-    });
-
-    it('should return false for invalid codes', () => {
-      expect(isRTLLanguageCode('invalid')).toBe(false);
-      expect(isRTLLanguageCode('xyz')).toBe(false);
-      expect(isRTLLanguageCode('')).toBe(false);
-    });
-
-    it('should be case-sensitive (unlike isRTLLanguage)', () => {
-      // isRTLLanguageCode doesn't normalize, so it's case-sensitive
-      expect(isRTLLanguageCode('ar')).toBe(true);
-      // Uppercase won't match because RTL_LANGUAGE_CODES contains lowercase
-      expect(isRTLLanguageCode('AR')).toBe(false);
-    });
-  });
-
   describe('integration scenarios', () => {
     it('should work together for RTL detection and direction', () => {
       const code = 'ar';
       expect(isRTLLanguage(code)).toBe(true);
-      expect(isRTLLanguageCode(code)).toBe(true);
       expect(getTextDirection(code)).toBe('rtl');
     });
 
     it('should work together for LTR detection and direction', () => {
       const code = 'en';
       expect(isRTLLanguage(code)).toBe(false);
-      expect(isRTLLanguageCode(code)).toBe(false);
       expect(getTextDirection(code)).toBe('ltr');
     });
 
     it('should handle all RTL codes consistently', () => {
       RTL_LANGUAGE_CODES.forEach(code => {
         expect(isRTLLanguage(code)).toBe(true);
-        expect(isRTLLanguageCode(code)).toBe(true);
         expect(getTextDirection(code)).toBe('rtl');
         expect(getLanguageLabel(code)).toBeTruthy();
       });

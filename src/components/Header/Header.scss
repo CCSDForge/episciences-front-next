@@ -1,19 +1,20 @@
 @use '@/styles/breakpoints.scss';
+@use '@/styles/mixins';
 .header {
   height: 285px;
   width: 100%;
-  background: var(--white);
+  background: var(--surface);
   display: flex;
   flex-direction: column;
-  box-shadow: 0px 2px 4px var(--black-shadow);
+  // 1px --edge line: the shadow alone is invisible on a dark surface.
+  box-shadow:
+    0 1px 0 var(--edge),
+    0px 2px 4px var(--shadow);
   position: fixed;
   top: 0;
   z-index: 2;
-  transition: height 0.3s ease;
-
-  * {
-    transition: height 0.3s ease;
-  }
+  // No `height` transition here (nor on descendants): animating height is not
+  // compositor-friendly and made the hydrated search input shift (Mobile CLS).
 
   @media (max-width: breakpoints.$xsm), (max-width: breakpoints.$sm) and (orientation: landscape) {
     height: 180px;
@@ -32,6 +33,15 @@
       align-items: center;
       justify-content: center;
       border-bottom: 1px solid var(--primary);
+      // Light island: journal logos are polychrome SVGs designed for a white box —
+      // filter: invert() would wreck their colors, so the box itself stays light
+      // regardless of the active scheme (see docs/ACCESSIBLE_COLOR_SYSTEM.md §Logos).
+      @include mixins.light-island;
+      // border-box: padding must not change this box's outer footprint (would be a
+      // light-mode layout regression too, box-sizing here is content-box by default).
+      box-sizing: border-box;
+      padding: 4px;
+      border-radius: 4px;
 
       a {
         display: flex;
@@ -57,8 +67,10 @@
     &-blank {
       min-width: 0;
       flex: 1;
-      background: var(--primary);
-      color: var(--button-text-on-primary-bg);
+      // --brand (not --primary): the banner keeps the literal journal color in
+      // both themes — see theme.scss's "Scheme-invariant brand tokens".
+      background: var(--brand);
+      color: var(--text-on-brand);
       display: flex;
       align-items: center;
       justify-content: flex-end;
@@ -95,9 +107,9 @@
       align-items: center;
       justify-content: flex-end;
       padding-right: 20px;
-      background: var(--primary);
-      color: var(--button-text-on-primary-bg);
-      border-bottom: 1px solid var(--primary);
+      background: var(--brand);
+      color: var(--text-on-brand);
+      border-bottom: 1px solid var(--brand);
 
       @media (max-width: breakpoints.$xsm) {
         min-width: unset;
@@ -145,9 +157,22 @@
       display: flex;
       align-items: center;
       justify-content: center;
+      // No light island here: LogoTextIcon swaps to a dedicated dark-background
+      // logotype (logo-text-dark.svg) when the dark scheme is active.
+      box-sizing: border-box;
+      padding: 4px;
+      border-radius: 4px;
 
       a {
         height: 100%;
+      }
+
+      img {
+        max-width: 100%;
+        max-height: 100%;
+        width: auto;
+        height: auto;
+        object-fit: contain;
       }
     }
 
@@ -250,18 +275,19 @@
     }
   }
 
-  // Sign-in inside reduced header (on primary background)
+  // Sign-in / theme toggle inside reduced header (on the --brand banner)
   &-reduced-journal-dropdown {
-    .header-signin {
-      color: var(--button-text-on-primary-bg);
+    .header-signin,
+    .themeToggle {
+      color: var(--text-on-brand);
 
       &:focus-visible {
-        outline-color: var(--focus-color-on-primary, #ffffff);
+        outline-color: var(--focus-color-on-brand, #ffffff);
       }
     }
 
     .header-signin-separator {
-      color: var(--button-text-on-primary-bg);
+      color: var(--text-on-brand);
     }
   }
 
@@ -283,6 +309,11 @@
       justify-content: center;
       border: 1px solid var(--primary);
       border-left: none;
+      // Light island — see .header-reduced-journal-logo above for the rationale.
+      @include mixins.light-island;
+      box-sizing: border-box;
+      padding: 4px;
+      border-radius: 4px;
 
       a {
         display: flex;
@@ -318,8 +349,10 @@
       min-width: 0;
       padding: 8px 80px 8px 24px;
       overflow: hidden;
-      background: var(--primary);
-      color: var(--button-text-on-primary-bg);
+      // --brand (not --primary): the banner keeps the literal journal color in
+      // both themes — see theme.scss's "Scheme-invariant brand tokens".
+      background: var(--brand);
+      color: var(--text-on-brand);
       display: flex;
       flex-direction: column;
       align-items: flex-end;
@@ -427,11 +460,19 @@
             min-width: 100px;
             gap: 10px;
             padding: 7px 25px 10px 9px;
-            background: var(--white);
+            background: var(--surface-raised);
             color: var(--grey);
             border: 1px solid var(--grey-light);
             box-shadow: 0px 3px 6px var(--grey);
             font-size: 18px;
+
+            // Dark mode only: same surface and hairline as elevated cards, and a
+            // dark shadow instead of the --grey one that reads as a pale glow.
+            @include mixins.when-dark {
+              background: var(--surface-2);
+              border-color: rgba(255, 255, 255, 0.12);
+              box-shadow: 0px 3px 6px var(--shadow);
+            }
 
             &-large {
               min-width: 170px;
@@ -465,22 +506,22 @@
         padding-left: 20px;
       }
 
-      &-focused {
-        gap: 8px;
+      // Fixed-width slot for the delimiter (unfocused) or the back button (focused):
+      // keeps the search bar width constant so the input does not move on focus.
+      &-lead {
+        display: flex;
+        align-items: center;
+        justify-content: flex-end;
+        flex-shrink: 0;
+        width: 36px;
+        height: 100%;
 
-        .header-postheader-search-form {
-          display: flex;
-          align-items: center;
-          gap: 8px;
-        }
-
-        .header-postheader-search-input {
-          flex: 1;
+        @media (max-width: breakpoints.$xsm) {
+          width: 32px;
         }
       }
 
-      &-back,
-      &-clear {
+      &-back {
         background: none;
         border: none;
         cursor: pointer;
@@ -490,7 +531,8 @@
         justify-content: center;
         flex-shrink: 0;
 
-        img {
+        img,
+        svg {
           width: 20px;
           height: 20px;
 
@@ -498,6 +540,27 @@
             width: 16px;
             height: 16px;
           }
+        }
+
+        &:hover {
+          opacity: 0.7;
+        }
+      }
+
+      &-clear {
+        background: none;
+        border: none;
+        cursor: pointer;
+        padding: 4px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        flex-shrink: 0;
+
+        img,
+        svg {
+          width: 16px;
+          height: 16px;
         }
 
         &:hover {
@@ -531,7 +594,7 @@
         height: 100%;
         border: 0;
         border-right: none;
-        background: var(--white);
+        background: var(--surface);
         padding: 0 10px;
         min-width: 200px;
 
@@ -569,7 +632,8 @@
           border: none;
           outline: none;
           background: transparent;
-          width: 100%;
+          flex: 1;
+          min-width: 0;
           height: 100%;
           font-size: 16px;
           color: var(--grey);
@@ -599,15 +663,37 @@
 
       &-submit {
         height: 100%;
-        display: flex;
-        align-items: center;
+        // Stack the "Submit" and "Search" controls in a single cell: the column takes the
+        // width of the longer label, so swapping them on focus causes no layout shift.
+        display: grid;
+
+        &-slot {
+          grid-area: 1 / 1;
+          display: flex;
+          height: 100%;
+
+          &[inert] {
+            visibility: hidden;
+          }
+
+          > button,
+          > a {
+            flex: 1;
+            justify-content: center;
+          }
+        }
 
         button,
         a {
           height: 100%;
-          background: var(--primary);
-          color: var(--button-text-on-primary-bg);
+          // --brand (not --primary): the button sits right under the banner and
+          // reads as part of it, so it keeps the literal journal color in both
+          // themes. The inset --edge ring (transparent in light mode) keeps its
+          // boundary visible when a dark brand meets the dark search row.
+          background: var(--brand);
+          color: var(--text-on-brand);
           border: none;
+          box-shadow: inset 0 0 0 1px var(--edge);
           padding: 0 25px;
           font-size: 16px;
 
@@ -636,11 +722,11 @@
           &:hover {
             filter: brightness(0.9);
             // Keep same text color on hover for readability
-            color: var(--button-text-on-primary-bg);
+            color: var(--text-on-brand);
           }
 
           &:focus-visible {
-            outline: 2px solid var(--focus-color-on-primary, var(--focus-color));
+            outline: 2px solid var(--focus-color-on-brand);
             outline-offset: -2px;
           }
 
@@ -684,11 +770,19 @@
           min-width: 162px;
           gap: 10px;
           padding: 7px 25px 10px 9px;
-          background: var(--white);
+          background: var(--surface-raised);
           color: var(--grey);
           border: 1px solid var(--grey-light);
           box-shadow: 0px 3px 6px var(--grey);
           font-size: 16px;
+
+          // Dark mode only: aligned with the elevated-card surface (see the
+          // reduced header's dropdown links above).
+          @include mixins.when-dark {
+            background: var(--surface-2);
+            border-color: rgba(255, 255, 255, 0.12);
+            box-shadow: 0px 3px 6px var(--shadow);
+          }
 
           &-section {
             display: flex;

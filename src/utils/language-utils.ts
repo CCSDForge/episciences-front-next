@@ -16,8 +16,6 @@ export const acceptedLanguages: string[] = process.env.NEXT_PUBLIC_JOURNAL_ACCEP
   ? process.env.NEXT_PUBLIC_JOURNAL_ACCEPTED_LANGUAGES.split(',').map(lang => lang.trim())
   : ['en', 'fr'];
 
-export type AvailableLanguage = (typeof acceptedLanguages)[number];
-
 /**
  * Extract language from route params
  * @param params - Route params object that may contain a 'lang' property

@@ -40,6 +40,16 @@ vi.mock('next/dynamic', () => ({
   default: () => (props: any) => (
     <div data-testid="statistics-mobile-modal">
       <button onClick={() => props.onCloseCallback?.()}>close-modal</button>
+      <button
+        onClick={() =>
+          props.onUpdateYearsCallback?.([
+            { year: 2023, isChecked: true },
+            { year: 2024, isChecked: false },
+          ])
+        }
+      >
+        apply-modal
+      </button>
     </div>
   ),
 }));
@@ -121,7 +131,7 @@ describe('StatisticsClient', () => {
     render(<StatisticsClient initialStats={statsData as any} lang="fr" />);
 
     const trigger = document.querySelector(
-      '.statistics-content-results-cards-row-title'
+      '.statistics-content-results-cards-row-title button'
     ) as HTMLElement;
     expect(trigger).toHaveAttribute('aria-expanded', 'true');
 
@@ -150,6 +160,41 @@ describe('StatisticsClient', () => {
     fireEvent.click(yearChoice);
 
     expect(mockRefetch).toHaveBeenCalled();
+  });
+
+  describe('mobile year filter', () => {
+    it('renders a native filter button that opens and closes the mobile modal', () => {
+      render(<StatisticsClient initialStats={statsData as any} lang="fr" />);
+
+      const filterButton = screen.getByRole('button', { name: 'common.filters.filter' });
+      expect(filterButton).toHaveAttribute('type', 'button');
+      expect(filterButton).toHaveAttribute('aria-expanded', 'false');
+      expect(screen.queryByTestId('statistics-mobile-modal')).not.toBeInTheDocument();
+
+      fireEvent.click(filterButton);
+      expect(screen.getByTestId('statistics-mobile-modal')).toBeInTheDocument();
+      expect(filterButton).toHaveAttribute('aria-expanded', 'true');
+
+      fireEvent.click(screen.getByText('close-modal'));
+      expect(screen.queryByTestId('statistics-mobile-modal')).not.toBeInTheDocument();
+    });
+
+    it('applies the years chosen in the modal to the URL and the button label', () => {
+      const mockPush = vi.fn();
+      vi.mocked(useRouter).mockReturnValue({ push: mockPush } as any);
+
+      render(<StatisticsClient initialStats={statsData as any} lang="fr" />);
+
+      fireEvent.click(screen.getByRole('button', { name: 'common.filters.filter' }));
+      fireEvent.click(screen.getByText('apply-modal'));
+
+      expect(mockPush).toHaveBeenCalledTimes(1);
+      expect(mockPush.mock.calls[0][0]).toContain('years=2023');
+      expect(mockPush.mock.calls[0][0]).not.toContain('years=2024');
+      expect(
+        screen.getByRole('button', { name: 'common.filters.editFilters (1)' })
+      ).toBeInTheDocument();
+    });
   });
 
   it('uses custom breadcrumb labels when provided', () => {

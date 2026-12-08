@@ -62,6 +62,7 @@ import {
   PlusCircleIcon,
   RorIcon,
   LogoTextIcon,
+  LogoSignIcon,
   OrcidIcon,
   FacebookIcon,
   TwitterIcon,
@@ -74,13 +75,23 @@ import {
 } from '../index';
 
 vi.mock('next/image', () => ({
-  default: ({ src, alt, width, height, className }: Record<string, unknown>) => (
+  default: ({
+    src,
+    alt,
+    width,
+    height,
+    className,
+    loading,
+    fetchPriority,
+  }: Record<string, unknown>) => (
     <img
       src={src as string}
       alt={alt as string}
       width={width as number}
       height={height as number}
       className={className as string}
+      loading={loading as 'lazy' | 'eager' | undefined}
+      fetchPriority={fetchPriority as 'high' | 'low' | 'auto' | undefined}
     />
   ),
 }));
@@ -185,11 +196,11 @@ describe('Icon Components', () => {
   });
 
   describe('Color variants', () => {
-    it('CaretDownBlackIcon uses black color', () => {
+    it('CaretDownBlackIcon follows the ambient text color (dark-mode safe)', () => {
       const { container } = render(<CaretDownBlackIcon />);
 
       const path = container.querySelector('path');
-      expect(path).toHaveAttribute('stroke', '#000000');
+      expect(path).toHaveAttribute('stroke', 'currentColor');
     });
 
     it('CaretDownWhiteIcon uses white color', () => {
@@ -397,7 +408,7 @@ describe('Icon Components', () => {
       expect(red.container.querySelector('path')).toHaveAttribute('fill', '#C1002A');
 
       const black = render(<QuoteBlackIcon ariaLabel="Quote" />);
-      expect(black.container.querySelector('path')).toHaveAttribute('fill', '#000000');
+      expect(black.container.querySelector('path')).toHaveAttribute('fill', 'currentColor');
     });
   });
 
@@ -440,7 +451,7 @@ describe('Icon Components', () => {
       );
       expect(render(<ArrowRightBlackIcon />).container.querySelector('path')).toHaveAttribute(
         'stroke',
-        '#000000'
+        'currentColor'
       );
     });
   });
@@ -552,7 +563,7 @@ describe('Icon Components', () => {
       );
       expect(render(<FileBlackIcon />).container.querySelector('path')).toHaveAttribute(
         'fill',
-        '#000000'
+        'currentColor'
       );
     });
   });
@@ -574,7 +585,7 @@ describe('Icon Components', () => {
       );
       expect(render(<ListBlackIcon />).container.querySelector('rect')).toHaveAttribute(
         'fill',
-        '#000000'
+        'currentColor'
       );
     });
   });
@@ -596,7 +607,7 @@ describe('Icon Components', () => {
       );
       expect(render(<TileBlackIcon />).container.querySelector('rect')).toHaveAttribute(
         'fill',
-        '#000000'
+        'currentColor'
       );
     });
   });
@@ -658,21 +669,61 @@ describe('Icon Components', () => {
       expect(svg).toHaveAttribute('aria-label', 'ROR logo');
     });
 
-    it('applies custom size and color', () => {
-      const { container } = render(<RorIcon size={82} color="#123456" ariaLabel="ROR" />);
+    it('applies custom size', () => {
+      const { container } = render(<RorIcon size={82} ariaLabel="ROR" />);
       expect(container.querySelector('svg')).toHaveAttribute('width', '82');
+    });
+
+    it('keeps the official brand colors instead of inheriting currentColor', () => {
+      const { container } = render(<RorIcon />);
+      const fills = Array.from(container.querySelectorAll<SVGElement>('rect, path')).map(
+        el => el.style.fill
+      );
+      expect(fills).not.toContain('currentcolor');
+      expect(fills).toContain('rgb(32,40,38)');
     });
   });
 
   describe('Image-based logo icons', () => {
-    it('renders LogoTextIcon via next/image', () => {
+    it('renders LogoTextIcon light and dark variants via next/image', () => {
       render(<LogoTextIcon ariaLabel="Episciences" />);
-      expect(screen.getByAltText('Episciences')).toBeInTheDocument();
+      const [light, dark] = screen.getAllByAltText('Episciences');
+      expect(light).toHaveAttribute('src', '/icons/logo-text.svg');
+      expect(light).toHaveClass('themed-logo--light');
+      expect(dark).toHaveAttribute('src', '/icons/logo-text-dark.svg');
+      expect(dark).toHaveClass('themed-logo--dark');
+    });
+
+    // Next.js 16: eager loading on a light/dark pair would download both variants on every
+    // load; lazy ones are only fetched once displayed, i.e. the active variant.
+    it('lazy-loads both theme variants so only the visible one is downloaded', () => {
+      render(<LogoTextIcon ariaLabel="Episciences" />);
+      screen
+        .getAllByAltText('Episciences')
+        .forEach(img => expect(img).toHaveAttribute('loading', 'lazy'));
+    });
+
+    it('passes fetchPriority to both variants of an above-the-fold logo', () => {
+      render(<LogoTextIcon ariaLabel="Episciences" fetchPriority="high" />);
+      screen
+        .getAllByAltText('Episciences')
+        .forEach(img => expect(img).toHaveAttribute('fetchpriority', 'high'));
     });
 
     it('LogoTextIcon falls back to default alt text', () => {
       render(<LogoTextIcon />);
-      expect(screen.getByAltText('Episciences logo')).toBeInTheDocument();
+      expect(screen.getAllByAltText('Episciences logo')).toHaveLength(2);
+    });
+
+    it('renders LogoSignIcon light and dark variants as a square', () => {
+      render(<LogoSignIcon ariaLabel="Episciences" size={40} />);
+      const [light, dark] = screen.getAllByAltText('Episciences');
+      expect(light).toHaveAttribute('src', '/logos/logo-episciences.svg');
+      expect(light).toHaveClass('themed-logo--light');
+      expect(dark).toHaveAttribute('src', '/logos/logo-episciences-dark.svg');
+      expect(dark).toHaveClass('themed-logo--dark');
+      expect(dark).toHaveAttribute('width', '40');
+      expect(dark).toHaveAttribute('height', '40');
     });
 
     it('renders OrcidIcon via next/image', () => {

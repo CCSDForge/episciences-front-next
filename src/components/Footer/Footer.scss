@@ -1,6 +1,18 @@
 @use '@/styles/breakpoints.scss';
+@use '@/styles/mixins';
 
 $footer-mobile: 768px;
+$footer-compact: 1440px;
+
+// Stacked mobile footer links were ~17px tall with 6px gaps, below the WCAG 2.5.8 24x24px
+// minimum (Lighthouse `target-size`). Grow the hit area without changing the text size.
+@mixin mobile-touch-target {
+  display: inline-flex;
+  align-items: center;
+  min-width: 44px;
+  min-height: 36px;
+  touch-action: manipulation;
+}
 
 .footer {
   min-height: 65px;
@@ -18,7 +30,10 @@ $footer-mobile: 768px;
     align-items: center;
     padding: 25px 80px 25px 25px;
     border-bottom: 2px solid var(--accent-border);
-    box-shadow: 0px 0px 6px var(--black-shadow);
+    // Inset 1px --edge line on top: the shadow alone is invisible on a dark surface.
+    box-shadow:
+      inset 0 1px 0 var(--edge),
+      0px 0px 6px var(--shadow);
 
     @media (max-width: $footer-mobile) {
       padding: 20px 16px;
@@ -28,6 +43,12 @@ $footer-mobile: 768px;
     &-logo {
       margin-right: 25px;
       flex-shrink: 0;
+      // Light island — journal logos are polychrome SVGs designed for a white box;
+      // see .header-journal-logo in Header.scss for the full rationale.
+      @include mixins.light-island;
+      box-sizing: border-box;
+      padding: 4px;
+      border-radius: 4px;
 
       img {
         max-width: 160px;
@@ -68,7 +89,11 @@ $footer-mobile: 768px;
         @media (max-width: $footer-mobile) {
           flex-direction: column;
           align-items: flex-start;
-          gap: 6px;
+          gap: 8px;
+
+          a {
+            @include mobile-touch-target;
+          }
 
           &-divider {
             display: none;
@@ -91,6 +116,11 @@ $footer-mobile: 768px;
     &-logo {
       margin-right: 25px;
       flex-shrink: 0;
+      // No light island here: LogoSignIcon swaps to a dedicated dark-background
+      // sign (logo-episciences-dark.svg) when the dark scheme is active.
+      box-sizing: border-box;
+      padding: 4px;
+      border-radius: 4px;
 
       img {
         max-width: 200px;
@@ -115,23 +145,47 @@ $footer-mobile: 768px;
       width: 100%;
       color: var(--blue-navy);
       display: flex;
+      // Between the mobile breakpoint and ~1000 px the two link groups did not fit side by side
+      // and overflowed the footer. They now wrap, but only as a last resort (see the groups'
+      // flex-basis below): one row is kept as long as the labels can wrap inside it.
+      flex-wrap: wrap;
+      column-gap: 25px;
+      row-gap: 12px;
       justify-content: space-between;
 
       @media (max-width: $footer-mobile) {
         display: grid;
         grid-template-columns: 1fr 1fr;
+        gap: 0;
       }
 
       &-documentation,
       &-legal {
         display: flex;
+        // Line breaking between the two groups uses their min-content width (labels wrapped
+        // word by word), not their max-content width: the legal group only moves to a second
+        // line when even wrapped labels no longer fit. Each group then grows back up to its
+        // natural width, and `space-between` spreads what is left.
+        flex: 1 1 min-content;
+        max-width: max-content;
         align-items: center;
         gap: 25px;
 
+        // Tighter spacing on narrower desktops keeps one row (and unwrapped labels) longer,
+        // especially for the longer French labels: one row down to ~960 px instead of ~1280 px.
+        @media (max-width: $footer-compact) {
+          gap: 16px;
+        }
+
         @media (max-width: $footer-mobile) {
+          max-width: none;
           flex-direction: column;
           align-items: flex-start;
-          gap: 6px;
+          gap: 8px;
+
+          a {
+            @include mobile-touch-target;
+          }
 
           &-divider {
             display: none;

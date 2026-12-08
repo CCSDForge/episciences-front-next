@@ -1,4 +1,4 @@
-import { configureStore, ThunkAction, Action } from '@reduxjs/toolkit';
+import { configureStore } from '@reduxjs/toolkit';
 import { TypedUseSelectorHook, useDispatch, useSelector } from 'react-redux';
 import {
   persistStore,
@@ -48,13 +48,13 @@ const createNoopStorage = () => {
 const persistConfig = {
   key: 'root',
   storage: isClient ? storage : createNoopStorage(),
-  whitelist: ['journalReducer', 'i18nReducer', 'themeReducer'], // Only persist these reducers
+  whitelist: ['journalReducer', 'i18nReducer'], // Only persist these reducers
 };
 
 // Create store with conditional persistence
 const persistedReducer = isClient ? persistReducer(persistConfig, rootReducer) : rootReducer;
 
-export const store = configureStore({
+const store = configureStore({
   // @ts-ignore - Temporarily ignore type issues with redux-persist
   reducer: persistedReducer,
   // @ts-ignore - Temporarily ignore type issues with middleware concatenation
@@ -89,17 +89,13 @@ if (isClient) {
 }
 
 // Only create persistor on client side
-export const persistor = isClient ? persistStore(store) : null;
+// Start redux-persist on the client (rehydrates and subscribes the persisted slices)
+if (isClient) {
+  persistStore(store);
+}
 
 export type AppDispatch = typeof store.dispatch;
 export type AppState = ReturnType<typeof store.getState>;
-export type AppThunk<ReturnType = void> = ThunkAction<
-  ReturnType,
-  AppState,
-  unknown,
-  Action<string>
->;
-
 // Use throughout your app instead of plain `useDispatch` and `useSelector`
 export const useAppDispatch = () => useDispatch<AppDispatch>();
 export const useAppSelector: TypedUseSelectorHook<AppState> = useSelector;

@@ -11,10 +11,12 @@ import {
 } from '@/utils/article';
 import { decodeText } from '@/utils/markdown';
 import { DOI_URL, ARXIV_URL, HAL_URL, SOFTWARE_HERITAGE_URL } from '@/config/external-urls';
+import { getSoftwareHeritageLinks } from '@/utils/software-heritage';
 import { Translations, t } from '@/utils/server-i18n';
 import type { Components, ExtraProps } from 'react-markdown';
 import type { ComponentProps } from 'react';
 import RepositoryPreviewItem from './RepositoryPreviewItem';
+import SoftwareHeritagePreviewItem from './SoftwareHeritagePreviewItem';
 
 interface LinkedPublicationsSectionServerProps {
   readonly relatedItems: IArticleRelatedItem[];
@@ -45,6 +47,16 @@ const citationMarkdownComponents: Components = { a: renderCitationMarkdownLink }
 // Human-readable provider names for UI labels (viewer title, "too many files" link text).
 // Kept here rather than on RepositoryProvider since it is a display-only concern.
 const PROVIDER_DISPLAY_NAMES: Record<string, string> = { nakala: 'Nakala' };
+const SOFTWARE_HERITAGE_LABEL = 'Software Heritage';
+
+/** Host shown in the external-content notice (falls back to the raw value if not a URL). */
+function getUrlHost(url: string): string {
+  try {
+    return new URL(url).host;
+  } catch {
+    return url;
+  }
+}
 
 /** The relationship badge (e.g. "Cites") repeated by every row variant below. */
 function RelationshipBadge({
@@ -123,6 +135,50 @@ export default function LinkedPublicationsSectionServer({
       );
     }
 
+    // Also checked before the `citation` branch: an SWHID that carries a citation keeps its badge
+    // and preview, with the citation rendered below them.
+    const swhLinks = getSoftwareHeritageLinks(relatedItem.value);
+    if (swhLinks) {
+      return (
+        <SoftwareHeritagePreviewItem
+          links={swhLinks}
+          relationshipBadge={badge}
+          labels={{
+            badge: t('pages.articleDetails.repositoryPreview.softwareHeritageBadge', translations, {
+              swhid: swhLinks.swhid,
+            }),
+            preview: t('pages.articleDetails.repositoryPreview.preview', translations),
+            hidePreview: t('pages.articleDetails.repositoryPreview.hidePreview', translations),
+            externalContentNotice: t(
+              'pages.articleDetails.repositoryPreview.externalContentNotice',
+              translations,
+              { host: getUrlHost(SOFTWARE_HERITAGE_URL) }
+            ),
+            openOnArchive: t(
+              'pages.articleDetails.repositoryPreview.openOnRepository',
+              translations,
+              {
+                provider: SOFTWARE_HERITAGE_LABEL,
+              }
+            ),
+            newWindow: t('components.header.newWindow', translations),
+            viewerTitle: t('pages.articleDetails.repositoryPreview.viewerTitle', translations, {
+              provider: SOFTWARE_HERITAGE_LABEL,
+            }),
+            loading: t('pages.articleDetails.repositoryPreview.loading', translations),
+            error: t('pages.articleDetails.repositoryPreview.error', translations),
+            retry: t('pages.articleDetails.repositoryPreview.retry', translations),
+          }}
+        >
+          {relatedItem.citation && (
+            <MarkdownRenderer components={citationMarkdownComponents}>
+              {decodeText(relatedItem.citation)}
+            </MarkdownRenderer>
+          )}
+        </SoftwareHeritagePreviewItem>
+      );
+    }
+
     if (relatedItem.citation) {
       return (
         <div className="articleDetails-content-article-section-content-linkedPublications-publication">
@@ -194,36 +250,6 @@ export default function LinkedPublicationsSectionServer({
           >
             {relatedItem.value}
           </Link>
-        </div>
-      );
-    }
-
-    if (
-      relatedItem.identifierType === LINKED_PUBLICATION_IDENTIFIER_TYPE.OTHER &&
-      relatedItem.value.includes('swh')
-    ) {
-      const swhHomepage = SOFTWARE_HERITAGE_URL;
-
-      return (
-        <div className="articleDetails-content-article-section-content-linkedPublications-publication">
-          {badge}
-          <Link
-            href={`${swhHomepage}/${relatedItem.value}`}
-            target="_blank"
-            rel="noopener noreferrer"
-          >
-            <img
-              className="articleDetails-content-article-section-content-linkedPublications-publication-img"
-              src={`${swhHomepage}/badge/${relatedItem.value}`}
-              alt={relatedItem.value}
-            />
-          </Link>
-          <iframe
-            title="Software preview"
-            loading="lazy"
-            className="articleDetails-content-article-section-content-linkedPublications-publication-embed"
-            src={`${swhHomepage}/browse/embed/${relatedItem.value}`}
-          />
         </div>
       );
     }

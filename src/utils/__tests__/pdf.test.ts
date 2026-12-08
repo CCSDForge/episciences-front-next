@@ -1,5 +1,5 @@
 import { describe, it, expect } from 'vitest';
-import { isAllowedPdfDomain, generateArticleFilename, getPdfProxyUrl } from '../pdf';
+import { isAllowedPdfDomain, generateArticleFilename } from '../pdf';
 
 describe('isAllowedPdfDomain', () => {
   it('allows an exact whitelisted domain over https', () => {
@@ -8,6 +8,12 @@ describe('isAllowedPdfDomain', () => {
 
   it('allows a subdomain of a whitelisted domain', () => {
     expect(isAllowedPdfDomain('https://export.arxiv.org/pdf/1234')).toBe(true);
+  });
+
+  it('allows the WACREN Baobab repository', () => {
+    expect(
+      isAllowedPdfDomain('https://baobab.wacren.net/api/records/pqn9b-gfx30/files/file.pdf/content')
+    ).toBe(true);
   });
 
   it('rejects a non-whitelisted domain', () => {
@@ -42,23 +48,5 @@ describe('generateArticleFilename', () => {
     const longTitle = 'a'.repeat(100);
     const filename = generateArticleFilename('epijinfo', 1, longTitle);
     expect(filename).toBe(`epijinfo_article_1_${'a'.repeat(50)}.pdf`);
-  });
-});
-
-describe('getPdfProxyUrl', () => {
-  it('defaults to inline disposition', () => {
-    const url = getPdfProxyUrl('https://zenodo.org/file.pdf');
-    expect(url).toBe('/api/pdf-proxy?url=https%3A%2F%2Fzenodo.org%2Ffile.pdf&disposition=inline');
-  });
-
-  it('appends the filename only for attachment disposition', () => {
-    const url = getPdfProxyUrl('https://zenodo.org/file.pdf', 'attachment', 'article.pdf');
-    expect(url).toContain('disposition=attachment');
-    expect(url).toContain('filename=article.pdf');
-  });
-
-  it('ignores the filename when disposition is inline', () => {
-    const url = getPdfProxyUrl('https://zenodo.org/file.pdf', 'inline', 'article.pdf');
-    expect(url).not.toContain('filename=');
   });
 });

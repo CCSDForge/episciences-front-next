@@ -91,12 +91,3 @@ export function getLanguageLabel(langCode: string, displayLang: string = 'en'): 
   // Fallback to uppercase code
   return langCode.toUpperCase();
 }
-
-/**
- * Type guard to check if a value is a valid RTL language code
- */
-export type RTLLanguageCode = (typeof RTL_LANGUAGE_CODES)[number];
-
-export function isRTLLanguageCode(code: string): code is RTLLanguageCode {
-  return RTL_LANGUAGE_CODES.includes(code as any);
-}

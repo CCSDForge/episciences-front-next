@@ -11,7 +11,6 @@ import i18n from '@/config/i18n';
 import { MathJaxProvider } from '@/components/MathJax/MathJaxProvider';
 import { JournalInitializer } from '@/components/JournalInitializer/JournalInitializer';
 import { LastVolumeInitializer } from '@/components/LastVolumeInitializer/LastVolumeInitializer';
-import ThemeStyleSwitch from '@/components/ThemeStyleSwitch/ThemeStyleSwitch';
 import { setLanguage } from '@/store/features/i18n/i18n.slice';
 import {
   setCurrentJournal,
@@ -86,11 +85,18 @@ const ClientProviders: React.FC<ClientProvidersProps> = ({
     if (journalConfig) store.dispatch(setJournalConfig(journalConfig));
   }, [initialLang, initialLanguage, initialJournal, apiEndpoint, journalConfig]);
 
+  // Keep <html lang> in sync (WCAG 3.1.1). The root layout renders a static
+  // default because reading headers() there would force dynamic rendering of ISR pages.
+  useEffect(() => {
+    if (initialLanguage && document.documentElement.lang !== initialLanguage) {
+      document.documentElement.lang = initialLanguage;
+    }
+  }, [initialLanguage]);
+
   return (
     <Provider store={store}>
       <I18nextProvider i18n={i18nInstance}>
         <MathJaxProvider>
-          {isClient && <ThemeStyleSwitch />}
           {/* JournalInitializer is no longer needed if we have initialJournal */}
           {isClient && !initialJournal && <JournalInitializer journalId={journalId} />}
           {isClient && initialVolume && <LastVolumeInitializer initialVolume={initialVolume} />}

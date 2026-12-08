@@ -16,7 +16,8 @@ import './VolumeCard.scss';
 import { PATHS } from '@/config/paths';
 import { IVolume } from '@/types/volume';
 import { AvailableLanguage } from '@/utils/i18n';
-import { VOLUME_TYPE } from '@/utils/volume';
+import { getVolumeLabel, getVolumeLongLabel } from '@/utils/volume';
+import { getFileLinkLabel } from '@/utils/link-label';
 import { handleKeyboardClick } from '@/utils/keyboard';
 
 interface IVolumeListCardProps {
@@ -32,18 +33,7 @@ function VolumeListCard({ language, t, volume }: IVolumeListCardProps): React.JS
 
   const toggleDescription = (): void => setOpenedDescription(prev => !prev);
 
-  const formatVolumeNum = (): string => {
-    const num = volume.num != null ? ` ${volume.num}` : '';
-    if (volume.types?.length) {
-      if (volume.types.includes(VOLUME_TYPE.PROCEEDINGS)) {
-        return `${t('common.volumeCard.proceeding')}${num}`;
-      }
-      if (volume.types.includes(VOLUME_TYPE.SPECIAL_ISSUE)) {
-        return `${t('common.volumeCard.specialIssue')}${num}`;
-      }
-    }
-    return `${t('common.volumeCard.volume')}${num}`;
-  };
+  const formatVolumeNum = (): string => getVolumeLabel(volume, t);
 
   const renderVolumeListNum = (isMobile: boolean): React.JSX.Element => (
     <Link
@@ -62,7 +52,7 @@ function VolumeListCard({ language, t, volume }: IVolumeListCardProps): React.JS
         {volume.year && <div className="volumeCard-resume-year">{volume.year}</div>}
         {renderVolumeListNum(true)}
         <div className="volumeCard-resume-count">
-          <FileGreyIcon size={16} className="volumeCard-resume-count-icon" ariaLabel="Articles" />
+          <FileGreyIcon size={16} className="volumeCard-resume-count-icon" />
           <span className="volumeCard-resume-count-text">
             {volume.articles.length > 1
               ? `${volume.articles.length} ${t('common.articles')}`
@@ -102,20 +92,18 @@ function VolumeListCard({ language, t, volume }: IVolumeListCardProps): React.JS
                 <CaretUpBlackIcon
                   size={14}
                   className="volumeCard-content-description-title-caret"
-                  ariaLabel="Collapse description"
                 />
               ) : (
                 <CaretDownBlackIcon
                   size={14}
                   className="volumeCard-content-description-title-caret"
-                  ariaLabel="Expand description"
                 />
               )}
             </div>
             <div
               className={`volumeCard-content-description-content ${openedDescription && 'volumeCard-content-description-content-opened'}`}
             >
-              <MathJax dynamic>{volume.description[language]}</MathJax>
+              <MathJax>{volume.description[language]}</MathJax>
             </div>
           </div>
         )}
@@ -123,14 +111,16 @@ function VolumeListCard({ language, t, volume }: IVolumeListCardProps): React.JS
           <Link
             href={volume.downloadLink}
             target="_blank"
+            rel="noopener noreferrer"
             lang={language}
             className="volumeCard-content-download"
+            aria-label={getFileLinkLabel(
+              t('common.pdf'),
+              getVolumeLongLabel(volume, volume.title?.[language], t),
+              t('components.header.newWindow')
+            )}
           >
-            <DownloadBlackIcon
-              size={16}
-              className="volumeCard-content-download-icon"
-              ariaLabel="Download PDF"
-            />
+            <DownloadBlackIcon size={16} className="volumeCard-content-download-icon" />
             <div className="volumeCard-content-download-text">{t('common.pdf')}</div>
           </Link>
         )}

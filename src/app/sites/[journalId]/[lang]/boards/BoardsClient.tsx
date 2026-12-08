@@ -5,7 +5,7 @@ import CollapsibleSectionHeader from '@/components/CollapsibleSectionHeader/Coll
 import MarkdownRenderer from '@/components/MarkdownRenderer/MarkdownRenderer';
 import { useTranslation } from 'react-i18next';
 import { IBoardMember } from '@/types/board';
-import { IBoardPage } from '@/services/board';
+import { BOARD_TYPE, IBoardPage } from '@/services/board';
 import { getBoardsPerTitle } from '@/utils/board-transforms';
 import Breadcrumb from '@/components/Breadcrumb/Breadcrumb';
 import BoardCard from '@/components/Cards/BoardCard/BoardCard';
@@ -24,6 +24,7 @@ interface BoardsClientProps {
   };
   readonly rolesLabels?: Record<string, string>;
   readonly tableOfContentsLabel?: string;
+  readonly boardsOrder?: BOARD_TYPE[] | null;
 }
 
 const getGroupAnchorId = (pageCode: string): string => `board-${pageCode}`;
@@ -35,6 +36,7 @@ export default function BoardsClient({
   breadcrumbLabels,
   rolesLabels,
   tableOfContentsLabel,
+  boardsOrder,
 }: BoardsClientProps): React.JSX.Element {
   const { t, i18n } = useTranslation();
 
@@ -58,8 +60,8 @@ export default function BoardsClient({
   const boardsPerTitle = useMemo(() => {
     if (!initialMembers?.length) return [];
 
-    return getBoardsPerTitle(initialPages || [], initialMembers, currentLang);
-  }, [initialPages, initialMembers, currentLang]);
+    return getBoardsPerTitle(initialPages || [], initialMembers, currentLang, boardsOrder);
+  }, [initialPages, initialMembers, currentLang, boardsOrder]);
 
   const getPagesLabels = (): string[] => {
     if (!boardsPerTitle.length) return [];
@@ -86,10 +88,14 @@ export default function BoardsClient({
     setOpenGroups(prev => (prev.has(index) ? prev : new Set(prev).add(index)));
     // Wait for the group content to be rendered before scrolling
     requestAnimationFrame(() => {
+      const group = document.getElementById(getGroupAnchorId(boardPerTitle.page_code));
+      if (!group) return;
       const prefersReducedMotion = window.matchMedia?.('(prefers-reduced-motion: reduce)').matches;
-      document
-        .getElementById(getGroupAnchorId(boardPerTitle.page_code))
-        ?.scrollIntoView({ behavior: prefersReducedMotion ? 'auto' : 'smooth', block: 'start' });
+      group.scrollIntoView({ behavior: prefersReducedMotion ? 'auto' : 'smooth', block: 'start' });
+      // Move keyboard focus to the group header button so the next Tab continues inside the group
+      group
+        .querySelector<HTMLElement>('.boards-content-groups-group-title button')
+        ?.focus({ preventScroll: true });
     });
   };
 
@@ -139,8 +145,6 @@ export default function BoardsClient({
                 title={rolesLabels?.[boardPerTitle.page_code] || boardPerTitle.title}
                 isOpen={openGroups.has(groupIndex)}
                 onToggle={(): void => handleGroupToggle(groupIndex)}
-                collapseLabel="Collapse group"
-                expandLabel="Expand group"
               />
               <div
                 className={`boards-content-groups-group-content ${openGroups.has(groupIndex) && 'boards-content-groups-group-content-active'}`}
@@ -151,12 +155,7 @@ export default function BoardsClient({
                 <div className="boards-content-groups-group-content-grid">
                   {boardPerTitle.members.map((member, memberIndex) => {
                     const memberKey = `${groupIndex}-${memberIndex}`;
-                    const nonExpandedCardState =
-                      expandedMemberKey !== null && expandedMemberKey !== memberKey
-                        ? 'blurred'
-                        : 'default';
-                    const cardState =
-                      expandedMemberKey === memberKey ? 'expanded' : nonExpandedCardState;
+                    const cardState = expandedMemberKey === memberKey ? 'expanded' : 'default';
                     return (
                       <BoardCard
                         key={member.id || memberKey}

@@ -29,50 +29,6 @@ describe('env-loader', () => {
   });
 
   // ─────────────────────────────────────────────────────────────────────────
-  // getJournalsList
-  // Uses vi.resetModules() so each test starts with an empty in-memory cache
-  // ─────────────────────────────────────────────────────────────────────────
-  describe('getJournalsList', () => {
-    beforeEach(() => {
-      vi.resetModules();
-    });
-
-    it('reads, parses and trims entries from journals.txt', async () => {
-      vi.spyOn(fs, 'readFileSync').mockReturnValue('episciences\nhal\n\n  arkiv\n' as any);
-      const { getJournalsList } = await import('@/utils/env-loader');
-      expect(getJournalsList()).toEqual(['episciences', 'hal', 'arkiv']);
-    });
-
-    it('returns empty array and logs a warning when the file cannot be read', async () => {
-      vi.spyOn(fs, 'readFileSync').mockImplementation(() => {
-        throw new Error('ENOENT: no such file');
-      });
-      const warnSpy = vi.spyOn(console, 'warn').mockImplementation(() => {});
-      const { getJournalsList } = await import('@/utils/env-loader');
-      expect(getJournalsList()).toEqual([]);
-      expect(warnSpy).toHaveBeenCalledWith(
-        '%s',
-        expect.stringContaining('Could not read journals.txt'),
-        expect.any(Error)
-      );
-    });
-
-    it('caches the result — readFileSync is called only once', async () => {
-      const readSpy = vi.spyOn(fs, 'readFileSync').mockReturnValue('journal1\njournal2' as any);
-      const { getJournalsList } = await import('@/utils/env-loader');
-      getJournalsList();
-      getJournalsList();
-      expect(readSpy).toHaveBeenCalledOnce();
-    });
-
-    it('returns empty array on the client-side (window is defined)', async () => {
-      vi.stubGlobal('window', {});
-      const { getJournalsList } = await import('@/utils/env-loader');
-      expect(getJournalsList()).toEqual([]);
-    });
-  });
-
-  // ─────────────────────────────────────────────────────────────────────────
   // loadJournalConfig
   // Each test uses a unique journal code to avoid per-code cache collisions
   // ─────────────────────────────────────────────────────────────────────────

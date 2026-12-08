@@ -1,5 +1,16 @@
 {
   "common": {
+    "loading": "Chargement",
+    "citationsUnavailable": "Citation indisponible",
+    "breadcrumb": "Fil d'Ariane",
+    "tableOfContents": "Table des matières",
+    "subsectionsOf": "Sous-sections de {{title}}",
+    "previousSlide": "Diapositive précédente",
+    "nextSlide": "Diapositive suivante",
+    "goToSlide": "Aller à la diapositive {{index}}",
+    "firstSlide": "Ceci est la première diapositive",
+    "lastSlide": "Ceci est la dernière diapositive",
+    "close": "Fermer",
     "orcidOf": "ORCID iD de {{name}}",
     "pagination": {
       "pageLoaded": "Page {{page}} chargée"
@@ -38,7 +49,9 @@
     "abstract": "Résumé",
     "toggleAbstracts": {
       "hideAll": "Cacher tous les résumés",
-      "showAll": "Afficher tous les résumés"
+      "showAll": "Afficher tous les résumés",
+      "allExpanded": "Tous les résumés sont affichés",
+      "allCollapsed": "Tous les résumés sont masqués"
     },
     "languages": {
       "en": "Anglais",
@@ -83,13 +96,6 @@
       "sections": "Rubriques",
       "authors": "Auteurs/Autrices"
     },
-    "roles": {
-      "chief-editor": "Rédacteur/Rédactrice en chef",
-      "editor": "Rédacteur/Rédactrice",
-      "guest-editor": "Rédacteur invité/Rédactrice invitée",
-      "secretary": "Secrétaire de rédaction",
-      "webmaster": "Webmaster"
-    },
     "contentNotInLanguage": "Ce contenu n'est pas encore disponible dans la langue demandée.",
     "publicationDetails": "Détails de publication",
     "submittedOn": "Soumis le",
@@ -99,6 +105,8 @@
   },
   "components": {
     "header": {
+      "menu": "Menu",
+      "mainNavigation": "Navigation principale",
       "journal": "Revues en libre accès",
       "content": "Articles & volumes",
       "about": "À propos",
@@ -148,6 +156,13 @@
       "selectLanguage": "Sélectionner une langue",
       "signIn": "Connexion",
       "newWindow": "(nouvelle fenêtre)"
+    },
+    "themeToggle": {
+      "label": "Thème",
+      "light": "Clair",
+      "dark": "Sombre",
+      "system": "Système",
+      "selectTheme": "Choisir le thème"
     },
     "footer": {
       "links": {
@@ -203,6 +218,8 @@
       "error": "Erreur de chargement du PDF"
     },
     "pagination": {
+      "jumpForward": "Avancer de plusieurs pages",
+      "jumpBackward": "Reculer de plusieurs pages",
       "previous": "Page précédente",
       "previousDisabled": "Page précédente (désactivé)",
       "next": "Page suivante",
@@ -258,6 +275,8 @@
       "description": "Parcourez tous les articles publiés dans cette revue"
     },
     "articleDetails": {
+      "authorAffiliations": "Affiliations des auteurs",
+      "documentPreview": "Aperçu du document",
       "title": "Article",
       "sections": {
         "graphicalAbstract": "Résumé graphique",
@@ -359,6 +378,7 @@
         "views": "Vues",
         "downloads": "Téléchargements"
       },
+      "recommendedArticles": "Articles recommandés",
       "relationships": {
         "isSameAs": "Est identique à",
         "hasPreprint": "A une prépublication",
@@ -422,7 +442,9 @@
         "error": "Impossible de charger la prévisualisation",
         "retry": "Réessayer",
         "selectFile": "Sélectionner un fichier",
-        "openOnRepository": "Ouvrir sur {{provider}}"
+        "openOnRepository": "Ouvrir sur {{provider}}",
+        "externalContentNotice": "La prévisualisation charge du contenu externe depuis {{host}}",
+        "softwareHeritageBadge": "Archive Software Heritage : {{swhid}}"
       }
     },
     "articlesAccepted": {
@@ -475,6 +497,8 @@
       "description": "Détails de la rubrique et articles associés"
     },
     "authors": {
+      "closeDetails": "Fermer le détail de l'auteur",
+      "searchAuthors": "Rechercher des auteurs",
       "title": "Auteurs/Autrices",
       "searchName": "rechercher un nom",
       "others": "Autres",
@@ -515,8 +539,10 @@
       "description": "Statistiques et métriques de publication"
     },
     "boards": {
+      "website": "Site web",
       "title": "Comités",
       "tableOfContents": "Table des matières",
+      "closeMemberDetails": "Fermer le détail du membre",
       "types": {
         "introductionBoard": "Présentation des comités",
         "technicalBoard": "Comité technique",
@@ -588,6 +614,9 @@
       "title": "Crédits",
       "noContent": "Aucun crédit disponible pour cette revue.",
       "description": "Crédits et mentions légales"
+    },
+    "common": {
+      "noContent": "Aucun contenu disponible pour cette revue."
     },
     "notFound": {
       "title": "Page introuvable",

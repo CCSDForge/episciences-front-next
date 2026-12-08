@@ -1,5 +1,6 @@
 import { promises as fs } from 'node:fs';
 import path from 'node:path';
+import { cache } from 'react';
 import { logger } from '@/lib/logger';
 
 const log = logger.child({ service: 'server-i18n' });
@@ -18,9 +19,7 @@ export type Translations = Record<string, any>;
  * Load translations from the public/locales directory for server-side rendering
  * This function reads translation files at build time for static generation
  */
-export async function getServerTranslations(
-  locale: string = defaultLanguage
-): Promise<Translations> {
+async function loadServerTranslations(locale: string = defaultLanguage): Promise<Translations> {
   try {
     const translationPath = path.join(
       process.cwd(),
@@ -53,6 +52,18 @@ export async function getServerTranslations(
     return {};
   }
 }
+
+/**
+ * Per-request memoized translations loader. The layout, HeaderServer, FooterServer and the page
+ * all ask for the same locale during one render: this is file I/O + JSON.parse, which Next.js'
+ * fetch memoization does not cover, so React.cache() reads and parses the file once per request.
+ */
+const loadServerTranslationsCached = cache(loadServerTranslations);
+
+// The default locale is applied before the cached call: React.cache() keys on the arguments as
+// passed, so `getServerTranslations()` and `getServerTranslations('en')` share one entry.
+export const getServerTranslations = (locale: string = defaultLanguage): Promise<Translations> =>
+  loadServerTranslationsCached(locale);
 
 /**
  * Get a translated string from the translations object
@@ -88,23 +99,4 @@ export function t(
   }
 
   return value;
-}
-
-/**
- * Check if multiple languages are configured
- */
-export function hasMultipleLanguages(): boolean {
-  return availableLanguages.length > 1;
-}
-
-/**
- * Get all locale paths to generate for static export
- * If only one language, returns empty array (no locale prefix)
- * If multiple languages, returns all languages including default
- */
-export function getLocalePaths(): string[] {
-  if (!hasMultipleLanguages()) {
-    return [];
-  }
-  return availableLanguages;
 }

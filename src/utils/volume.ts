@@ -70,15 +70,44 @@ export const volumeTypes: { labelPath: string; value: string }[] = [
   { labelPath: 'pages.volumes.types.proceedings', value: VOLUME_TYPE.PROCEEDINGS },
 ];
 
-export interface Volume {
-  id: number;
-  title: string;
-  type: VOLUME_TYPE;
-  year: number;
-  number: string;
-  description?: string;
-  coverImage?: string;
-  published: boolean;
-  createdAt: string;
-  updatedAt: string;
+/**
+ * Short label of a volume as shown on its card: "Volume 5", "Special issue 3", "Proceedings 2".
+ */
+export function getVolumeLabel(
+  volume: { num?: string | number | null; types?: string[] },
+  t: (key: string) => string
+): string {
+  const num = volume.num != null ? ` ${volume.num}` : '';
+  if (volume.types?.includes(VOLUME_TYPE.PROCEEDINGS)) {
+    return `${t('common.volumeCard.proceeding')}${num}`;
+  }
+  if (volume.types?.includes(VOLUME_TYPE.SPECIAL_ISSUE)) {
+    return `${t('common.volumeCard.specialIssue')}${num}`;
+  }
+  return `${t('common.volumeCard.volume')}${num}`;
+}
+
+/**
+ * Label followed by the volume title when it adds something: "Volume 5 - Category theory".
+ * When the title already starts with the label ("Volume 5 (2023)"), the title alone is used.
+ */
+export function getVolumeLongLabel(
+  volume: { num?: string | number | null; types?: string[] },
+  title: string | undefined,
+  t: (key: string) => string
+): string {
+  const label = getVolumeLabel(volume, t);
+  const trimmedTitle = title?.trim();
+  if (!trimmedTitle) return label;
+  // A title like "Volume 5 (2023)" already carries the label, but "Volume 50" or
+  // "Proceedings 2023" does not carry "Volume 5" / "Proceedings 2"
+  if (titleStartsWithLabel(trimmedTitle, label)) return trimmedTitle;
+  return `${label} - ${trimmedTitle}`;
+}
+
+/** Case-insensitive prefix match that must end on a word or number boundary. */
+function titleStartsWithLabel(title: string, label: string): boolean {
+  if (!title.toLowerCase().startsWith(label.toLowerCase())) return false;
+  const next = title.charAt(label.length);
+  return next === '' || !/[\p{L}\p{N}]/u.test(next);
 }

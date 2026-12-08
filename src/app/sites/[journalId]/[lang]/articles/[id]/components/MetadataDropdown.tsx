@@ -130,13 +130,7 @@ export default function MetadataDropdown({
     <SidebarDropdown.Provider>
       <SidebarDropdown.Frame>
         <SidebarDropdown.Trigger
-          icon={
-            <QuoteBlackIcon
-              size={14}
-              className="articleDetailsSidebar-links-link-icon"
-              ariaLabel="metadata icon"
-            />
-          }
+          icon={<QuoteBlackIcon size={14} className="articleDetailsSidebar-links-link-icon" />}
           label={label || t('pages.articleDetails.actions.metadata')}
         />
         <SidebarDropdown.Menu>

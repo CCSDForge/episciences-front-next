@@ -24,6 +24,7 @@ import SignpostingLinks from '@/components/SignpostingLinks/SignpostingLinks';
 import JsonLd from '@/components/Meta/JsonLd';
 import { generateScholarlyArticleJsonLd } from '@/utils/schema';
 import { RepositoryPreview } from '@/types/repository-preview';
+import { IRecommendedArticle } from '@/services/recommendedArticles';
 import './ArticleDetails.scss';
 
 interface ArticleDetailsServerProps {
@@ -37,6 +38,8 @@ interface ArticleDetailsServerProps {
   readonly language?: string;
   /** Server-resolved repository previews (e.g. Nakala), keyed by `${identifierType}-${value}`. */
   readonly repositoryPreviews?: Record<string, RepositoryPreview>;
+  /** Up to 5 random articles from the same volume; the sidebar block is hidden when empty. */
+  readonly recommendedArticles?: IRecommendedArticle[];
 }
 
 interface EnhancedArticleAuthor extends IArticleAuthor {
@@ -64,6 +67,7 @@ export default function ArticleDetailsServer({
   translations,
   language,
   repositoryPreviews,
+  recommendedArticles,
 }: ArticleDetailsServerProps): React.JSX.Element {
   // Process authors and institutions
   const allAuthors: EnhancedArticleAuthor[] = [];
@@ -92,22 +96,22 @@ export default function ArticleDetailsServer({
   const rvcode =
     journalId || process.env.NEXT_PUBLIC_JOURNAL_RVCODE || process.env.NEXT_PUBLIC_RVCODE || '';
 
-  const renderArticleTitleAndAuthors = (isMobile: boolean): React.JSX.Element => {
+  // Single title + authors block (one <h1>): the CSS grid places it above the sidebar on mobile
+  // and at the top of the main column on desktop (ArticleDetails.scss).
+  const renderArticleTitleAndAuthors = (): React.JSX.Element => {
     return (
-      <>
-        <h1
-          className={`articleDetails-content-article-title ${isMobile && 'articleDetails-content-article-title-mobile'}`}
-        >
-          <MathJax dynamic>{article?.title}</MathJax>
+      <div className="articleDetails-content-header">
+        <h1 className="articleDetails-content-article-title">
+          <MathJax>{article?.title}</MathJax>
         </h1>
         {allAuthors.length > 0 && (
           <CollapsibleInstitutions
             authors={allAuthors}
             institutions={institutions}
-            isMobile={isMobile}
+            toggleLabel={t('pages.articleDetails.authorAffiliations', translations)}
           />
         )}
-      </>
+      </div>
     );
   };
 
@@ -117,16 +121,22 @@ export default function ArticleDetailsServer({
         ? `https://${rvcode}.episciences.org/public/documents/${article.id}/${article?.graphicalAbstract}`
         : null;
 
+    // Intrinsic dimensions are unknown (API file, no server-side probing): the image fills a
+    // reserved box (ArticleDetails.scss) so it never pushes the abstract down once decoded. It is
+    // above the fold and the Desktop LCP element, hence eager loading with a high fetch priority
+    // (Next.js 16: `preload`/`priority` are not needed for that).
     return graphicalAbstractURL ? (
-      <Image
-        src={graphicalAbstractURL}
-        className="articleDetails-content-article-section-content-graphicalAbstract"
-        alt="Graphical Abstract"
-        width={0}
-        height={0}
-        sizes="100vw"
-        style={{ width: 'auto', height: 'auto' }}
-      />
+      <div className="articleDetails-content-article-section-content-graphicalAbstract">
+        <Image
+          src={graphicalAbstractURL}
+          className="articleDetails-content-article-section-content-graphicalAbstract-image"
+          alt="Graphical Abstract"
+          fill
+          sizes="(max-width: 768px) 100vw, 800px"
+          loading="eager"
+          fetchPriority="high"
+        />
+      </div>
     ) : null;
   };
 
@@ -227,6 +237,7 @@ export default function ArticleDetailsServer({
     return (
       <PreviewSection
         previewHref={`/${language || defaultLanguage}/articles/${article.id}/preview`}
+        title={t('pages.articleDetails.documentPreview', translations)}
       />
     );
   };
@@ -286,19 +297,20 @@ export default function ArticleDetailsServer({
           </span>
         )}
 
+        {/* DOM order = reading order: title/authors, sidebar, then sections (no row-reverse). */}
         <div className="articleDetails-content">
-          {renderArticleTitleAndAuthors(true)}
+          {renderArticleTitleAndAuthors()}
           <ArticleDetailsSidebarServer
             article={article}
             relatedVolume={relatedVolume}
             metadataCSL={metadataCSL}
             metadataBibTeX={metadataBibTeX}
+            recommendedArticles={recommendedArticles}
             translations={translations}
             language={language}
             rvcode={rvcode}
           />
           <div className="articleDetails-content-article">
-            {renderArticleTitleAndAuthors(false)}
             {renderSection(
               ARTICLE_SECTION.GRAPHICAL_ABSTRACT,
               t('pages.articleDetails.sections.graphicalAbstract', translations),

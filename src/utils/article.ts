@@ -196,11 +196,35 @@ function extractAbstract(articleContent: RawArticleContent): string | IArticleAb
   return '';
 }
 
-/** Extract the bibliographic references list. */
+/**
+ * Extract the bibliographic references list.
+ * The API may return placeholder entries (`{ "@key": "ref1", "unstructured_citation": "" }`)
+ * with neither text nor DOI: they are dropped so the section is not filled with empty items
+ * (and hidden altogether when nothing usable remains).
+ */
 function extractReferences(articleContent: RawArticleContent): IArticleReference[] {
-  const citations = articleContent.citation_list?.citation;
-  if (!citations) return [];
-  return citations.map(c => ({ doi: c.doi, citation: c.unstructured_citation }));
+  // XML-to-JSON conversion yields a bare object when there is a single citation
+  const citations = toArray(articleContent.citation_list?.citation);
+
+  return citations.flatMap(c => {
+    const citation = toText(c?.unstructured_citation).trim();
+    const doi = toText(c?.doi).trim() || undefined;
+    return citation || doi ? [{ doi, citation }] : [];
+  });
+}
+
+/**
+ * Coerce an XML-to-JSON text node to a string. The converter may yield a number
+ * (e.g. `2020`) or an object carrying the text in `value` (when the node has
+ * attributes): anything else is treated as empty rather than throwing.
+ */
+function toText(value: unknown): string {
+  if (typeof value === 'string') return value;
+  if (typeof value === 'number') return String(value);
+  const nested = (value as { value?: unknown } | null | undefined)?.value;
+  if (typeof nested === 'string') return nested;
+  if (typeof nested === 'number') return String(nested);
+  return '';
 }
 
 /** Parse a single "cited by" citation record into our domain shape. */
@@ -551,6 +575,21 @@ export function getLicenseLabelInfo(licenseUrl: string): { parent: string; key: 
     return { parent: 'pages.articleDetails.licenses.creativeCommons', key: `zero${cc0Match[1]}` };
   }
 
+  // SPDX identifiers: https://spdx.org/licenses/CC-BY-NC-4.0.html, .../CC0-1.0.html
+  // Workaround: the API currently omits `name` on SPDX license_ref entries (fix planned
+  // on the API side). Mapping CC identifiers to translated labels stays useful afterwards.
+  const spdxMatch = licenseUrl.match(/spdx\.org\/licenses\/CC(0|-[A-Za-z-]+?)-(\d+\.\d+)(?:\.html)?/i);
+  if (spdxMatch) {
+    const [, spdxType, version] = spdxMatch;
+    if (spdxType === '0') {
+      return { parent: 'pages.articleDetails.licenses.creativeCommons', key: `zero${version}` };
+    }
+    const typeKey = CC_TYPE_MAP[spdxType.slice(1).toLowerCase()];
+    if (typeKey) {
+      return { parent: 'pages.articleDetails.licenses.creativeCommons', key: `${typeKey}${version}` };
+    }
+  }
+
   // arXiv licenses
   if (licenseUrl.includes('arxiv.org/licenses/assumed')) {
     return { parent: 'pages.articleDetails.licenses.arxiv', key: 'assumed' };
@@ -619,30 +658,32 @@ export const getCitations = async (csl?: string): Promise<ICitation[]> => {
   }
 
   try {
-    // Dynamically import citation-js only when needed (client-side)
-    const citationModule = await import('citation-js');
+    // Dynamically import citation-js only when needed (client-side).
+    // Cite and the CSL plugin must come from the same @citation-js/core instance,
+    // otherwise custom templates registered below are invisible to Cite.
+    const [coreModule, , { AMS_CSL, IEEE_CSL, MLA_CSL }] = await Promise.all([
+      import('@citation-js/core'),
+      import('@citation-js/plugin-csl'),
+      import('@/config/csl-styles'),
+    ]);
 
-    // Try different ways to access Cite - check if it's a valid constructor
-    const Cite = citationModule.Cite || citationModule.default || citationModule;
+    const { Cite, plugins } = coreModule;
 
     if (typeof Cite !== 'function') {
-      log.error('[getCitations] citation-js module loaded incorrectly:', citationModule);
+      log.error('[getCitations] @citation-js/core module loaded incorrectly:', coreModule);
       throw new Error('Failed to load citation-js Cite constructor');
     }
 
-    // Register plugins
-    await import('@citation-js/plugin-csl');
-
-    // Register custom CSL templates (IEEE, AMS, and MLA are not bundled in plugin-csl)
-    const [{ AMS_CSL, IEEE_CSL, MLA_CSL }, coreModule] = await Promise.all([
-      import('@/config/csl-styles'),
-      import('@citation-js/core') as Promise<any>,
-    ]);
-    const cslTemplates = coreModule.plugins?.config?.get('@csl')?.templates;
-    if (cslTemplates) {
-      if (!cslTemplates.has('ams')) cslTemplates.add('ams', AMS_CSL);
-      if (!cslTemplates.has('ieee')) cslTemplates.add('ieee', IEEE_CSL);
-      if (!cslTemplates.has('mla')) cslTemplates.add('mla', MLA_CSL);
+    // Register custom CSL styles (IEEE, AMS, and MLA are not bundled in plugin-csl).
+    // The registry is `styles` since @citation-js/plugin-csl 0.9 (`templates` before).
+    const cslConfig = plugins?.config?.get('@csl');
+    const cslStyles = cslConfig?.styles ?? cslConfig?.templates;
+    if (cslStyles) {
+      if (!cslStyles.has('ams')) cslStyles.add('ams', AMS_CSL);
+      if (!cslStyles.has('ieee')) cslStyles.add('ieee', IEEE_CSL);
+      if (!cslStyles.has('mla')) cslStyles.add('mla', MLA_CSL);
+    } else {
+      log.warn('[getCitations] CSL style registry not found; custom styles unavailable');
     }
 
     // Parse CSL data - it might be a JSON string, so try to parse it

@@ -1,5 +1,16 @@
 {
   "common": {
+    "loading": "Loading",
+    "citationsUnavailable": "Citation unavailable",
+    "breadcrumb": "Breadcrumb",
+    "tableOfContents": "Table of contents",
+    "subsectionsOf": "Subsections of {{title}}",
+    "previousSlide": "Previous slide",
+    "nextSlide": "Next slide",
+    "goToSlide": "Go to slide {{index}}",
+    "firstSlide": "This is the first slide",
+    "lastSlide": "This is the last slide",
+    "close": "Close",
     "orcidOf": "ORCID iD of {{name}}",
     "pagination": {
       "pageLoaded": "Page {{page}} loaded"
@@ -38,7 +49,9 @@
     "abstract": "Abstract",
     "toggleAbstracts": {
       "hideAll": "Hide all abstracts",
-      "showAll": "Show all abstracts"
+      "showAll": "Show all abstracts",
+      "allExpanded": "All abstracts expanded",
+      "allCollapsed": "All abstracts collapsed"
     },
     "languages": {
       "en": "English",
@@ -92,6 +105,8 @@
   },
   "components": {
     "header": {
+      "menu": "Menu",
+      "mainNavigation": "Main navigation",
       "journal": "Open Access Journals",
       "content": "Articles & Issues",
       "about": "About",
@@ -141,6 +156,13 @@
       "selectLanguage": "Select a language",
       "signIn": "Sign in",
       "newWindow": "(new window)"
+    },
+    "themeToggle": {
+      "label": "Theme",
+      "light": "Light",
+      "dark": "Dark",
+      "system": "System",
+      "selectTheme": "Choose theme"
     },
     "footer": {
       "links": {
@@ -196,6 +218,8 @@
       "error": "Failed to load PDF"
     },
     "pagination": {
+      "jumpForward": "Jump forward",
+      "jumpBackward": "Jump backward",
       "previous": "Previous page",
       "previousDisabled": "Previous page (disabled)",
       "next": "Next page",
@@ -251,6 +275,8 @@
       "description": "Browse all articles published in this journal"
     },
     "articleDetails": {
+      "authorAffiliations": "Author affiliations",
+      "documentPreview": "Document preview",
       "title": "Article",
       "sections": {
         "graphicalAbstract": "Graphical abstract",
@@ -352,6 +378,7 @@
         "views": "Views",
         "downloads": "Downloads"
       },
+      "recommendedArticles": "Recommended articles",
       "relationships": {
         "isSameAs": "Is same as",
         "hasPreprint": "Has preprint",
@@ -415,7 +442,9 @@
         "error": "Preview could not be loaded",
         "retry": "Retry",
         "selectFile": "Select a file",
-        "openOnRepository": "Open on {{provider}}"
+        "openOnRepository": "Open on {{provider}}",
+        "externalContentNotice": "Previews load external content from {{host}}",
+        "softwareHeritageBadge": "Software Heritage archive: {{swhid}}"
       }
     },
     "articlesAccepted": {
@@ -468,6 +497,8 @@
       "description": "Section details and related articles"
     },
     "authors": {
+      "closeDetails": "Close author details",
+      "searchAuthors": "Search authors",
       "title": "Authors",
       "searchName": "search a name",
       "others": "Others",
@@ -508,8 +539,10 @@
       "description": "Publication statistics and metrics"
     },
     "boards": {
+      "website": "Website",
       "title": "Boards",
       "tableOfContents": "Table of contents",
+      "closeMemberDetails": "Close member details",
       "types": {
         "introductionBoard": "Boards presentation",
         "technicalBoard": "Technical board",
@@ -581,6 +614,9 @@
       "title": "Credits",
       "noContent": "No credits available for this journal.",
       "description": "Credits and legal notices"
+    },
+    "common": {
+      "noContent": "No content available for this journal."
     },
     "notFound": {
       "title": "Page not found",

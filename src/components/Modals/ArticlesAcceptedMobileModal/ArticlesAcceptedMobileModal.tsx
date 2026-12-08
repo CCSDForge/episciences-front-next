@@ -86,15 +86,14 @@ export default function ArticlesAcceptedMobileModal({
           <h2 id="articles-accepted-modal-title" className="articlesAcceptedMobileModal-title-text">
             {t('common.filters.filter')}
           </h2>
-          <CloseBlackIcon
-            size={24}
+          <button
+            type="button"
             className="articlesAcceptedMobileModal-title-close"
-            ariaLabel="Close"
             onClick={onClose}
-            onKeyDown={e => handleKeyboardClick(e, onClose)}
-            role="button"
-            tabIndex={0}
-          />
+            aria-label={t('common.close')}
+          >
+            <CloseBlackIcon size={24} />
+          </button>
         </div>
         {taggedFilters.length > 0 && (
           <div className="articlesAcceptedMobileModal-tags">
@@ -127,6 +126,7 @@ export default function ArticlesAcceptedMobileModal({
                 tabIndex={0}
                 onClick={(): void => toggleSection(FILTERS_SECTION.TYPE)}
                 onKeyDown={e => handleKeyboardClick(e, () => toggleSection(FILTERS_SECTION.TYPE))}
+                aria-expanded={isOpenedSection(FILTERS_SECTION.TYPE)}
               >
                 {t('common.filters.documentTypes')}
               </div>
@@ -134,14 +134,12 @@ export default function ArticlesAcceptedMobileModal({
                 <CaretUpGreyIcon
                   size={16}
                   className="articlesAcceptedMobileModal-filters-types-title-caret"
-                  ariaLabel="Collapse"
                   onClick={(): void => toggleSection(FILTERS_SECTION.TYPE)}
                 />
               ) : (
                 <CaretDownGreyIcon
                   size={16}
                   className="articlesAcceptedMobileModal-filters-types-title-caret"
-                  ariaLabel="Expand"
                   onClick={(): void => toggleSection(FILTERS_SECTION.TYPE)}
                 />
               )}

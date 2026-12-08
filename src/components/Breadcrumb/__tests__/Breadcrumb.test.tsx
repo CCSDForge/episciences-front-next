@@ -16,6 +16,12 @@ vi.mock('@/utils/language-utils', () => ({
   getLocalizedPath: (path: string, lang: string) => `/${lang}${path}`,
 }));
 
+vi.mock('react-i18next', () => ({
+  useTranslation: () => ({
+    t: (key: string) => ({ 'common.breadcrumb': "Fil d'Ariane" })[key] ?? key,
+  }),
+}));
+
 // Mock the Link component
 vi.mock('@/components/Link/Link', () => ({
   Link: ({ children, href }: { children: React.ReactNode; href: string }) => (
@@ -29,13 +35,13 @@ vi.mock('@/components/MathJax/MathJax', () => ({
 }));
 
 describe('Breadcrumb', () => {
-  it('renders breadcrumb navigation with correct aria-label', () => {
+  it('renders breadcrumb navigation with a translated aria-label', () => {
     const parents = [{ path: '/', label: 'Home >' }];
     const { container } = render(<Breadcrumb parents={parents} crumbLabel="Current Page" />);
 
     const nav = container.querySelector('nav');
     expect(nav).toBeInTheDocument();
-    expect(nav).toHaveAttribute('aria-label', 'Breadcrumb');
+    expect(nav).toHaveAttribute('aria-label', "Fil d'Ariane");
   });
 
   it('renders as an ordered list', () => {
@@ -95,7 +101,7 @@ describe('Breadcrumb', () => {
   it('renders current crumb as non-clickable with aria-current', () => {
     const parents = [{ path: '/', label: 'Home >' }];
 
-    const { container } = render(<Breadcrumb parents={parents} crumbLabel="Current Page" />);
+    render(<Breadcrumb parents={parents} crumbLabel="Current Page" />);
 
     const currentCrumb = screen.getByText('Current Page').closest('li');
     expect(currentCrumb).toHaveAttribute('aria-current', 'page');

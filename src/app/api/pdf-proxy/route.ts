@@ -1,6 +1,11 @@
 import { NextRequest, NextResponse } from 'next/server';
 import { getClientIp, sanitizeForLog } from '@/utils/validation';
 import { isAllowedPdfDomain } from '@/utils/pdf';
+import {
+  applyRangeResponseHeaders,
+  getForwardableRange,
+  getRangeNotSatisfiableHeaders,
+} from '@/utils/pdf-range';
 import { logger } from '@/lib/logger';
 
 // Rate limiting: 30 requests per minute per IP
@@ -133,15 +138,28 @@ export async function GET(request: NextRequest) {
     const controller = new AbortController();
     const timeoutId = setTimeout(() => controller.abort(), 15000); // 15 seconds
 
+    // Forward a byte range so the browser PDF viewer can render the first page early.
+    const range = getForwardableRange(request.headers);
     const response = await fetch(pdfUrl, {
       // lgtm[js/ssrf] — domain validated by isAllowedPdfDomain()
       signal: controller.signal,
       headers: {
         'User-Agent': 'Episciences-PDF-Proxy/1.0',
+        ...(range && { Range: range }),
       },
     });
 
     clearTimeout(timeoutId);
+
+    // The client asked for a range past the end of the file: an expected client-side miss,
+    // relayed with the upstream Content-Range so the client learns the actual size.
+    if (response.status === 416) {
+      logger.warn(`[PDF Proxy] Range not satisfiable: ${sanitizeForLog(range ?? '')}`);
+      return new NextResponse(null, {
+        status: 416,
+        headers: getRangeNotSatisfiableHeaders(response),
+      });
+    }
 
     if (!response.ok) {
       logger.error(
@@ -166,16 +184,20 @@ export async function GET(request: NextRequest) {
     const allowedOrigin = process.env.NEXT_PUBLIC_EPISCIENCES_ALLOWED_ORIGIN || '';
     const contentLength = response.headers.get('Content-Length');
     const headers = buildPdfResponseHeaders(contentDisposition, allowedOrigin, contentLength);
+    const status = applyRangeResponseHeaders(response, headers);
+    if (status === null) {
+      logger.error(
+        `[PDF Proxy] Upstream returned 206 without Content-Range for: ${sanitizeForLog(pdfUrl)}`
+      );
+      return new NextResponse('Invalid upstream partial response', { status: 502 });
+    }
 
     logger.debug(
       `[PDF Proxy] Successfully proxied PDF from: ${sanitizeForLog(new URL(pdfUrl).hostname)}`
     );
 
     // Stream the PDF without buffering in memory
-    return new NextResponse(response.body, {
-      status: 200,
-      headers,
-    });
+    return new NextResponse(response.body, { status, headers });
   } catch (error) {
     if (isAbortError(error)) {
       logger.error(`[PDF Proxy] Request timeout for: ${sanitizeForLog(pdfUrl)}`);

@@ -1,9 +1,8 @@
 'use client';
 
-import React, { createContext, use, useEffect, useState } from 'react';
-import { MathJaxBaseContext, MathJaxContext } from 'better-react-mathjax';
+import React, { createContext, useCallback, useEffect, useState } from 'react';
 import { logger } from '@/lib/logger';
-import { mathJaxConfig, mathJaxSrc } from '@/config/mathjax';
+import { loadMathJax } from './loadMathJax';
 
 const log = logger.child({ service: 'mathjax-provider' });
 
@@ -11,60 +10,50 @@ const log = logger.child({ service: 'mathjax-provider' });
  * True once the MathJax script is loaded and started up.
  *
  * Defaults to false: outside of MathJaxProvider there is no MathJax script to wait for,
- * and BetterMathJax would throw without a MathJaxContext, so components keep plain text.
+ * so components keep plain text.
  */
 export const MathJaxReadyContext = createContext(false);
 
 /**
- * Tracks MathJax startup once for the whole tree.
- *
- * better-react-mathjax chains `typesetClear([ref.current])` on the MathJax loading promise
- * and rethrows any failure. If the element unmounts while the script is still loading
- * (e.g. a list swapped for a loader during a client refetch), `ref.current` is null and
- * MathJax crashes with an unhandled "Typesetting failed: Cannot read properties of null
- * (reading 'contains')". MathJax components wait for this readiness before mounting
- * BetterMathJax, which closes that window.
+ * Asks the provider to load MathJax. MathJax components call it only when their content
+ * contains math delimiters. Outside of MathJaxProvider it does nothing.
  */
-export function MathJaxReadyProvider({ children }: { children: React.ReactNode }) {
-  const base = use(MathJaxBaseContext);
-  const [ready, setReady] = useState(!base);
+export const MathJaxRequestContext = createContext<() => void>(() => {});
+
+/**
+ * Loads MathJax on demand, the first time a MathJax component reports math content, and
+ * exposes its readiness to every MathJax component below. Pages without formulas never
+ * download the MathJax script.
+ */
+export function MathJaxProvider({ children }: { children: React.ReactNode }) {
+  const [requested, setRequested] = useState(false);
+  const [ready, setReady] = useState(false);
+  const request = useCallback(() => setRequested(true), []);
 
   useEffect(() => {
-    if (!base) return;
+    if (!requested) return;
     let cancelled = false;
 
-    base.promise
-      .then(mathJax => ('startup' in mathJax ? mathJax.startup?.promise : undefined))
+    loadMathJax()
       .then(() => {
         if (!cancelled) setReady(true);
       })
-      // Load failures are logged by MathJaxProvider's onError; components stay on plain text.
-      .catch(() => {});
+      // Components stay on plain text. Clearing the request lets the next component that
+      // reports math (e.g. on the next page) try again: the provider lives in the root
+      // layout and is not remounted by client-side navigation.
+      .catch((error: unknown) => {
+        log.warn('[MathJax] Failed to load:', error instanceof Error ? error.message : error);
+        if (!cancelled) setRequested(false);
+      });
 
     return () => {
       cancelled = true;
     };
-  }, [base]);
+  }, [requested]);
 
-  return <MathJaxReadyContext value={ready}>{children}</MathJaxReadyContext>;
-}
-
-/**
- * The script's `error` event is passed as is, not an Error.
- * Without onError, better-react-mathjax rethrows it as an unhandled rejection.
- */
-function handleLoadError(error: unknown): void {
-  const reason = error instanceof Error ? error.message : `could not download ${mathJaxSrc}`;
-  log.warn('[MathJax] Failed to load:', reason);
-}
-
-/**
- * Loads MathJax and exposes its readiness to every MathJax component below.
- */
-export function MathJaxProvider({ children }: { children: React.ReactNode }) {
   return (
-    <MathJaxContext config={mathJaxConfig} src={mathJaxSrc} version={3} onError={handleLoadError}>
-      <MathJaxReadyProvider>{children}</MathJaxReadyProvider>
-    </MathJaxContext>
+    <MathJaxRequestContext value={request}>
+      <MathJaxReadyContext value={ready}>{children}</MathJaxReadyContext>
+    </MathJaxRequestContext>
   );
 }

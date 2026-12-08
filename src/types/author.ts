@@ -22,8 +22,3 @@ export type RawAuthorArticle = IAuthorArticle & {
   doi_s?: string;
   version_td?: number;
 };
-
-export interface IAuthorArticlesResponse {
-  data: IAuthorArticle[];
-  totalItems: number;
-}

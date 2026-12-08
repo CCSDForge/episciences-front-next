@@ -1,5 +1,6 @@
 'use client';
 
+import { useTranslation } from 'react-i18next';
 import { CaretUpGreyIcon, CaretDownGreyIcon } from '@/components/icons';
 import './AboutSidebar.scss';
 
@@ -19,6 +20,7 @@ export default function AboutSidebar({
   headers,
   toggleHeaderCallback,
 }: IAboutSidebarProps): React.JSX.Element {
+  const { t } = useTranslation();
   const handleAnchorClick = (e: React.MouseEvent<HTMLAnchorElement>, id: string): void => {
     e.preventDefault();
     const element = document.getElementById(id);
@@ -30,29 +32,24 @@ export default function AboutSidebar({
   };
 
   return (
-    <nav className="aboutSidebar" aria-label="Table of contents">
+    <nav className="aboutSidebar" aria-label={t('common.tableOfContents')}>
       {headers.map(header => (
         <div key={header.id} className="aboutSidebar-header">
           <div className="aboutSidebar-header-title">
             <a href={`#${header.id}`} onClick={e => handleAnchorClick(e, header.id)}>
               <div className="aboutSidebar-header-title-text">{header.value}</div>
             </a>
-            {header.children.length > 0 &&
-              (header.opened ? (
-                <CaretUpGreyIcon
-                  size={16}
-                  className="aboutSidebar-header-title-caret"
-                  ariaLabel="Collapse section"
-                  onClick={(): void => toggleHeaderCallback(header.id)}
-                />
-              ) : (
-                <CaretDownGreyIcon
-                  size={16}
-                  className="aboutSidebar-header-title-caret"
-                  ariaLabel="Expand section"
-                  onClick={(): void => toggleHeaderCallback(header.id)}
-                />
-              ))}
+            {header.children.length > 0 && (
+              <button
+                type="button"
+                className="aboutSidebar-header-title-caret"
+                aria-expanded={header.opened}
+                aria-label={t('common.subsectionsOf', { title: header.value })}
+                onClick={(): void => toggleHeaderCallback(header.id)}
+              >
+                {header.opened ? <CaretUpGreyIcon size={16} /> : <CaretDownGreyIcon size={16} />}
+              </button>
+            )}
           </div>
           {header.opened && (
             <div className="aboutSidebar-header-subheaders">

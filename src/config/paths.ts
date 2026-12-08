@@ -27,8 +27,6 @@ export const PATHS = {
   forConferenceOrganisers: 'for-conference-organisers',
 } as const;
 
-export type PathsType = keyof typeof PATHS;
-
 export const BREADCRUMB_PATHS = {
   home: PATHS.home,
   articles: PATHS.articles,

@@ -80,12 +80,17 @@ const initialSearchResults = {
 
 describe('SearchClient', () => {
   beforeEach(() => {
-    vi.mocked(fetchSearchResults).mockResolvedValue(initialSearchResults as any);
+    // SearchClient refetches on mount when a search term is set. Keep that request pending
+    // by default so synchronous tests don't get a state update after they finish (React
+    // "not wrapped in act" warning). Tests that need the fetch to resolve override it.
+    vi.mocked(fetchSearchResults).mockReturnValue(new Promise(() => {}) as any);
     vi.mocked(useFetchArticleMetadataQuery).mockReturnValue({ data: undefined } as any);
     vi.mocked(useSearchParams).mockReturnValue(new URLSearchParams() as any);
   });
 
   it('renders the initial search results', async () => {
+    vi.mocked(fetchSearchResults).mockResolvedValue(initialSearchResults as any);
+
     render(
       <SearchClient
         initialSearchResults={initialSearchResults as any}

@@ -50,6 +50,28 @@ describe('useClientSideFetch', () => {
     expect(result.current.error).toBeNull();
   });
 
+  it.each([
+    ['null', null],
+    ['undefined', undefined],
+  ])('should keep initial data when fetch resolves with %s', async (_label, emptyValue) => {
+    mockFetchFn.mockResolvedValue(emptyValue);
+
+    const { result } = renderHook(() =>
+      useClientSideFetch({
+        fetchFn: mockFetchFn,
+        initialData,
+      })
+    );
+
+    await waitFor(() => {
+      expect(result.current.isUpdating).toBe(false);
+    });
+
+    expect(mockFetchFn).toHaveBeenCalledTimes(1);
+    expect(result.current.data).toEqual(initialData);
+    expect(result.current.error).toBeNull();
+  });
+
   it('should handle fetch errors gracefully', async () => {
     const error = new Error('Fetch failed');
     mockFetchFn.mockRejectedValue(error);

@@ -1,4 +1,23 @@
 @use '@/styles/breakpoints.scss' as breakpoints;
+
+// Outlined label chip (linked-publication relationship, abstract/keyword language).
+// Journal-themed via --primary-text / --primary-border, which are contrast-validated
+// against --surface in both schemes, so it works in dark mode with no extra rule.
+// Outlined rather than filled: it qualifies the content next to it and must stay
+// quieter than the filled keyword tags, and its border survives forced-colors mode
+// (which drops backgrounds and would leave a filled chip as bare text).
+@mixin outlined-badge {
+  display: inline-block;
+  width: fit-content;
+  padding: 3px 8px;
+  border: 1px solid var(--primary-border);
+  border-radius: 4px;
+  background: transparent;
+  color: var(--primary-text);
+  font-size: 12px;
+  font-weight: 600;
+  line-height: 1.4;
+}
 .articleDetails {
   &-tag {
     width: fit-content;
@@ -11,35 +30,51 @@
     color: var(--button-text-on-primary-bg);
   }
 
+  // Grid instead of `flex-direction: row-reverse`, so the DOM order (title/authors, sidebar,
+  // sections) is the keyboard and screen reader order: one title block sits above the sidebar on
+  // mobile and at the top of the main column on desktop. The sidebar spans both rows on desktop;
+  // the `1fr` second row absorbs its extra height so the title row never stretches.
   &-content {
-    display: flex;
-    gap: 60px;
-    flex-direction: row-reverse;
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) 370px;
+    grid-template-rows: auto 1fr;
+    grid-template-areas:
+      'header sidebar'
+      'article sidebar';
+    column-gap: 60px;
+
+    @media (max-width: breakpoints.$sm) {
+      grid-template-columns: minmax(0, 1fr) minmax(180px, 30%);
+    }
 
     @media (max-width: breakpoints.$xsm) {
-      gap: 20px;
-      flex-direction: column;
+      grid-template-columns: minmax(0, 1fr);
+      grid-template-rows: auto;
+      grid-template-areas:
+        'header'
+        'sidebar'
+        'article';
+      row-gap: 20px;
+    }
+
+    > .articleDetailsSidebar {
+      grid-area: sidebar;
+    }
+
+    &-header {
+      grid-area: header;
+      min-width: 0;
     }
 
     &-article {
-      width: 100%;
+      grid-area: article;
+      min-width: 0;
 
       &-title {
         color: var(--black);
         font-size: 24px;
         margin-bottom: 8px;
-
-        @media (max-width: breakpoints.$xsm) {
-          display: none;
-        }
-
-        &-mobile {
-          display: none;
-
-          @media (max-width: breakpoints.$xsm) {
-            display: block;
-          }
-        }
+        text-wrap: balance;
       }
 
       &-authors {
@@ -48,45 +83,33 @@
         margin-bottom: 40px;
 
         @media (max-width: breakpoints.$xsm) {
-          display: none;
-        }
-
-        &-mobile {
-          display: none;
-
-          @media (max-width: breakpoints.$xsm) {
-            display: block;
-            margin-bottom: 0px;
-            padding-bottom: 16px;
-            border-bottom: 1px solid var(--grey-light);
-          }
+          margin-bottom: 0px;
+          padding-bottom: 16px;
+          border-bottom: 1px solid var(--grey-light);
         }
 
         &-withInstitutions {
           display: flex;
           justify-content: space-between;
           align-items: center;
-          border-bottom: 1px solid var(--grey-light);
+          border-bottom: 1px solid var(--primary-border);
           padding-bottom: 8px;
           margin-bottom: 8px;
 
-          @media (max-width: breakpoints.$xsm) {
-            display: none;
-          }
-
+          // CaretUpIcon/CaretDownIcon paint via currentColor - pin them to the
+          // semantic "strong text" token so they stay legible in both schemes
+          // instead of inheriting the muted --grey-dark cascading from above.
           &-caret {
+            display: flex;
+            align-items: center;
+            padding: 4px;
+            background: none;
+            border: none;
             cursor: pointer;
+            color: var(--text-strong);
 
             @media (max-width: breakpoints.$xsm) {
               align-self: flex-end;
-            }
-          }
-
-          &-mobile {
-            display: none;
-
-            @media (max-width: breakpoints.$xsm) {
-              display: flex;
             }
           }
         }
@@ -98,18 +121,9 @@
         margin-bottom: 40px;
 
         @media (max-width: breakpoints.$xsm) {
-          display: none;
-        }
-
-        &-mobile {
-          display: none;
-
-          @media (max-width: breakpoints.$xsm) {
-            display: block;
-            margin-bottom: 0px;
-            padding-bottom: 16px;
-            border-bottom: 1px solid var(--grey-light);
-          }
+          margin-bottom: 0px;
+          padding-bottom: 16px;
+          border-bottom: 1px solid var(--grey-light);
         }
 
         &-ror {
@@ -123,12 +137,6 @@
         margin-bottom: 40px;
 
         &-title {
-          background: none;
-          border: none;
-          font: inherit;
-          color: inherit;
-          width: 100%;
-          text-align: left;
           display: flex;
           justify-content: space-between;
           align-items: center;
@@ -136,11 +144,11 @@
           border-bottom: 1px solid var(--primary-border);
           cursor: pointer;
 
-          &-closed {
-            width: 100px;
-          }
-
+          // The section <h2>: drop the UA heading margins (the row handles the spacing) and the
+          // global h2 letter-spacing, to keep the look of the former plain-text title.
           &-text {
+            margin: 0;
+            letter-spacing: normal;
             font-size: 24px;
             font-weight: bold;
             color: var(--primary-text);
@@ -151,8 +159,9 @@
           }
         }
 
+        // Collapsed panels get `hidden="until-found"` (CollapsibleSectionWrapper): never set
+        // `display` here, it would override the hiding of the `hidden` attribute.
         &-content {
-          display: none;
           font-size: 16px;
           margin-top: 8px;
 
@@ -163,13 +172,20 @@
             overflow-wrap: break-word;
           }
 
-          &-opened {
-            width: 100%;
-            display: block;
-          }
-
+          // Reserved box: its size never depends on the image, so loading it causes no layout
+          // shift. `scale-down` behaves like `contain` without upscaling small images; anchored
+          // top-left so wide or small images sit right under the heading, not mid-box.
           &-graphicalAbstract {
-            max-width: 100%;
+            position: relative;
+            width: 100%;
+            max-width: 800px;
+            aspect-ratio: 16 / 10;
+            max-height: 500px;
+
+            &-image {
+              object-fit: scale-down;
+              object-position: left top;
+            }
           }
 
           &-preview {
@@ -215,18 +231,15 @@
               gap: 4px;
 
               &-badge {
-                width: fit-content;
-                color: var(--white);
-                background: var(--grey);
-                padding: 4px 8px 4px 8px;
-                border-radius: 4px;
-                font-size: 12px;
+                @include outlined-badge;
               }
 
+              // Software Heritage badge: sized by its width/height attributes (407x20), scaled
+              // down proportionally on narrow screens.
               &-img {
-                @media (max-width: breakpoints.$xsm) {
-                  width: 100%;
-                }
+                display: block;
+                max-width: 100%;
+                height: auto;
               }
 
               &-markdown-link,
@@ -240,6 +253,65 @@
               &-embed {
                 width: 100%;
                 height: 400px;
+              }
+            }
+
+            // Software Heritage row: badge, then its secondary actions (preview toggle and
+            // outbound link) right next to it, wrapping under it on narrow screens.
+            &-swh {
+              &-row {
+                display: flex;
+                align-items: center;
+                flex-wrap: wrap;
+                gap: 8px 12px;
+              }
+
+              &-badge {
+                display: inline-flex;
+                max-width: 100%;
+                border-radius: 2px;
+
+                &:focus-visible {
+                  outline: 3px solid var(--focus-color);
+                  outline-offset: 2px;
+                }
+              }
+
+              &-actions {
+                display: flex;
+                flex-wrap: wrap;
+                gap: 8px;
+              }
+
+              &-action {
+                display: inline-flex;
+                align-items: center;
+                gap: 6px;
+                min-height: 28px;
+                padding: 2px 10px;
+                border: 1px solid var(--primary-border);
+                border-radius: 4px;
+                background: transparent;
+                color: var(--primary-text);
+                font-size: 13px;
+                line-height: 1.2;
+                text-decoration: none;
+                cursor: pointer;
+                touch-action: manipulation;
+
+                &:hover {
+                  background: var(--surface-2);
+                }
+
+                &:focus-visible {
+                  outline: 3px solid var(--focus-color);
+                }
+              }
+
+              &-notice {
+                margin: 0;
+                font-size: 12px;
+                color: var(--text);
               }
             }
 
@@ -337,6 +409,30 @@
             }
           }
 
+          // Long lists at the bottom of the page: skip their layout and paint until they get
+          // near the viewport. The `auto` keyword remembers the real height once rendered, so
+          // the scrollbar settles after a first pass. Only the block size needs a placeholder:
+          // the inline size comes from the container.
+          //
+          // `content-visibility: auto` keeps paint containment even while the list is on
+          // screen, so nothing may overflow its padding box:
+          // - the <ol> markers are drawn in the list's start padding, which must fit "100. "
+          //   (layout.scss narrows list padding to 16px on small screens, too tight here);
+          // - focus rings (2px outline + 2px offset, accessibility.scss) of links that span
+          //   the full line, such as the flex DOI links, need room at the end edge. The top
+          //   and bottom are already covered by the items' margins, which no longer collapse
+          //   through the list since containment makes it an independent formatting context.
+          &-references,
+          &-citedBy {
+            content-visibility: auto;
+            contain-intrinsic-block-size: auto 500px;
+            padding-inline-end: 4px;
+          }
+
+          &-references {
+            padding-inline-start: 2.5em;
+          }
+
           &-references {
             &-reference {
               &-doi {
@@ -375,11 +471,16 @@
             &-tag {
               width: fit-content;
               height: fit-content;
-              padding: 4px 8px 4px 8px;
+              // Padding is 1px short of 4px/8px to absorb the border below, so the
+              // tag's rendered size is unchanged.
+              padding: 3px 7px;
               margin-bottom: 20px;
               font-size: 16px;
               font-weight: 500;
               background: var(--primary);
+              // Invisible normally; forced-colors drops the background and paints this
+              // border, so tags stay delimited instead of collapsing into bare text.
+              border: 1px solid transparent;
               color: var(--button-text-on-primary-bg);
             }
           }
@@ -400,14 +501,8 @@
           }
 
           .language-badge {
-            display: inline-block;
-            padding: 4px 12px;
+            @include outlined-badge;
             margin-bottom: 12px;
-            font-size: 12px;
-            font-weight: 600;
-            background: var(--grey);
-            color: var(--white);
-            border-radius: 4px;
           }
 
           .language-separator {

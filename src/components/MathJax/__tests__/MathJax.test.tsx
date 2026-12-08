@@ -2,29 +2,28 @@ import { render, screen, act } from '@testing-library/react';
 import { renderToString } from 'react-dom/server';
 import { describe, it, expect, vi, afterEach } from 'vitest';
 import MathJax from '../MathJax';
-import { MathJaxReadyContext, MathJaxReadyProvider } from '../MathJaxProvider';
+import { MathJaxProvider, MathJaxReadyContext } from '../MathJaxProvider';
 
-const { MockMathJaxBaseContext } = vi.hoisted(() => ({
-  MockMathJaxBaseContext: require('react').createContext(undefined),
-}));
+const { loadMathJax } = vi.hoisted(() => ({ loadMathJax: vi.fn() }));
 
-vi.mock('better-react-mathjax', () => ({
-  MathJaxBaseContext: MockMathJaxBaseContext,
-  MathJax: ({ children, dynamic, ...props }: any) => (
-    <div data-testid="better-mathjax" data-dynamic={String(dynamic)} {...props}>
-      {children}
-    </div>
-  ),
-}));
+vi.mock('../loadMathJax', () => ({ loadMathJax }));
 
-// MathJax components only switch to BetterMathJax once MathJax has started up.
+// MathJax components only typeset once MathJax has started up.
 const renderReady = (ui: React.ReactElement) =>
   render(<MathJaxReadyContext value={true}>{ui}</MathJaxReadyContext>);
+
+const mountedSpan = () => document.querySelector('[data-mathjax-state="mounted"]');
+const mountedSpans = () => document.querySelectorAll('[data-mathjax-state="mounted"]');
+
+// Typesetting runs on a promise queue: let it drain.
+const flushTypesetting = () =>
+  act(async () => {
+    await new Promise(resolve => setTimeout(resolve, 0));
+  });
 
 describe('MathJax', () => {
   afterEach(() => {
     vi.restoreAllMocks();
-    vi.useRealTimers();
     delete (window as any).MathJax;
   });
 
@@ -37,9 +36,9 @@ describe('MathJax', () => {
       expect(html).toContain('data-mathjax-state="not-mounted"');
     });
 
-    it('does not render BetterMathJax during SSR', () => {
+    it('does not render the mounted state during SSR', () => {
       const html = renderToString(<MathJax>formula</MathJax>);
-      expect(html).not.toContain('data-testid="better-mathjax"');
+      expect(html).not.toContain('data-mathjax-state="mounted"');
     });
 
     it('renders children in the not-mounted container', () => {
@@ -47,14 +46,14 @@ describe('MathJax', () => {
       expect(html).toContain('E = mc²');
     });
 
-    it('renders the not-mounted span as a block, like BetterMathJax', () => {
+    it('renders the not-mounted span as a block', () => {
       const html = renderToString(<MathJax>content</MathJax>);
       expect(html).toContain('display:block');
     });
 
     it('keeps plain children outside of MathJaxProvider', () => {
       render(<MathJax>formula</MathJax>);
-      expect(screen.queryByTestId('better-mathjax')).not.toBeInTheDocument();
+      expect(mountedSpan()).not.toBeInTheDocument();
       expect(screen.getByText('formula')).toBeInTheDocument();
     });
 
@@ -78,249 +77,325 @@ describe('MathJax', () => {
       expect(document.querySelector('[data-mathjax-state="not-mounted"]')).not.toBeInTheDocument();
     });
 
-    it('renders BetterMathJax after mount', () => {
+    it('renders children in the mounted container', () => {
       renderReady(<MathJax>E = mc²</MathJax>);
-      expect(screen.getByTestId('better-mathjax')).toBeInTheDocument();
+      expect(mountedSpan()).toHaveTextContent('E = mc²');
     });
 
-    it('passes children to BetterMathJax', () => {
-      renderReady(<MathJax>E = mc²</MathJax>);
-      expect(screen.getByTestId('better-mathjax')).toHaveTextContent('E = mc²');
-    });
-
-    it('passes dynamic=false by default', () => {
-      renderReady(<MathJax>formula</MathJax>);
-      expect(screen.getByTestId('better-mathjax')).toHaveAttribute('data-dynamic', 'false');
-    });
-
-    it('passes dynamic=true when prop is true', () => {
-      renderReady(<MathJax dynamic={true}>formula</MathJax>);
-      expect(screen.getByTestId('better-mathjax')).toHaveAttribute('data-dynamic', 'true');
-    });
-
-    it('passes className to BetterMathJax', () => {
+    it('passes className to the container', () => {
       renderReady(<MathJax className="my-class">formula</MathJax>);
-      expect(screen.getByTestId('better-mathjax')).toHaveClass('my-class');
+      expect(mountedSpan()).toHaveClass('my-class');
     });
   });
 
   // ─────────────────────────────────────────────────────────────────────────
-  // Timer behaviour (MathJax typesetting)
+  // Typesetting
   // ─────────────────────────────────────────────────────────────────────────
-  describe('MathJax typesetting timer', () => {
-    it('leaves the first typesetting to BetterMathJax', async () => {
-      vi.useFakeTimers();
+  describe('typesetting', () => {
+    const installMathJax = () => {
+      const typesetClear = vi.fn();
       const typesetPromise = vi.fn().mockResolvedValue(undefined);
-      (window as any).MathJax = { typesetPromise };
+      (window as any).MathJax = { typesetClear, typesetPromise };
+      return { typesetClear, typesetPromise };
+    };
 
-      renderReady(<MathJax>formula</MathJax>);
+    const readyTree = (ui: React.ReactElement) => (
+      <MathJaxReadyContext value={true}>{ui}</MathJaxReadyContext>
+    );
 
-      await act(async () => {
-        vi.advanceTimersByTime(100);
-      });
+    it('typesets the container once MathJax is ready', async () => {
+      const { typesetClear, typesetPromise } = installMathJax();
+
+      renderReady(<MathJax>$x^2$</MathJax>);
+      await flushTypesetting();
+
+      expect(typesetClear).toHaveBeenCalledWith([mountedSpan()]);
+      expect(typesetPromise).toHaveBeenCalledOnce();
+      expect(typesetPromise).toHaveBeenCalledWith([mountedSpan()]);
+    });
+
+    it('does not typeset before MathJax is ready', async () => {
+      const { typesetPromise } = installMathJax();
+
+      render(<MathJax>$x^2$</MathJax>);
+      await flushTypesetting();
 
       expect(typesetPromise).not.toHaveBeenCalled();
     });
 
-    it('re-typesets 50ms after the children of a non-dynamic instance change', async () => {
-      vi.useFakeTimers();
-      const typesetPromise = vi.fn().mockResolvedValue(undefined);
-      (window as any).MathJax = { typesetPromise };
+    it('re-typesets when the children change', async () => {
+      const { typesetPromise } = installMathJax();
 
-      const { rerender } = renderReady(<MathJax>formula</MathJax>);
-      rerender(
-        <MathJaxReadyContext value={true}>
-          <MathJax>other formula</MathJax>
-        </MathJaxReadyContext>
-      );
-      expect(typesetPromise).not.toHaveBeenCalled();
+      const { rerender } = renderReady(<MathJax>$x^2$</MathJax>);
+      await flushTypesetting();
+      rerender(readyTree(<MathJax>$y^2$</MathJax>));
+      await flushTypesetting();
 
-      await act(async () => {
-        vi.advanceTimersByTime(50);
-      });
+      expect(typesetPromise).toHaveBeenCalledTimes(2);
+    });
+
+    it('does not re-typeset a non-dynamic instance whose children are unchanged', async () => {
+      const { typesetPromise } = installMathJax();
+
+      const { rerender } = renderReady(<MathJax>$x^2$</MathJax>);
+      await flushTypesetting();
+      rerender(readyTree(<MathJax>$x^2$</MathJax>));
+      await flushTypesetting();
 
       expect(typesetPromise).toHaveBeenCalledOnce();
     });
 
-    it('leaves re-typesetting of dynamic instances to BetterMathJax', async () => {
-      vi.useFakeTimers();
-      const typesetPromise = vi.fn().mockResolvedValue(undefined);
-      (window as any).MathJax = { typesetPromise };
+    it('re-typesets a dynamic instance on every render', async () => {
+      const { typesetPromise } = installMathJax();
 
-      const { rerender } = renderReady(<MathJax dynamic>formula</MathJax>);
-      rerender(
-        <MathJaxReadyContext value={true}>
-          <MathJax dynamic>other formula</MathJax>
-        </MathJaxReadyContext>
-      );
+      const { rerender } = renderReady(<MathJax dynamic>$x^2$</MathJax>);
+      await flushTypesetting();
+      rerender(readyTree(<MathJax dynamic>$x^2$</MathJax>));
+      await flushTypesetting();
 
-      await act(async () => {
-        vi.advanceTimersByTime(100);
-      });
+      expect(typesetPromise).toHaveBeenCalledTimes(2);
+    });
 
+    it('skips an element unmounted before its turn instead of passing null to MathJax', async () => {
+      const { typesetClear, typesetPromise } = installMathJax();
+
+      const { unmount } = renderReady(<MathJax>$x^2$</MathJax>);
+      unmount();
+      await flushTypesetting();
+
+      expect(typesetClear).not.toHaveBeenCalled();
       expect(typesetPromise).not.toHaveBeenCalled();
     });
 
-    it('does not call typesetPromise before 50ms', async () => {
-      vi.useFakeTimers();
-      const typesetPromise = vi.fn().mockResolvedValue(undefined);
-      (window as any).MathJax = { typesetPromise };
+    it('waits for the previous typesetting to finish before starting the next', async () => {
+      const { typesetPromise } = installMathJax();
+      let finishFirst!: () => void;
+      typesetPromise.mockImplementationOnce(
+        () => new Promise<void>(resolve => (finishFirst = resolve))
+      );
 
-      renderReady(<MathJax>formula</MathJax>);
+      renderReady(
+        <>
+          <MathJax>$a$</MathJax>
+          <MathJax>$b$</MathJax>
+        </>
+      );
+      await flushTypesetting();
+      expect(typesetPromise).toHaveBeenCalledOnce();
 
-      await act(async () => {
-        vi.advanceTimersByTime(49);
-      });
+      finishFirst();
+      await flushTypesetting();
+      expect(typesetPromise).toHaveBeenCalledTimes(2);
+    });
+
+    it('logs a typesetting failure instead of rejecting', async () => {
+      const { typesetPromise } = installMathJax();
+      typesetPromise.mockRejectedValueOnce(new Error('bad TeX'));
+      const warn = vi.spyOn(console, 'warn').mockImplementation(() => {});
+
+      renderReady(<MathJax>$a$</MathJax>);
+      await flushTypesetting();
+
+      expect(warn).toHaveBeenCalled();
+    });
+
+    it('does not typeset content without math delimiters', async () => {
+      const { typesetPromise } = installMathJax();
+
+      renderReady(<MathJax>Plain title costing $5</MathJax>);
+      await flushTypesetting();
 
       expect(typesetPromise).not.toHaveBeenCalled();
     });
 
     it('does not throw when window.MathJax is undefined', async () => {
-      vi.useFakeTimers();
-      delete (window as any).MathJax;
-
-      expect(() => renderReady(<MathJax>formula</MathJax>)).not.toThrow();
-
-      await act(async () => {
-        vi.advanceTimersByTime(50);
-      });
-    });
-
-    it('does not throw when window.MathJax.typesetPromise is missing', async () => {
-      vi.useFakeTimers();
-      (window as any).MathJax = {};
-
-      expect(() => renderReady(<MathJax>formula</MathJax>)).not.toThrow();
-
-      await act(async () => {
-        vi.advanceTimersByTime(50);
-      });
-    });
-
-    it('cleans up timer on unmount — typesetPromise is not called', async () => {
-      vi.useFakeTimers();
-      const typesetPromise = vi.fn().mockResolvedValue(undefined);
-      (window as any).MathJax = { typesetPromise };
-
-      const { unmount } = renderReady(<MathJax>formula</MathJax>);
-      unmount();
-
-      await act(async () => {
-        vi.advanceTimersByTime(100);
-      });
-
-      expect(typesetPromise).not.toHaveBeenCalled();
+      expect(() => renderReady(<MathJax>$x^2$</MathJax>)).not.toThrow();
+      await flushTypesetting();
     });
   });
 
   // ─────────────────────────────────────────────────────────────────────────
-  // MathJax loading — BetterMathJax must not mount before MathJax starts up
+  // MathJax loading — on demand, no typesetting before MathJax starts up
   // ─────────────────────────────────────────────────────────────────────────
-  describe('waiting for MathJax startup', () => {
-    const createDeferredContext = () => {
-      let resolveStartup!: () => void;
-      const startupPromise = new Promise<void>(resolve => {
-        resolveStartup = resolve;
-      });
-      const value = {
-        version: 3,
-        promise: Promise.resolve({ startup: { promise: startupPromise } }),
-      };
-      return { value, resolveStartup };
+  describe('loading MathJax on demand', () => {
+    const deferredLoad = () => {
+      let resolveLoad!: () => void;
+      let rejectLoad!: (error: Error) => void;
+      loadMathJax.mockReturnValue(
+        new Promise<void>((resolve, reject) => {
+          resolveLoad = resolve;
+          rejectLoad = reject;
+        })
+      );
+      return { resolveLoad: () => resolveLoad(), rejectLoad: (e: Error) => rejectLoad(e) };
     };
 
-    const renderWithMathJax = (value: unknown, children: React.ReactNode) =>
-      render(
-        <MockMathJaxBaseContext.Provider value={value}>
-          <MathJaxReadyProvider>{children}</MathJaxReadyProvider>
-        </MockMathJaxBaseContext.Provider>
-      );
+    const renderWithProvider = (children: React.ReactNode) =>
+      render(<MathJaxProvider>{children}</MathJaxProvider>);
+
+    afterEach(() => {
+      loadMathJax.mockReset();
+    });
 
     it('keeps plain children while the readiness context is false', () => {
       render(
         <MathJaxReadyContext value={false}>
-          <MathJax>formula</MathJax>
+          <MathJax>$x$</MathJax>
         </MathJaxReadyContext>
       );
-      expect(screen.queryByTestId('better-mathjax')).not.toBeInTheDocument();
-      expect(screen.getByText('formula')).toBeInTheDocument();
+      expect(mountedSpan()).not.toBeInTheDocument();
+      expect(screen.getByText('$x$')).toBeInTheDocument();
+    });
+
+    it('does not load MathJax when no content contains math', async () => {
+      deferredLoad();
+
+      renderWithProvider(
+        <>
+          <MathJax>A plain title</MathJax>
+          <MathJax>An abstract that costs $5</MathJax>
+        </>
+      );
+      await act(async () => {});
+
+      expect(loadMathJax).not.toHaveBeenCalled();
+      expect(mountedSpan()).not.toBeInTheDocument();
+    });
+
+    it.each([
+      ['inline dollars', 'Let $x^2$ be'],
+      ['display dollars', '$$\\sum_i x_i$$'],
+      ['inline parentheses', 'Let \\(x\\) be'],
+      ['display brackets', '\\[x\\]'],
+      ['environments', '\\begin{equation}x\\end{equation}'],
+    ])('loads MathJax once content contains %s', async (_label, text) => {
+      deferredLoad();
+
+      renderWithProvider(<MathJax>{text}</MathJax>);
+      await act(async () => {});
+
+      expect(loadMathJax).toHaveBeenCalledOnce();
+    });
+
+    it('detects math in nested React children', async () => {
+      deferredLoad();
+
+      renderWithProvider(
+        <MathJax>
+          <em>Let</em> $x$
+        </MathJax>
+      );
+      await act(async () => {});
+
+      expect(loadMathJax).toHaveBeenCalledOnce();
+    });
+
+    it('loads MathJax once for all instances', async () => {
+      deferredLoad();
+
+      renderWithProvider(
+        <>
+          <MathJax>$a$</MathJax>
+          <MathJax>$b$</MathJax>
+          <MathJax>$c$</MathJax>
+        </>
+      );
+      await act(async () => {});
+
+      expect(loadMathJax).toHaveBeenCalledOnce();
     });
 
     it('keeps plain children until MathJax has started up', async () => {
-      const { value, resolveStartup } = createDeferredContext();
+      const { resolveLoad } = deferredLoad();
 
-      renderWithMathJax(value, <MathJax>formula</MathJax>);
+      renderWithProvider(<MathJax>$x$</MathJax>);
 
       await act(async () => {});
-      expect(screen.queryByTestId('better-mathjax')).not.toBeInTheDocument();
-      expect(screen.getByText('formula')).toBeInTheDocument();
+      expect(mountedSpan()).not.toBeInTheDocument();
+      expect(screen.getByText('$x$')).toBeInTheDocument();
 
       await act(async () => {
-        resolveStartup();
+        resolveLoad();
       });
-      expect(screen.getByTestId('better-mathjax')).toHaveTextContent('formula');
+      expect(mountedSpan()).toHaveTextContent('$x$');
     });
 
-    it('renders BetterMathJax immediately for instances mounted after startup', async () => {
-      const { value, resolveStartup } = createDeferredContext();
+    it('marks instances mounted after startup immediately', async () => {
+      const { resolveLoad } = deferredLoad();
       const Toggle = ({ show }: { show: boolean }) => (show ? <MathJax>second</MathJax> : null);
 
-      const { rerender } = renderWithMathJax(value, <Toggle show={false} />);
-      await act(async () => {
-        resolveStartup();
-      });
-
-      rerender(
-        <MockMathJaxBaseContext.Provider value={value}>
-          <MathJaxReadyProvider>
-            <Toggle show />
-          </MathJaxReadyProvider>
-        </MockMathJaxBaseContext.Provider>
-      );
-      expect(screen.getByTestId('better-mathjax')).toHaveTextContent('second');
-    });
-
-    it('subscribes to the startup promise once for all instances', async () => {
-      const { value, resolveStartup } = createDeferredContext();
-      const then = vi.spyOn(value.promise, 'then');
-
-      renderWithMathJax(
-        value,
+      const { rerender } = renderWithProvider(
         <>
-          <MathJax>a</MathJax>
-          <MathJax>b</MathJax>
-          <MathJax>c</MathJax>
+          <MathJax>$x$</MathJax>
+          <Toggle show={false} />
         </>
       );
       await act(async () => {
-        resolveStartup();
+        resolveLoad();
       });
 
-      expect(then).toHaveBeenCalledOnce();
-      expect(screen.getAllByTestId('better-mathjax')).toHaveLength(3);
+      rerender(
+        <MathJaxProvider>
+          <MathJax>$x$</MathJax>
+          <Toggle show />
+        </MathJaxProvider>
+      );
+      expect(mountedSpans()).toHaveLength(2);
     });
 
     it('does not update state when unmounted before MathJax starts up', async () => {
-      const { value, resolveStartup } = createDeferredContext();
+      const { resolveLoad } = deferredLoad();
       const consoleError = vi.spyOn(console, 'error').mockImplementation(() => {});
 
-      const { unmount } = renderWithMathJax(value, <MathJax>formula</MathJax>);
+      const { unmount } = renderWithProvider(<MathJax>$x$</MathJax>);
+      await act(async () => {});
       unmount();
 
       await act(async () => {
-        resolveStartup();
+        resolveLoad();
       });
       expect(consoleError).not.toHaveBeenCalled();
     });
 
-    it('stays on plain children when MathJax fails to load', async () => {
-      const value = { version: 3, promise: Promise.reject(new Error('network')) };
+    it('stays on plain children and logs when MathJax fails to load', async () => {
+      const { rejectLoad } = deferredLoad();
+      const warn = vi.spyOn(console, 'warn').mockImplementation(() => {});
 
-      renderWithMathJax(value, <MathJax>formula</MathJax>);
-
+      renderWithProvider(<MathJax>$x$</MathJax>);
       await act(async () => {});
-      expect(screen.queryByTestId('better-mathjax')).not.toBeInTheDocument();
-      expect(screen.getByText('formula')).toBeInTheDocument();
+      await act(async () => {
+        rejectLoad(new Error('network'));
+      });
+
+      expect(mountedSpan()).not.toBeInTheDocument();
+      expect(screen.getByText('$x$')).toBeInTheDocument();
+      expect(warn).toHaveBeenCalled();
+    });
+
+    it('tries again when new math content shows up after a failed load', async () => {
+      const { rejectLoad } = deferredLoad();
+      vi.spyOn(console, 'warn').mockImplementation(() => {});
+      const Page = ({ text }: { text: string }) => <MathJax>{text}</MathJax>;
+
+      const { rerender } = renderWithProvider(<Page text="$x$" />);
+      await act(async () => {});
+      await act(async () => {
+        rejectLoad(new Error('network'));
+      });
+      expect(loadMathJax).toHaveBeenCalledOnce();
+
+      const { resolveLoad } = deferredLoad();
+      rerender(
+        <MathJaxProvider>
+          <Page text="$y$" />
+        </MathJaxProvider>
+      );
+      await act(async () => {
+        resolveLoad();
+      });
+
+      expect(loadMathJax).toHaveBeenCalledTimes(2);
+      expect(mountedSpan()).toHaveTextContent('$y$');
     });
   });
 });

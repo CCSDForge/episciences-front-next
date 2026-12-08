@@ -32,6 +32,8 @@ import ArticlesSidebar, {
 import Pagination from '@/components/Pagination/Pagination';
 import Tag from '@/components/Tag/Tag';
 import LiveRegion from '@/components/LiveRegion/LiveRegion';
+import ToggleAllAbstractsButton from '@/components/ToggleAllAbstractsButton/ToggleAllAbstractsButton';
+import { useAbstractsToggle } from '@/hooks/useAbstractsToggle';
 import './Articles.scss';
 import PageTitle from '@/components/PageTitle/PageTitle';
 import { handleKeyboardClick } from '@/utils/keyboard';
@@ -102,8 +104,13 @@ export default function ArticlesClient({
   // Only the user's own choices live in state; the lists themselves are derived below.
   const [checkedTypes, setCheckedTypes] = useState<Set<string>>(new Set());
   const [checkedYears, setCheckedYears] = useState<Set<number>>(new Set());
-  const [openedAbstractIds, setOpenedAbstractIds] = useState<Set<number>>(new Set());
-  const [showAllAbstracts, setShowAllAbstracts] = useState(false);
+  const {
+    allOpened: allAbstractsOpened,
+    isOpened: isAbstractOpened,
+    toggle: toggleAbstract,
+    toggleAll: toggleAllAbstracts,
+    announcement: abstractsAnnouncement,
+  } = useAbstractsToggle(t);
   const [openedFiltersMobileModal, setOpenedFiltersMobileModal] = useState(false);
   const [announcement, setAnnouncement] = useState('');
 
@@ -259,9 +266,9 @@ export default function ArticlesClient({
     () =>
       displayedView.items.map(article => ({
         ...article,
-        openedAbstract: openedAbstractIds.has(article.id as number),
+        openedAbstract: isAbstractOpened(article.id as number),
       })),
-    [displayedView, openedAbstractIds]
+    [displayedView, isAbstractOpened]
   );
 
   const handlePageClick = useCallback(
@@ -328,27 +335,6 @@ export default function ArticlesClient({
     [types, years]
   );
 
-  const toggleAbstract = (articleId?: number): void => {
-    if (!articleId) return;
-    setOpenedAbstractIds(prev => toggleInSet(prev, articleId));
-  };
-
-  const toggleAllAbstracts = (): void => {
-    const isShown = !showAllAbstracts;
-
-    setOpenedAbstractIds(
-      isShown
-        ? new Set(enhancedArticles.map(article => article.id as number).filter(Boolean))
-        : new Set()
-    );
-    setShowAllAbstracts(isShown);
-
-    // Announce state change to screen readers
-    setAnnouncement(
-      isShown ? t('common.toggleAbstracts.allExpanded') : t('common.toggleAbstracts.allCollapsed')
-    );
-  };
-
   const breadcrumbItems = [
     {
       path: '/',
@@ -361,6 +347,7 @@ export default function ArticlesClient({
   return (
     <main className="articles">
       <LiveRegion message={announcement} />
+      <LiveRegion message={abstractsAnnouncement} />
       <PageTitle title={breadcrumbLabels?.articles || t('pages.articles.title')} />
 
       <Breadcrumb
@@ -395,11 +382,7 @@ export default function ArticlesClient({
                 )
               }
             >
-              <FilterIcon
-                size={16}
-                className="articles-title-count-filtersMobile-tile-icon"
-                ariaLabel="Filters"
-              />
+              <FilterIcon size={16} className="articles-title-count-filtersMobile-tile-icon" />
               <div className="articles-title-count-filtersMobile-tile-text">
                 {taggedFilters.length > 0
                   ? `${t('common.filters.editFilters')} (${taggedFilters.length})`
@@ -440,26 +423,20 @@ export default function ArticlesClient({
             </div>
           </div>
         )}
-        <div
+        <ToggleAllAbstractsButton
+          allOpened={allAbstractsOpened}
+          onToggle={toggleAllAbstracts}
+          t={t}
           className="articles-filters-abstracts"
-          role="button"
-          tabIndex={0}
-          onClick={toggleAllAbstracts}
-          onKeyDown={e => handleKeyboardClick(e, toggleAllAbstracts)}
-        >
-          {`${showAllAbstracts ? t('common.toggleAbstracts.hideAll') : t('common.toggleAbstracts.showAll')}`}
-        </div>
+        />
       </div>
 
-      <div
+      <ToggleAllAbstractsButton
+        allOpened={allAbstractsOpened}
+        onToggle={toggleAllAbstracts}
+        t={t}
         className="articles-filters-abstracts articles-filters-abstracts-mobile"
-        role="button"
-        tabIndex={0}
-        onClick={toggleAllAbstracts}
-        onKeyDown={e => handleKeyboardClick(e, toggleAllAbstracts)}
-      >
-        {`${showAllAbstracts ? t('common.toggleAbstracts.hideAll') : t('common.toggleAbstracts.showAll')}`}
-      </div>
+      />
 
       <div className="articles-content">
         <div className="articles-content-results">

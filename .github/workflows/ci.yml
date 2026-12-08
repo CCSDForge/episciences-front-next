@@ -51,6 +51,16 @@ jobs:
       - name: Run type check
         run: npm run typecheck
 
+      # Dead code check (knip.json): unused files, dependencies, exports and types.
+      # Mark an intentionally unused export with a `/** @public */` JSDoc tag.
+      - name: Check unused code and dependencies
+        run: npm run knip
+
+      # Production-only analysis: code used only by tests is dead code too, and
+      # production code must not depend on devDependencies-only packages
+      - name: Check unused production code
+        run: npm run knip:production
+
       # Run tests once with coverage (fails on test failure or threshold breach)
       - name: Run tests with coverage
         run: npm run test:coverage

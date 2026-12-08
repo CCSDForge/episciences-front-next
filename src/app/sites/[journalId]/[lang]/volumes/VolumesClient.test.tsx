@@ -138,7 +138,7 @@ describe('VolumesClient', () => {
     // Click on 'proceedings' label in sidebar
     const sidebar = document.querySelector('.volumesSidebar');
     const label = within(sidebar as HTMLElement).getByText('pages.volumes.types.proceedings');
-    label.click();
+    fireEvent.click(label);
 
     expect(mockPush).toHaveBeenCalled();
     const calledUrl = mockPush.mock.calls[0][0];

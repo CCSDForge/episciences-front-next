@@ -17,21 +17,3 @@ export const toastSuccess = (message: string): void => {
 export const toastError = (message: string): void => {
   toast.error(message);
 };
-
-/**
- * Display an info toast with accessibility improvements.
- * Uses the global ToastContainerWrapper configuration (8 seconds, pauseOnHover, etc.)
- * @param message - The info message to display
- */
-export const toastInfo = (message: string): void => {
-  toast.info(message);
-};
-
-/**
- * Display a warning toast with accessibility improvements.
- * Uses the global ToastContainerWrapper configuration (8 seconds, pauseOnHover, etc.)
- * @param message - The warning message to display
- */
-export const toastWarning = (message: string): void => {
-  toast.warning(message);
-};

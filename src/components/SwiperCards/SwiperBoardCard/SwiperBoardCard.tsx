@@ -67,11 +67,7 @@ function SwiperBoardCard({ language, t, member }: ISwiperBoardCardProps): React.
               sizes="64px"
             />
           ) : (
-            <UserIcon
-              size={48}
-              className="swiperBoardCard-person-picture-placeholder"
-              ariaLabel="User"
-            />
+            <UserIcon size={48} className="swiperBoardCard-person-picture-placeholder" />
           )}
         </div>
         <div className="swiperBoardCard-person-title">

@@ -17,6 +17,7 @@ vi.mock('../ShareDropdown', () => ({
 }));
 
 const translations = {
+  components: { header: { newWindow: '(new window)' } },
   common: {
     doi: 'DOI',
     volumeCard: { volume: 'Volume', proceeding: 'Proceeding', specialIssue: 'Special issue' },
@@ -39,7 +40,6 @@ const translations = {
         metadata: 'Metadata',
         share: { text: 'Share' },
       },
-      download: { openPDF: 'Open PDF' },
       funding: 'Funding',
       metrics: { title: 'Metrics', views: 'views', downloads: 'downloads' },
     },
@@ -95,6 +95,7 @@ describe('ArticleDetailsSidebarServer', () => {
 
     const link = screen.getByText(/HAL/).closest('a');
     expect(link).toHaveAttribute('href', 'https://hal.science/hal-1');
+    expect(link).toHaveTextContent('(new window)');
   });
 
   it('renders the DOI link', () => {
@@ -106,7 +107,7 @@ describe('ArticleDetailsSidebarServer', () => {
       />
     );
 
-    const link = screen.getByText('10.1234/abc').closest('a');
+    const link = screen.getByRole('link', { name: '10.1234/abc (new window)' });
     expect(link).toHaveAttribute('href', 'https://doi.org/10.1234/abc');
   });
 

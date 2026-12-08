@@ -1,4 +1,4 @@
-import { render, screen } from '@testing-library/react';
+import { act, render, screen } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { describe, it, expect, vi } from 'vitest';
 import ClassificationsSection from '../ClassificationsSection';
@@ -6,6 +6,12 @@ import ReferencesSection from '../ReferencesSection';
 import PreviewSection from '../PreviewSection';
 import CollapsibleSectionWrapper from '../CollapsibleSectionWrapper';
 import SidebarCollapsibleWrapper from '../SidebarCollapsibleWrapper';
+
+// Components under test render <Link>, which calls useTranslation(); provide a
+// stub so react-i18next doesn't warn about a missing i18next instance.
+vi.mock('react-i18next', () => ({
+  useTranslation: () => ({ t: (key: string) => key, i18n: { language: 'en' } }),
+}));
 
 describe('ClassificationsSection', () => {
   it('renders a link per classification with code and label', () => {
@@ -84,12 +90,14 @@ describe('ReferencesSection', () => {
 
 describe('PreviewSection', () => {
   it('returns null when previewHref is empty', () => {
-    const { container } = render(<PreviewSection previewHref="" />);
+    const { container } = render(<PreviewSection previewHref="" title="Aperçu du document" />);
     expect(container).toBeEmptyDOMElement();
   });
 
   it('renders a PDFProxyIframe when previewHref is provided', () => {
-    const { container } = render(<PreviewSection previewHref="https://example.com/doc.pdf" />);
+    const { container } = render(
+      <PreviewSection previewHref="https://example.com/doc.pdf" title="Aperçu du document" />
+    );
     expect(
       container.querySelector('.articleDetails-content-article-section-content-preview')
     ).toBeInTheDocument();
@@ -122,6 +130,62 @@ describe('CollapsibleSectionWrapper', () => {
     await user.click(trigger);
     expect(trigger).toHaveAttribute('aria-expanded', 'true');
   });
+
+  it('exposes the title as an h2 whose button controls the content panel', () => {
+    render(
+      <CollapsibleSectionWrapper title="Abstract" sectionKey="abstract">
+        <p>Section content</p>
+      </CollapsibleSectionWrapper>
+    );
+
+    const heading = screen.getByRole('heading', { level: 2, name: 'Abstract' });
+    const button = screen.getByRole('button', { name: 'Abstract' });
+    expect(heading).toContainElement(button);
+
+    const panelId = button.getAttribute('aria-controls');
+    expect(panelId).toBeTruthy();
+    expect(document.getElementById(panelId!)).toContainElement(screen.getByText('Section content'));
+  });
+
+  it('hides a collapsed panel with hidden="until-found" and removes it when reopened', async () => {
+    const user = userEvent.setup();
+    render(
+      <CollapsibleSectionWrapper title="References" sectionKey="references">
+        <p>Section content</p>
+      </CollapsibleSectionWrapper>
+    );
+
+    const button = screen.getByRole('button', { name: 'References' });
+    const panel = document.getElementById(button.getAttribute('aria-controls')!)!;
+    expect(panel).not.toHaveAttribute('hidden');
+
+    await user.click(button);
+    expect(panel).toHaveAttribute('hidden', 'until-found');
+
+    await user.click(button);
+    expect(panel).not.toHaveAttribute('hidden');
+  });
+
+  it('reopens a collapsed panel when Find-in-Page matches its content (beforematch)', async () => {
+    const user = userEvent.setup();
+    render(
+      <CollapsibleSectionWrapper title="Keywords" sectionKey="keywords">
+        <p>Section content</p>
+      </CollapsibleSectionWrapper>
+    );
+
+    const button = screen.getByRole('button', { name: 'Keywords' });
+    const panel = document.getElementById(button.getAttribute('aria-controls')!)!;
+    await user.click(button);
+    expect(button).toHaveAttribute('aria-expanded', 'false');
+
+    act(() => {
+      panel.dispatchEvent(new Event('beforematch'));
+    });
+
+    expect(button).toHaveAttribute('aria-expanded', 'true');
+    expect(panel).not.toHaveAttribute('hidden');
+  });
 });
 
 describe('SidebarCollapsibleWrapper', () => {
@@ -136,7 +200,7 @@ describe('SidebarCollapsibleWrapper', () => {
     expect(screen.getByRole('button')).toHaveAttribute('aria-expanded', 'true');
   });
 
-  it('toggles closed on click and swaps the caret icon', async () => {
+  it('toggles closed on click, keeping the caret decorative', async () => {
     const user = userEvent.setup();
     render(
       <SidebarCollapsibleWrapper title="Publication details" className="custom-wrapper">
@@ -144,12 +208,15 @@ describe('SidebarCollapsibleWrapper', () => {
       </SidebarCollapsibleWrapper>
     );
 
-    const trigger = screen.getByRole('button');
-    expect(screen.getByLabelText('Collapse')).toBeInTheDocument();
+    // Accessible name is the title only: the state comes from aria-expanded, not an
+    // (untranslated) icon label.
+    const trigger = screen.getByRole('button', { name: 'Publication details' });
+    const contentId = trigger.getAttribute('aria-controls');
+    expect(document.getElementById(contentId as string)).toHaveTextContent('Detail content');
 
     await user.click(trigger);
 
     expect(trigger).toHaveAttribute('aria-expanded', 'false');
-    expect(screen.getByLabelText('Expand')).toBeInTheDocument();
+    expect(trigger.querySelector('svg')).toHaveAttribute('aria-hidden', 'true');
   });
 });

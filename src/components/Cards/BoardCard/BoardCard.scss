@@ -1,16 +1,14 @@
 @use '@/styles/breakpoints.scss';
+@use '@/styles/mixins';
 
 .boardCard {
   display: flex;
   flex-direction: column;
   padding: 25px;
-  border: 1px solid var(--grey);
+  border: 1px solid;
+  @include mixins.elevated-card;
   border-bottom: 4px solid var(--accent-border);
   cursor: pointer;
-
-  &-blur {
-    opacity: 0.2;
-  }
 
   &-person,
   &-full-initial-person {
@@ -106,8 +104,10 @@
   }
 
   &-full {
+    position: relative;
     grid-column: 1 / -1;
     display: flex;
+    cursor: default;
     justify-content: space-between;
     flex-direction: row;
     gap: 40px;
@@ -123,6 +123,32 @@
       grid-row: auto;
     }
 
+    &-close {
+      position: absolute;
+      top: 12px;
+      right: 12px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      width: 32px;
+      height: 32px;
+      padding: 0;
+      border: none;
+      border-radius: 4px;
+      background: transparent;
+      color: var(--primary-text);
+      cursor: pointer;
+
+      &:hover {
+        opacity: 0.7;
+      }
+
+      &:focus-visible {
+        outline: 2px solid var(--primary);
+        outline-offset: 2px;
+      }
+    }
+
     &-initial {
       min-width: 320px;
       max-width: 320px;
@@ -131,6 +157,10 @@
         min-width: auto;
         max-width: none;
       }
+
+      @media (max-width: breakpoints.$sm) {
+        padding-right: 32px;
+      }
     }
 
     &-expanded {
@@ -138,6 +168,12 @@
       flex-direction: column;
       gap: 16px;
       width: 100%;
+      // Keep content clear of the absolutely positioned close button
+      padding-right: 32px;
+
+      @media (max-width: breakpoints.$sm) {
+        padding-right: 0;
+      }
 
       &-email {
         display: flex;

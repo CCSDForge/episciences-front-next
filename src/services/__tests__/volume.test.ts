@@ -7,7 +7,6 @@ import {
   buildVolumesSearchParams,
   parseVolumesRange,
   VOLUME_TYPE,
-  volumeTypes,
 } from '../volume';
 import { RawVolume } from '@/types/volume';
 
@@ -496,16 +495,6 @@ describe('volume service', () => {
     it('should have correct values', () => {
       expect(VOLUME_TYPE.SPECIAL_ISSUE).toBe('special_issue');
       expect(VOLUME_TYPE.PROCEEDINGS).toBe('proceedings');
-    });
-  });
-
-  describe('volumeTypes', () => {
-    it('should have correct structure', () => {
-      expect(volumeTypes).toHaveLength(2);
-      expect(volumeTypes[0]).toHaveProperty('labelPath');
-      expect(volumeTypes[0]).toHaveProperty('value');
-      expect(volumeTypes.map(t => t.value)).toContain(VOLUME_TYPE.SPECIAL_ISSUE);
-      expect(volumeTypes.map(t => t.value)).toContain(VOLUME_TYPE.PROCEEDINGS);
     });
   });
 });

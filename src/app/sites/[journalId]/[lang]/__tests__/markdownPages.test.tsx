@@ -120,6 +120,10 @@ describe.each(pages)(
   ({ Component, fetchMock, titleKey, noContentKey, directPage }) => {
     beforeEach(() => {
       fetchMock.mockReset();
+      // useClientSideFetch always refetches on mount. Keep that request pending by default
+      // so tests asserting the initial render don't get a state update after they finish
+      // (React "not wrapped in act" warning). Tests covering the fetch override this.
+      fetchMock.mockReturnValue(new Promise(() => {}) as never);
     });
 
     it('renders the localized title and content from initialPage', () => {

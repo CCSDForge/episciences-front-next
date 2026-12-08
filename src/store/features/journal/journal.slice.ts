@@ -33,17 +33,7 @@ const journalSlice = createSlice({
 export const { setCurrentJournal, setApiEndpoint, setJournalConfig } = journalSlice.actions;
 
 // Sélecteurs
-export const selectApiEndpoint = (state: { journalReducer: ExtendedJournalState }) =>
-  state.journalReducer.apiEndpoint;
 export const selectJournalConfig = (state: { journalReducer: ExtendedJournalState }) =>
   state.journalReducer.config;
-
-// Helper pour récupérer une variable de config avec priorité :
-// 1. Config dynamique (Redux)
-// 2. Variable d'env globale (process.env)
-export const selectConfigValue =
-  (key: string) => (state: { journalReducer: ExtendedJournalState }) => {
-    return state.journalReducer.config?.[key] || process.env[key];
-  };
 
 export default journalSlice.reducer;

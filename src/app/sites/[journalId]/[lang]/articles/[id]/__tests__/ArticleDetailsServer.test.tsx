@@ -4,6 +4,12 @@ import { vi } from 'vitest';
 import ArticleDetailsServer from '../ArticleDetailsServer';
 import { IArticle } from '@/types/article';
 
+// Components under test render <Link>, which calls useTranslation(); provide a
+// stub so react-i18next doesn't warn about a missing i18next instance.
+vi.mock('react-i18next', () => ({
+  useTranslation: () => ({ t: (key: string) => key, i18n: { language: 'en' } }),
+}));
+
 vi.mock('next/navigation', () => ({
   useParams: vi.fn(() => ({})),
   usePathname: vi.fn(() => '/articles/1'),
@@ -11,7 +17,9 @@ vi.mock('next/navigation', () => ({
 
 // Mock next/image
 vi.mock('next/image', () => ({
-  default: ({ src, alt, ...props }: any) => <img src={src} alt={alt} {...props} />,
+  default: ({ src, alt, fill, ...props }: any) => (
+    <img src={src} alt={alt} data-fill={fill ? 'true' : undefined} {...props} />
+  ),
 }));
 
 vi.mock('@/components/MathJax/MathJax', () => ({
@@ -115,6 +123,34 @@ describe('ArticleDetailsServer', () => {
     expect(screen.getAllByTestId('collapsible-institutions')[0]).toHaveTextContent('1 authors');
   });
 
+  it('renders a single title + authors block, before the sidebar and then the sections', () => {
+    render(
+      <ArticleDetailsServer
+        article={{ ...baseArticle, pdfLink: 'https://example.org/file.pdf' }}
+        id="1"
+        translations={translations}
+        language="en"
+      />
+    );
+
+    expect(screen.getAllByRole('heading', { level: 1 })).toHaveLength(1);
+    expect(screen.getAllByTestId('collapsible-institutions')).toHaveLength(1);
+
+    // DOM order = reading order (no `row-reverse`): header, sidebar, article sections.
+    const content = document.querySelector('.articleDetails-content') as HTMLElement;
+    expect(
+      Array.from(content.children).map(
+        child => child.className || child.getAttribute('data-testid')
+      )
+    ).toEqual([
+      'articleDetails-content-header',
+      'article-details-sidebar-server',
+      'articleDetails-content-article',
+    ]);
+    // Each article section title is an <h2> (accordion pattern), below the single <h1>.
+    expect(screen.getAllByRole('heading', { level: 2 }).length).toBeGreaterThan(0);
+  });
+
   it('renders "No authors" branch absent when authors is empty', () => {
     render(
       <ArticleDetailsServer
@@ -167,13 +203,20 @@ describe('ArticleDetailsServer', () => {
       />
     );
 
-    const img = document.querySelector(
+    const box = document.querySelector(
       '.articleDetails-content-article-section-content-graphicalAbstract'
     );
+    const img = box?.querySelector('img');
     expect(img).toHaveAttribute(
       'src',
       'https://epijinfo.episciences.org/public/documents/1/fig1.png'
     );
+    // Fills a reserved box (no CLS) and is fetched early (Desktop LCP element).
+    expect(img).toHaveAttribute('data-fill', 'true');
+    expect(img).toHaveAttribute('loading', 'eager');
+    expect(img).toHaveAttribute('fetchpriority', 'high');
+    expect(img).not.toHaveAttribute('width');
+    expect(img).not.toHaveAttribute('height');
   });
 
   it('renders the abstract section only when article.abstract is present', () => {

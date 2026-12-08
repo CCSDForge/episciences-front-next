@@ -20,7 +20,7 @@ export default function ReferencesSection({
           key={`${reference.doi || reference.citation || 'ref'}-${index}`}
           className="articleDetails-content-article-section-content-references-reference"
         >
-          <p>{reference.citation}</p>
+          {reference.citation && <p>{reference.citation}</p>}
           {reference.doi && (
             <Link
               href={`${doiHomepage}/${reference.doi}`}

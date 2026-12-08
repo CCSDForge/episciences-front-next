@@ -32,6 +32,7 @@ import StatisticsSidebar, {
   IStatisticsYearSelection,
 } from '@/components/Sidebars/StatisticsSidebar/StatisticsSidebar';
 import { statisticsBlocksConfiguration } from '@/config/statistics';
+import { FilterIcon } from '@/components/icons';
 
 const GLANCE_STAT_TYPES = new Set([
   STAT_TYPE.ACCEPTANCE_RATE,
@@ -214,6 +215,7 @@ export default function StatisticsClient({
   // derived from the fetched stats during render.
   const [closedLabels, setClosedLabels] = useState<Set<STAT_LABEL>>(new Set());
   const [checkedYears, setCheckedYears] = useState<Set<number>>(new Set());
+  const [openedFiltersMobileModal, setOpenedFiltersMobileModal] = useState(false);
 
   const {
     data: stats,
@@ -287,14 +289,7 @@ export default function StatisticsClient({
     }
   }, [selectedYearsStr, journalCode]); // eslint-disable-line react-hooks/exhaustive-deps
 
-  const onCheckYear = (year: number): void => {
-    const updatedCheckedYears = new Set(checkedYears);
-    if (updatedCheckedYears.has(year)) {
-      updatedCheckedYears.delete(year);
-    } else {
-      updatedCheckedYears.add(year);
-    }
-
+  const applyCheckedYears = (updatedCheckedYears: Set<number>): void => {
     setCheckedYears(updatedCheckedYears);
 
     // Mettre à jour l'URL avec les années sélectionnées
@@ -312,6 +307,20 @@ export default function StatisticsClient({
     const searchQueryParam = selectedYears.length > 0 ? `?${searchParams.toString()}` : '';
     const newUrl = `${window.location.pathname}${searchQueryParam}`;
     router.push(newUrl);
+  };
+
+  const onCheckYear = (year: number): void => {
+    const updatedCheckedYears = new Set(checkedYears);
+    if (updatedCheckedYears.has(year)) {
+      updatedCheckedYears.delete(year);
+    } else {
+      updatedCheckedYears.add(year);
+    }
+    applyCheckedYears(updatedCheckedYears);
+  };
+
+  const onApplyYearsFromModal = (selection: IStatisticsYearSelection[]): void => {
+    applyCheckedYears(new Set(selection.filter(y => y.isChecked).map(y => y.year)));
   };
 
   const getStatisticTitle = (statistic: IStat): string | undefined => {
@@ -357,9 +366,37 @@ export default function StatisticsClient({
         crumbLabel={breadcrumbLabels?.statistics || t('pages.statistics.title')}
         lang={lang}
       />
-      <h1 className="statistics-title">
-        {breadcrumbLabels?.statistics || t('pages.statistics.title')}
-      </h1>
+      <div className="statistics-title">
+        <h1 className="statistics-title-text">
+          {breadcrumbLabels?.statistics || t('pages.statistics.title')}
+        </h1>
+        <div className="statistics-title-year">
+          <div className="statistics-title-year-filtersMobile">
+            <button
+              type="button"
+              className="statistics-title-year-filtersMobile-tile"
+              aria-haspopup="dialog"
+              aria-expanded={openedFiltersMobileModal}
+              onClick={(): void => setOpenedFiltersMobileModal(!openedFiltersMobileModal)}
+            >
+              <FilterIcon size={16} className="statistics-title-year-filtersMobile-tile-icon" />
+              <span className="statistics-title-year-filtersMobile-tile-text">
+                {getSelectedYears().length > 0
+                  ? `${t('common.filters.editFilters')} (${getSelectedYears().length})`
+                  : t('common.filters.filter')}
+              </span>
+            </button>
+            {openedFiltersMobileModal && (
+              <StatisticsMobileModal
+                t={t}
+                years={years}
+                onUpdateYearsCallback={onApplyYearsFromModal}
+                onCloseCallback={(): void => setOpenedFiltersMobileModal(false)}
+              />
+            )}
+          </div>
+        </div>
+      </div>
       <div className="statistics-content">
         <div className="statistics-content-results">
           <StatisticsSidebar t={t} years={years} onCheckYearCallback={onCheckYear} />

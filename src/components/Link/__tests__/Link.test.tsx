@@ -6,8 +6,16 @@ import { Link } from '../Link';
 
 // Mock next/link
 vi.mock('next/link', () => ({
-  default: ({ href, children, ...props }: any) => (
-    <a href={href} data-testid="next-link" {...props}>
+  default: ({ href, children, prefetch, scroll, replace, shallow, ...props }: any) => (
+    <a
+      href={href}
+      data-testid="next-link"
+      data-prefetch={prefetch === undefined ? undefined : String(prefetch)}
+      data-scroll={scroll === undefined ? undefined : String(scroll)}
+      data-replace={replace === undefined ? undefined : String(replace)}
+      data-shallow={shallow === undefined ? undefined : String(shallow)}
+      {...props}
+    >
       {children}
     </a>
   ),
@@ -217,7 +225,7 @@ describe('Link', () => {
         </Link>
       );
 
-      expect(screen.getByTestId('next-link')).toBeInTheDocument();
+      expect(screen.getByTestId('next-link')).toHaveAttribute('data-prefetch', 'false');
     });
 
     it('passes scroll prop to NextLink', () => {
@@ -227,7 +235,7 @@ describe('Link', () => {
         </Link>
       );
 
-      expect(screen.getByTestId('next-link')).toBeInTheDocument();
+      expect(screen.getByTestId('next-link')).toHaveAttribute('data-scroll', 'false');
     });
 
     it('passes replace prop to NextLink', () => {
@@ -237,7 +245,7 @@ describe('Link', () => {
         </Link>
       );
 
-      expect(screen.getByTestId('next-link')).toBeInTheDocument();
+      expect(screen.getByTestId('next-link')).toHaveAttribute('data-replace', 'true');
     });
 
     it('passes shallow prop to NextLink', () => {
@@ -247,7 +255,7 @@ describe('Link', () => {
         </Link>
       );
 
-      expect(screen.getByTestId('next-link')).toBeInTheDocument();
+      expect(screen.getByTestId('next-link')).toHaveAttribute('data-shallow', 'true');
     });
   });
 

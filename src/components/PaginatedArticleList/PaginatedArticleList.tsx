@@ -8,26 +8,50 @@ import { IArticle } from '@/types/article';
 import VolumeArticleCard from '@/components/Cards/VolumeArticleCard/VolumeArticleCard';
 import Pagination from '@/components/Pagination/Pagination';
 import LiveRegion from '@/components/LiveRegion/LiveRegion';
+import ToggleAllAbstractsButton from '@/components/ToggleAllAbstractsButton/ToggleAllAbstractsButton';
+import { useAbstractsToggle } from '@/hooks/useAbstractsToggle';
 import { ARTICLES_PER_PAGE } from '@/utils/pagination';
+import './PaginatedArticleList.scss';
 
 interface IArticleCardsProps {
   readonly articles: IArticle[];
   readonly language: AvailableLanguage;
+  /** Journal code, needed to fetch citation exports for the "Cite" action. */
+  readonly rvcode?: string;
   readonly t: TFunction<'translation', undefined>;
   readonly className: string;
   readonly itemsPerPage?: number;
 }
 
+/** Abstract state shared by every page of the list, owned above the Suspense boundary. */
+interface IAbstractsProps {
+  readonly isAbstractOpened: (articleId?: number) => boolean;
+  readonly onToggleAbstract: (articleId?: number) => void;
+}
+
+type IListProps = IArticleCardsProps & IAbstractsProps;
+
 function ArticleCards({
   articles,
   language,
+  rvcode,
   t,
   className,
-}: Omit<IArticleCardsProps, 'itemsPerPage'>): React.JSX.Element {
+  isAbstractOpened,
+  onToggleAbstract,
+}: Omit<IListProps, 'itemsPerPage'>): React.JSX.Element {
   return (
     <div className={className}>
       {articles.map(article => (
-        <VolumeArticleCard key={article.id} language={language} t={t} article={article} />
+        <VolumeArticleCard
+          key={article.id}
+          language={language}
+          rvcode={rvcode}
+          t={t}
+          article={article}
+          openedAbstract={isAbstractOpened(article.id)}
+          onToggleAbstract={onToggleAbstract}
+        />
       ))}
     </div>
   );
@@ -56,7 +80,7 @@ function ArticleCardsFirstPage({
   articles,
   itemsPerPage = ARTICLES_PER_PAGE,
   ...rest
-}: IArticleCardsProps): React.JSX.Element {
+}: IListProps): React.JSX.Element {
   const pathname = usePathname() ?? '';
   return (
     <>
@@ -75,10 +99,13 @@ function ArticleCardsFirstPage({
 function UrlPaginatedArticleList({
   articles,
   language,
+  rvcode,
   t,
   className,
   itemsPerPage = ARTICLES_PER_PAGE,
-}: IArticleCardsProps): React.JSX.Element {
+  isAbstractOpened,
+  onToggleAbstract,
+}: IListProps): React.JSX.Element {
   const router = useRouter();
   const pathname = usePathname();
   const searchParams = useSearchParams();
@@ -113,7 +140,15 @@ function UrlPaginatedArticleList({
   return (
     <>
       <LiveRegion message={announcement} />
-      <ArticleCards articles={pageArticles} language={language} t={t} className={className} />
+      <ArticleCards
+        articles={pageArticles}
+        language={language}
+        rvcode={rvcode}
+        t={t}
+        className={className}
+        isAbstractOpened={isAbstractOpened}
+        onToggleAbstract={onToggleAbstract}
+      />
       <Pagination
         currentPage={currentPage}
         itemsPerPage={itemsPerPage}
@@ -132,9 +167,30 @@ function UrlPaginatedArticleList({
  * don't need to know how the page state is stored.
  */
 export default function PaginatedArticleList(props: IArticleCardsProps): React.JSX.Element {
+  const { allOpened, isOpened, toggle, toggleAll, announcement } = useAbstractsToggle(props.t);
+  const hasAbstracts = props.articles.some(article => Boolean(article.abstract));
+  const listProps: IListProps = {
+    ...props,
+    isAbstractOpened: isOpened,
+    onToggleAbstract: toggle,
+  };
+
   return (
-    <Suspense fallback={<ArticleCardsFirstPage {...props} />}>
-      <UrlPaginatedArticleList {...props} />
-    </Suspense>
+    <>
+      {hasAbstracts && (
+        <div className="paginatedArticleList-toolbar">
+          <LiveRegion message={announcement} />
+          <ToggleAllAbstractsButton
+            allOpened={allOpened}
+            onToggle={toggleAll}
+            t={props.t}
+            className="paginatedArticleList-toolbar-abstracts"
+          />
+        </div>
+      )}
+      <Suspense fallback={<ArticleCardsFirstPage {...listProps} />}>
+        <UrlPaginatedArticleList {...listProps} />
+      </Suspense>
+    </>
   );
 }

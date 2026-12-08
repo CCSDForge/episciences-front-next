@@ -67,6 +67,7 @@ export default function AuthorsSidebar({
         <AuthorsSearchInput
           value={search}
           placeholder={t('pages.authors.searchName')}
+          ariaLabel={t('pages.authors.searchAuthors')}
           onChangeCallback={onSearchCallback}
         />
       </div>

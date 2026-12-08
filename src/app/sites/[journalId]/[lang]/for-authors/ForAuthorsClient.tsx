@@ -348,7 +348,8 @@ export default function ForAuthorsClient({
 
   const renderMarkdownH2 = useCallback(
     ({ node, children }: ComponentProps<'h2'> & ExtraProps) => {
-      const id = generateIdFromText(node ? getNodeText(node) : '');
+      const titleText = node ? getNodeText(node) : '';
+      const id = generateIdFromText(titleText);
       const isOpened = pageSections.find(pageSection => pageSection.id === id)?.opened;
 
       return (
@@ -357,7 +358,9 @@ export default function ForAuthorsClient({
           headingClassName="forAuthors-content-body-section-subtitle-text"
           caretClassName="forAuthors-content-body-section-subtitle-caret"
           headingId={id}
-          title={children}
+          // Plain text: the title is rendered inside the toggle <button>, where a Markdown link
+          // would be invalid HTML and unreachable under the button's stretched hit area.
+          title={node ? titleText : children}
           isOpen={!!isOpened}
           onToggle={(): void => toggleSectionHeader(id)}
         />

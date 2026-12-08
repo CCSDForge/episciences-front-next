@@ -14,6 +14,7 @@ import { getLocalizedContent } from '@/utils/content-fallback';
 import { truncate } from '@/utils/string';
 import { generateIdFromText } from '@/utils/markdown';
 import { handleKeyboardClick } from '@/utils/keyboard';
+import NewWindowNotice from '@/components/NewWindowNotice/NewWindowNotice';
 
 const MAX_CONTENT_LENGTH = 400;
 
@@ -90,12 +91,9 @@ function NewsListCard({ language, t, news }: INewsListCardProps): React.JSX.Elem
               prefetch={false}
               onClick={(e: MouseEvent<HTMLAnchorElement>) => e.stopPropagation()}
             >
-              <ExternalLinkBlackIcon
-                size={16}
-                className="newsCard-content-read-icon"
-                ariaLabel="External link"
-              />
+              <ExternalLinkBlackIcon size={16} className="newsCard-content-read-icon" />
               <div className="newsCard-content-read-text">{t('common.read')}</div>
+              <NewWindowNotice label={t('components.header.newWindow')} />
             </Link>
           </div>
         )}

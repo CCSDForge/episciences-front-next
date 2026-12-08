@@ -241,6 +241,7 @@ export default function SectionDetailsClient({
                 <PaginatedArticleList
                   articles={filteredArticles}
                   language={language}
+                  rvcode={currentJournal?.code}
                   t={t}
                   className="sectionDetails-content-results-content-cards"
                 />

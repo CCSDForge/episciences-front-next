@@ -1,4 +1,4 @@
-import { render, screen } from '@testing-library/react';
+import { render, screen, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { describe, it, expect, vi } from 'vitest';
 import { checkA11y } from '@/test-utils/axe-helper';
@@ -12,13 +12,15 @@ vi.mock('@/components/Link/Link', () => ({
     children,
     title,
     target,
+    rel,
   }: {
     href: string;
     children: React.ReactNode;
     title?: string;
     target?: string;
+    rel?: string;
   }) => (
-    <a href={href} title={title} target={target}>
+    <a href={href} title={title} target={target} rel={rel}>
       {children}
     </a>
   ),
@@ -40,6 +42,7 @@ vi.mock('@/components/icons', () => ({
   BlueskyIcon: () => <span data-testid="bluesky-icon" />,
   ExternalLinkBlackIcon: () => <span data-testid="external-link-icon" />,
   RorIcon: () => <span data-testid="ror-icon" />,
+  CloseIcon: () => <span data-testid="close-icon" />,
 }));
 
 // Mock board service
@@ -146,32 +149,6 @@ describe('BoardCard', () => {
       const img = screen.getByRole('img');
       expect(img).toHaveAttribute('src', 'https://example.com/bob.jpg');
       expect(img).toHaveAttribute('alt', 'Bob Smith');
-    });
-
-    it('applies blur class when blurCard is true', () => {
-      const { container } = render(
-        <BoardCard
-          language="en"
-          t={mockT as any}
-          member={baseMember}
-          state="blurred"
-          onToggle={vi.fn()}
-        />
-      );
-      expect(container.querySelector('.boardCard-blur')).toBeInTheDocument();
-    });
-
-    it('does not apply blur class when blurCard is false', () => {
-      const { container } = render(
-        <BoardCard
-          language="en"
-          t={mockT as any}
-          member={baseMember}
-          state="default"
-          onToggle={vi.fn()}
-        />
-      );
-      expect(container.querySelector('.boardCard-blur')).not.toBeInTheDocument();
     });
 
     it('renders affiliations', () => {
@@ -302,7 +279,27 @@ describe('BoardCard', () => {
           onToggle={vi.fn()}
         />
       );
-      expect(screen.getByText('Website')).toBeInTheDocument();
+      const website = screen.getByText('pages.boards.website').closest('a');
+      expect(website).toHaveAttribute('rel', 'noopener noreferrer');
+      expect(within(website!).getByText('components.header.newWindow')).toHaveClass('sr-only');
+    });
+
+    it('announces the new window and sets rel on social network links', () => {
+      render(
+        <BoardCard
+          language="en"
+          t={mockT as any}
+          member={fullMember}
+          state="expanded"
+          onToggle={vi.fn()}
+        />
+      );
+      for (const testId of ['twitter-icon', 'mastodon-icon', 'bluesky-icon']) {
+        const link = screen.getByTestId(testId).closest('a');
+        expect(link).toHaveAttribute('target', '_blank');
+        expect(link).toHaveAttribute('rel', 'noopener noreferrer');
+        expect(within(link!).getByText('components.header.newWindow')).toHaveClass('sr-only');
+      }
     });
 
     it('does not render social icons when member has no social networks', () => {
@@ -316,6 +313,69 @@ describe('BoardCard', () => {
         />
       );
       expect(screen.queryByTestId('twitter-icon')).not.toBeInTheDocument();
+    });
+
+    it('renders a close button that calls onToggle', async () => {
+      const user = userEvent.setup();
+      const callback = vi.fn();
+      render(
+        <BoardCard
+          language="en"
+          t={mockT as any}
+          member={fullMember}
+          state="expanded"
+          onToggle={callback}
+        />
+      );
+      const closeButton = screen.getByRole('button', { name: 'pages.boards.closeMemberDetails' });
+      await user.click(closeButton);
+      expect(callback).toHaveBeenCalledTimes(1);
+    });
+
+    it('does not toggle when clicking the card body', async () => {
+      const user = userEvent.setup();
+      const callback = vi.fn();
+      render(
+        <BoardCard
+          language="en"
+          t={mockT as any}
+          member={fullMember}
+          state="expanded"
+          onToggle={callback}
+        />
+      );
+      await user.click(screen.getByText('Prof. Bob Smith is an expert in...'));
+      expect(callback).not.toHaveBeenCalled();
+    });
+
+    it('moves focus to the close button on expand and back to the card on collapse', () => {
+      const props = {
+        language: 'en' as const,
+        t: mockT as any,
+        member: fullMember,
+        onToggle: vi.fn(),
+      };
+      const { rerender } = render(<BoardCard {...props} state="default" />);
+
+      rerender(<BoardCard {...props} state="expanded" />);
+      expect(screen.getByRole('button', { name: 'pages.boards.closeMemberDetails' })).toHaveFocus();
+
+      rerender(<BoardCard {...props} state="default" />);
+      expect(screen.getByRole('button')).toHaveFocus();
+    });
+
+    it('expanded card has no accessibility violations', async () => {
+      const { container } = render(
+        <BoardCard
+          language="en"
+          t={mockT as any}
+          member={fullMember}
+          state="expanded"
+          onToggle={vi.fn()}
+        />
+      );
+      const results = await checkA11y(container);
+      expect(results).toHaveNoViolations();
     });
 
     it('applies boardCard-full class', () => {

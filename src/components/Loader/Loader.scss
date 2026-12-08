@@ -12,3 +12,48 @@
     width: 100px;
   }
 }
+
+// The wrapper rotates, not the SVG content: a transform on an HTML element is
+// compositor-only, whereas animating SVG attributes would repaint every frame.
+.loader-spinner {
+  display: inline-block;
+  width: 60px;
+  height: 60px;
+  color: var(--primary);
+  animation: loader-spin 0.8s linear infinite;
+}
+
+.loader-spinner-svg {
+  display: block;
+}
+
+@keyframes loader-spin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+// Reduced motion: a loading indicator is functional feedback, not decoration, so it must
+// not freeze (a static arc reads as a hung page). The global rule in
+// styles/accessibility.scss collapses every animation to one 0.01ms run; this override
+// (class + !important beats `*` + !important) swaps the rotation for a slow opacity pulse
+// with no movement, which stays safe for users with vestibular disorders.
+@media (prefers-reduced-motion: reduce) {
+  .loader-spinner {
+    animation-name: loader-pulse !important;
+    animation-duration: 2s !important;
+    animation-timing-function: ease-in-out !important;
+    animation-iteration-count: infinite !important;
+  }
+}
+
+@keyframes loader-pulse {
+  0%,
+  100% {
+    opacity: 1;
+  }
+
+  50% {
+    opacity: 0.35;
+  }
+}

@@ -8,18 +8,15 @@ interface IAuthorsSearchInputProps {
   readonly value: string;
   readonly placeholder: string;
   readonly onChangeCallback: (search: string) => void;
-  /**
-   * Optional label for screen readers.
-   * Defaults to "Search authors" if not provided.
-   */
-  readonly ariaLabel?: string;
+  /** Translated label for screen readers (rendered as a visually hidden <label>). */
+  readonly ariaLabel: string;
 }
 
 export default function AuthorsSearchInput({
   value,
   placeholder,
   onChangeCallback,
-  ariaLabel = 'Search authors',
+  ariaLabel,
 }: IAuthorsSearchInputProps): React.JSX.Element {
   const inputId = useId();
 
@@ -37,7 +34,7 @@ export default function AuthorsSearchInput({
         onChange={(e: ChangeEvent<HTMLInputElement>): void => onChangeCallback(e.target.value)}
         aria-label={ariaLabel}
       />
-      <SearchIcon size={16} className="authorsSearchInput-icon" ariaLabel="Search" />
+      <SearchIcon size={16} className="authorsSearchInput-icon" />
     </div>
   );
 }

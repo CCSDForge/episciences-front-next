@@ -3,9 +3,6 @@ import {
   transformArticleForDisplay,
   fetchArticle,
   fetchArticles,
-  fetchAcceptedArticles,
-  fetchExportLink,
-  getArticleById,
   fetchArticleMetadata,
 } from '../article';
 
@@ -203,144 +200,32 @@ describe('article service', () => {
       expect(url).toContain('id%5B%5D=7');
     });
 
+    it('adds the articles-accepted tags only when onlyAccepted is set', async () => {
+      mockFetchWithRetry.mockResolvedValue({
+        json: async () => ({ 'hydra:member': [], 'hydra:totalItems': 0 }),
+      });
+
+      await fetchArticles({ rvcode: 'epijinfo', page: 1, itemsPerPage: 10 });
+      expect(mockFetchWithRetry.mock.calls[0][1].next.tags).toEqual([
+        'articles',
+        'articles-epijinfo',
+      ]);
+
+      await fetchArticles({ rvcode: 'epijinfo', page: 1, itemsPerPage: 10, onlyAccepted: true });
+      expect(mockFetchWithRetry.mock.calls[1][1].next.tags).toEqual([
+        'articles',
+        'articles-epijinfo',
+        'articles-accepted',
+        'articles-accepted-epijinfo',
+      ]);
+    });
+
     it('returns an empty result and logs on failure', async () => {
       mockFetchWithRetry.mockRejectedValue(new Error('boom'));
 
       const result = await fetchArticles({ rvcode: 'epijinfo', page: 1, itemsPerPage: 10 });
 
       expect(result).toEqual({ data: [], totalItems: 0, range: undefined });
-    });
-  });
-
-  describe('fetchAcceptedArticles', () => {
-    const originalFetch = global.fetch;
-
-    afterEach(() => {
-      global.fetch = originalFetch;
-    });
-
-    it('returns transformed articles, total and types', async () => {
-      global.fetch = vi.fn().mockResolvedValue({
-        ok: true,
-        json: async () => ({
-          articles: [{ id: 1, title: 'A' }],
-          total: 1,
-          types: ['research-article'],
-        }),
-      }) as unknown as typeof fetch;
-
-      const result = await fetchAcceptedArticles('epijinfo', 1, {
-        type: 'research-article',
-        tagged: ['tag1'],
-      });
-
-      expect(result.total).toBe(1);
-      expect(result.types).toEqual(['research-article']);
-      expect(result.articles).toEqual([{ id: 1, title: 'A' }]);
-    });
-
-    it('defaults types to an empty array when absent', async () => {
-      global.fetch = vi.fn().mockResolvedValue({
-        ok: true,
-        json: async () => ({ articles: [], total: 0 }),
-      }) as unknown as typeof fetch;
-
-      const result = await fetchAcceptedArticles('epijinfo');
-
-      expect(result.types).toEqual([]);
-    });
-
-    it('throws when the response is not ok', async () => {
-      global.fetch = vi.fn().mockResolvedValue({ ok: false }) as unknown as typeof fetch;
-
-      await expect(fetchAcceptedArticles('epijinfo')).rejects.toThrow(
-        'Failed to fetch accepted articles'
-      );
-    });
-  });
-
-  describe('fetchExportLink', () => {
-    const originalFetch = global.fetch;
-
-    afterEach(() => {
-      global.fetch = originalFetch;
-    });
-
-    it('returns the exported text on success', async () => {
-      global.fetch = vi.fn().mockResolvedValue({
-        ok: true,
-        text: async () => '@article{...}',
-      }) as unknown as typeof fetch;
-
-      const result = await fetchExportLink(42, 'bibtex', 'epijinfo');
-
-      expect(result).toBe('@article{...}');
-      expect(global.fetch).toHaveBeenCalledWith(
-        'https://api.epijinfo.test/papers/export/42/bibtex?code=epijinfo',
-        {
-          next: {
-            revalidate: 3600,
-            tags: ['articles', 'article-42', 'articles-epijinfo'],
-          },
-        }
-      );
-    });
-
-    it('returns null when the response is not ok', async () => {
-      global.fetch = vi.fn().mockResolvedValue({ ok: false }) as unknown as typeof fetch;
-
-      const result = await fetchExportLink(42, 'endnote', 'epijinfo');
-
-      expect(result).toBeNull();
-    });
-
-    it('returns null and logs on fetch error', async () => {
-      global.fetch = vi
-        .fn()
-        .mockRejectedValue(new Error('network down')) as unknown as typeof fetch;
-
-      const result = await fetchExportLink(42, 'bibtex', 'epijinfo');
-
-      expect(result).toBeNull();
-    });
-  });
-
-  describe('getArticleById', () => {
-    const originalFetch = global.fetch;
-
-    afterEach(() => {
-      global.fetch = originalFetch;
-    });
-
-    it('returns a transformed article on success', async () => {
-      global.fetch = vi.fn().mockResolvedValue({
-        ok: true,
-        json: async () => ({ id: 1, title: 'Already Formatted', authors: [] }),
-      }) as unknown as typeof fetch;
-
-      const result = await getArticleById(1);
-
-      expect(result).toEqual({ id: 1, title: 'Already Formatted', authors: [] });
-    });
-
-    it('returns undefined and logs when the response is not ok', async () => {
-      global.fetch = vi
-        .fn()
-        .mockResolvedValue({ ok: false, status: 404 }) as unknown as typeof fetch;
-
-      const result = await getArticleById('missing');
-
-      expect(result).toBeUndefined();
-    });
-
-    it('returns undefined and logs on fetch error', async () => {
-      global.fetch = vi
-        .fn()
-        .mockRejectedValue(new Error('network down')) as unknown as typeof fetch;
-
-      const result = await getArticleById(1);
-
-      expect(result).toBeUndefined();
     });
   });
 

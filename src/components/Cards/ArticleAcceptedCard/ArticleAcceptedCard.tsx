@@ -11,6 +11,8 @@ import { IArticle } from '@/types/article';
 import { getArticleTypeLabel, getAbstractText } from '@/utils/article';
 import { formatDate } from '@/utils/date';
 import { AvailableLanguage } from '@/utils/i18n';
+import { getFileLinkLabel } from '@/utils/link-label';
+import NewWindowNotice from '@/components/NewWindowNotice/NewWindowNotice';
 
 export interface IArticleAcceptedCard extends IArticle {
   openedAbstract: boolean;
@@ -35,9 +37,10 @@ function ArticleAcceptedCard({
         <div className="articleAcceptedCard-tag">{t(getArticleTypeLabel(article.tag))}</div>
       )}
       {article.docLink && (
-        <Link href={article.docLink} target="_blank">
+        <Link href={article.docLink} target="_blank" rel="noopener noreferrer">
           <div className="articleAcceptedCard-title">
-            <MathJax dynamic>{article.title}</MathJax>
+            <MathJax>{article.title}</MathJax>
+            <NewWindowNotice label={t('components.header.newWindow')} />
           </div>
         </Link>
       )}
@@ -50,26 +53,19 @@ function ArticleAcceptedCard({
             type="button"
             className={`articleAcceptedCard-abstract-title ${!article.openedAbstract && 'articleAcceptedCard-abstract-title-closed'}`}
             onClick={toggleAbstractCallback}
+            aria-expanded={Boolean(article.openedAbstract)}
           >
             <div className="articleAcceptedCard-abstract-title-text">{t('common.abstract')}</div>
             {article.openedAbstract ? (
-              <CaretUpBlackIcon
-                size={14}
-                className="articleAcceptedCard-abstract-title-caret"
-                ariaLabel="Collapse abstract"
-              />
+              <CaretUpBlackIcon size={14} className="articleAcceptedCard-abstract-title-caret" />
             ) : (
-              <CaretDownBlackIcon
-                size={14}
-                className="articleAcceptedCard-abstract-title-caret"
-                ariaLabel="Expand abstract"
-              />
+              <CaretDownBlackIcon size={14} className="articleAcceptedCard-abstract-title-caret" />
             )}
           </button>
           <div
             className={`articleAcceptedCard-abstract-content ${article.openedAbstract && 'articleAcceptedCard-abstract-content-opened'}`}
           >
-            <MathJax dynamic>{getAbstractText(article.abstract, language)}</MathJax>
+            <MathJax>{getAbstractText(article.abstract, language)}</MathJax>
           </div>
         </div>
       )}
@@ -81,12 +77,20 @@ function ArticleAcceptedCard({
         )}
         <div className="articleAcceptedCard-anchor-icons">
           {article.docLink && (
-            <Link href={article.docLink} target="_blank">
+            <Link
+              href={article.docLink}
+              target="_blank"
+              rel="noopener noreferrer"
+              aria-label={getFileLinkLabel(
+                article.repositoryIdentifier || t('common.pdf'),
+                article.title,
+                t('components.header.newWindow')
+              )}
+            >
               <div className="articleAcceptedCard-anchor-icons-download">
                 <DownloadBlackIcon
                   size={16}
                   className="articleAcceptedCard-anchor-icons-download-download-icon"
-                  ariaLabel="Download"
                 />
                 <div className="articleAcceptedCard-anchor-icons-download-text">
                   {article.repositoryIdentifier}

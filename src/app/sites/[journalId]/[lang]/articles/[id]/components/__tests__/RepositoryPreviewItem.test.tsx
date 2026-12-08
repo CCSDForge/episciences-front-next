@@ -1,7 +1,13 @@
 import { render, screen, fireEvent } from '@testing-library/react';
-import { describe, it, expect } from 'vitest';
+import { describe, it, expect, vi } from 'vitest';
 import RepositoryPreviewItem, { RepositoryPreviewItemLabels } from '../RepositoryPreviewItem';
 import { RepositoryPreview } from '@/types/repository-preview';
+
+// Components under test render <Link>, which calls useTranslation(); provide a
+// stub so react-i18next doesn't warn about a missing i18next instance.
+vi.mock('react-i18next', () => ({
+  useTranslation: () => ({ t: (key: string) => key, i18n: { language: 'en' } }),
+}));
 
 const labels: RepositoryPreviewItemLabels = {
   preview: 'Preview',

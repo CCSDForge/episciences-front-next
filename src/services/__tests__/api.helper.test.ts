@@ -1,5 +1,5 @@
 import { describe, it, expect, vi, beforeEach, afterEach } from 'vitest';
-import { apiCall, fetchPaginatedResults, fetchResourceById, transformData } from '../api.helper';
+import { apiCall } from '../api.helper';
 
 describe('api.helper', () => {
   const mockFetch = vi.fn();
@@ -76,81 +76,6 @@ describe('api.helper', () => {
           }),
         })
       );
-    });
-  });
-
-  describe('fetchPaginatedResults', () => {
-    it('should construct query params correctly', async () => {
-      const mockResponse = {
-        'hydra:member': [{ id: 1 }],
-        'hydra:totalItems': 10,
-      };
-      mockFetch.mockResolvedValue({
-        ok: true,
-        json: async () => mockResponse,
-      });
-
-      const result = await fetchPaginatedResults('items', {
-        page: 2,
-        itemsPerPage: 20,
-        filter: 'active',
-      });
-
-      expect(mockFetch).toHaveBeenCalledWith(expect.stringContaining('page=2'), expect.any(Object));
-      expect(mockFetch).toHaveBeenCalledWith(
-        expect.stringContaining('itemsPerPage=20'),
-        expect.any(Object)
-      );
-      expect(mockFetch).toHaveBeenCalledWith(
-        expect.stringContaining('filter=active'),
-        expect.any(Object)
-      );
-
-      expect(result).toEqual({
-        data: [{ id: 1 }],
-        totalItems: 10,
-      });
-    });
-
-    it('should apply transformer if provided', async () => {
-      const mockResponse = {
-        'hydra:member': [{ id: 1, name: 'raw' }],
-        'hydra:totalItems': 1,
-      };
-      mockFetch.mockResolvedValue({
-        ok: true,
-        json: async () => mockResponse,
-      });
-
-      const transformer = (item: any) => ({ ...item, transformed: true });
-
-      const result = await fetchPaginatedResults('items', {}, transformer);
-
-      expect(result.data[0]).toEqual({ id: 1, name: 'raw', transformed: true });
-    });
-  });
-
-  describe('fetchResourceById', () => {
-    it('should fetch specific resource', async () => {
-      mockFetch.mockResolvedValue({
-        ok: true,
-        json: async () => ({ id: 123 }),
-      });
-
-      await fetchResourceById('users', 123);
-
-      expect(mockFetch).toHaveBeenCalledWith(
-        expect.stringContaining('/users/123'),
-        expect.any(Object)
-      );
-    });
-  });
-
-  describe('transformData', () => {
-    it('should transform single item', () => {
-      const input = { val: 1 };
-      const output = transformData(input, i => ({ val: i.val + 1 }));
-      expect(output).toEqual({ val: 2 });
     });
   });
 });

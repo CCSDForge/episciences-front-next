@@ -53,7 +53,8 @@ vi.mock('@/components/icons', () => ({
     <span
       data-testid="caret-up"
       data-size={size}
-      role="img"
+      role={ariaLabel ? 'img' : undefined}
+      aria-hidden={!ariaLabel}
       aria-label={ariaLabel}
       className={className}
     />
@@ -70,7 +71,8 @@ vi.mock('@/components/icons', () => ({
     <span
       data-testid="caret-down"
       data-size={size}
-      role="img"
+      role={ariaLabel ? 'img' : undefined}
+      aria-hidden={!ariaLabel}
       aria-label={ariaLabel}
       className={className}
     />
@@ -144,9 +146,9 @@ describe('LanguageDropdown', () => {
         value: 'false',
       },
       {
-        description: 'button has descriptive aria-label',
+        description: 'button aria-label starts with the visible language code (label in name)',
         attribute: 'aria-label',
-        value: 'Select language',
+        value: 'EN - Select language',
       },
     ])('$description', ({ attribute, value }) => {
       render(<LanguageDropdown />);
@@ -363,21 +365,24 @@ describe('LanguageDropdown', () => {
       expect(screen.getByTestId('caret-up')).toBeInTheDocument();
     });
 
-    it('caret down has descriptive aria-label', () => {
+    it('caret down is decorative', () => {
       render(<LanguageDropdown />);
 
+      // Decorative: the state is conveyed by the button's aria-expanded
       const caret = screen.getByTestId('caret-down');
-      expect(caret).toHaveAttribute('aria-label', 'Expand language menu');
+      expect(caret).not.toHaveAttribute('aria-label');
+      expect(caret).toHaveAttribute('aria-hidden', 'true');
     });
 
-    it('caret up has descriptive aria-label', async () => {
+    it('caret up is decorative', async () => {
       const user = userEvent.setup();
       render(<LanguageDropdown />);
 
       await user.click(screen.getByRole('button'));
 
       const caret = screen.getByTestId('caret-up');
-      expect(caret).toHaveAttribute('aria-label', 'Collapse language menu');
+      expect(caret).not.toHaveAttribute('aria-label');
+      expect(caret).toHaveAttribute('aria-hidden', 'true');
     });
   });
 
@@ -420,8 +425,8 @@ describe('LanguageDropdown', () => {
       );
 
       // Open dropdown
-      await user.click(screen.getByRole('button', { name: 'Select language' }));
-      expect(screen.getByRole('button', { name: 'Select language' })).toHaveAttribute(
+      await user.click(screen.getByRole('button', { name: 'EN - Select language' }));
+      expect(screen.getByRole('button', { name: 'EN - Select language' })).toHaveAttribute(
         'aria-expanded',
         'true'
       );
@@ -430,7 +435,7 @@ describe('LanguageDropdown', () => {
       await user.click(screen.getByTestId('outside-button'));
 
       await waitFor(() => {
-        expect(screen.getByRole('button', { name: 'Select language' })).toHaveAttribute(
+        expect(screen.getByRole('button', { name: 'EN - Select language' })).toHaveAttribute(
           'aria-expanded',
           'false'
         );

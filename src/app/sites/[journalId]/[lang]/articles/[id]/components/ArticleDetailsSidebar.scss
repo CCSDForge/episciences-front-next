@@ -1,0 +1,416 @@
+@use '@/styles/mixins';
+@use '@/styles/breakpoints.scss';
+.articleDetailsSidebar {
+  // Width comes from the article page grid column (ArticleDetails.scss).
+  min-width: 0;
+
+  &-links {
+    cursor: pointer;
+    display: flex;
+    flex-wrap: wrap;
+    row-gap: 12px;
+    column-gap: 16px;
+    margin-bottom: 30px;
+
+    @media (max-width: breakpoints.$xsm) {
+      padding-bottom: 20px;
+      border-bottom: 1px solid var(--grey-light);
+      margin-bottom: 10px;
+    }
+
+    &-link {
+      display: flex;
+      gap: 9px;
+      padding: 8px;
+      border: 1px solid var(--primary-border);
+      border-bottom: 4px solid var(--accent-border);
+
+      &-button {
+        display: flex;
+        align-items: center;
+        gap: 9px;
+        background: none;
+        border: none;
+        padding: 0;
+        margin: 0;
+        cursor: pointer;
+        color: inherit;
+        font: inherit;
+        width: 100%;
+        text-align: left;
+      }
+
+      &-text {
+        font-size: 14px;
+        white-space: nowrap;
+        padding-right: 2px;
+      }
+
+      &-modal {
+        position: relative;
+
+        &-content {
+          position: absolute;
+          left: 0;
+          top: 39px;
+          display: none;
+          z-index: 3;
+
+          &-links {
+            cursor: pointer;
+            display: flex;
+            flex-direction: column;
+            gap: 10px;
+            padding: 4px 8px 4px 8px;
+            background: var(--surface-raised);
+            color: var(--grey);
+            border: 1px solid var(--grey-light);
+            box-shadow: 0px 3px 6px var(--grey);
+            font-size: 14px;
+
+            &-link {
+              display: flex;
+              gap: 8px;
+              cursor: pointer;
+              background: none;
+              border: none;
+              padding: 0;
+              text-align: left;
+              font: inherit;
+
+              &:hover {
+                color: var(--grey-dark);
+              }
+            }
+          }
+
+          &-displayed {
+            display: block;
+          }
+        }
+      }
+    }
+  }
+
+  &-publicationDetails {
+    display: flex;
+    flex-direction: column;
+    gap: 25px;
+    margin-bottom: 32px;
+
+    @media (max-width: breakpoints.$xsm) {
+      padding-bottom: 16px;
+      border-bottom: 1px solid var(--grey-light);
+    }
+
+    &-title {
+      background: none;
+      border: none;
+      padding: 0;
+      font: inherit;
+      color: inherit;
+      width: 100%;
+      text-align: left;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      cursor: pointer;
+
+      &-text {
+        font-size: 16px;
+        font-weight: bold;
+      }
+
+      &-caret {
+        width: 14px;
+      }
+    }
+
+    &-content {
+      display: none;
+
+      &-opened {
+        display: flex;
+        flex-direction: column;
+        gap: 10px;
+      }
+
+      &-row {
+        display: flex;
+        justify-content: space-between;
+        color: var(--grey);
+        font-size: 14px;
+
+        &-publicationDate {
+          color: var(--black);
+
+          &-value {
+            color: var(--grey-dark);
+          }
+        }
+      }
+    }
+  }
+
+  &-volumeDetails {
+    margin-bottom: 32px;
+
+    &-number {
+      font-size: 21px;
+      font-weight: bold;
+      color: var(--primary-text);
+    }
+
+    &-section {
+      font-size: 21px;
+      font-weight: bold;
+      color: var(--primary-text);
+      margin-top: 8px;
+      margin-bottom: 32px;
+    }
+
+    &-title {
+      font-size: 14px;
+      font-weight: 600;
+      margin-top: 8px;
+      margin-bottom: 32px;
+
+      @media (max-width: breakpoints.$xsm) {
+        padding-bottom: 16px;
+        border-bottom: 1px solid var(--grey-light);
+      }
+    }
+  }
+
+  &-funding {
+    display: flex;
+    flex-direction: column;
+    gap: 25px;
+    margin-bottom: 16px;
+
+    &-title {
+      background: none;
+      border: none;
+      font: inherit;
+      color: inherit;
+      width: 100%;
+      text-align: left;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      cursor: pointer;
+      border-bottom: 1px solid var(--grey-light);
+      padding-bottom: 8px;
+
+      &-text {
+        font-size: 16px;
+        font-weight: bold;
+      }
+
+      &-caret {
+        width: 14px;
+      }
+    }
+
+    &-content {
+      display: none;
+
+      &-opened {
+        display: flex;
+        flex-direction: column;
+        gap: 10px;
+      }
+
+      &-row {
+        display: flex;
+        justify-content: space-between;
+        color: var(--grey);
+        font-size: 14px;
+      }
+    }
+  }
+
+  &-doi {
+    margin-bottom: 32px;
+
+    &-label {
+      font-size: 16px;
+      font-weight: bold;
+      color: var(--black);
+      margin-bottom: 8px;
+    }
+
+    &-link {
+      font-size: 16px;
+      color: var(--primary-text);
+      text-decoration: underline;
+      word-break: break-all;
+
+      &:hover {
+        text-decoration: none;
+      }
+    }
+  }
+
+  &-license {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    margin-bottom: 32px;
+
+    &-label {
+      font-size: 16px;
+      font-weight: bold;
+      color: var(--black);
+    }
+
+    &-content {
+      color: var(--primary-text);
+      font-size: 14px;
+      font-weight: normal;
+
+      &-link {
+        text-decoration: underline;
+
+        &:hover {
+          text-decoration: none;
+        }
+      }
+    }
+  }
+
+  &-metrics {
+    display: flex;
+    flex-direction: column;
+    gap: 16px;
+    margin-bottom: 16px;
+
+    &-title {
+      font-size: 16px;
+      font-weight: bold;
+      border-bottom: 1px solid var(--grey-light);
+      padding-bottom: 8px;
+    }
+
+    &-data {
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      gap: 40px;
+      padding: 20px 0;
+
+      &-divider {
+        width: 2px;
+        height: 60px;
+        background: var(--primary);
+      }
+
+      &-item {
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        gap: 8px;
+
+        &-number {
+          color: var(--primary-text);
+          font-size: 30px;
+          font-weight: normal;
+          line-height: 1;
+        }
+
+        &-label {
+          color: var(--grey);
+          font-size: 16px;
+          font-weight: normal;
+        }
+      }
+    }
+  }
+
+  &-recommended {
+    display: flex;
+    flex-direction: column;
+    gap: 25px;
+    margin-top: 16px;
+    margin-bottom: 16px;
+
+    &-title {
+      background: none;
+      border: none;
+      font: inherit;
+      color: inherit;
+      width: 100%;
+      text-align: left;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      cursor: pointer;
+      border-bottom: 1px solid var(--grey-light);
+      padding-bottom: 8px;
+
+      &-text {
+        font-size: 16px;
+        font-weight: bold;
+      }
+
+      &-caret {
+        width: 14px;
+      }
+    }
+
+    &-content {
+      display: none;
+
+      &-opened {
+        display: block;
+      }
+    }
+
+    &-list {
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+      margin: 0;
+      padding: 0;
+      list-style: none;
+    }
+
+    &-card {
+      display: flex;
+      flex-direction: column;
+      gap: 16px;
+      padding: 24px 24px 16px;
+      border: 1px solid;
+      @include mixins.elevated-card;
+      border-bottom: 4px solid var(--accent-border);
+      color: inherit;
+      text-decoration: none;
+
+      &-title {
+        display: -webkit-box;
+        -webkit-box-orient: vertical;
+        -webkit-line-clamp: 3;
+        line-clamp: 3;
+        overflow: hidden;
+        font-size: 16px;
+        font-weight: 600;
+        line-height: 1.4;
+        overflow-wrap: anywhere;
+      }
+
+      &-seeMore {
+        display: flex;
+        align-items: center;
+        justify-content: flex-end;
+        gap: 8px;
+        color: var(--primary-text);
+        font-size: 14px;
+        font-weight: 600;
+      }
+
+      &:hover &-title {
+        text-decoration: underline;
+      }
+    }
+  }
+}

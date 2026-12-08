@@ -50,10 +50,15 @@ export async function fetchArticles({
     articleIds.forEach(id => params.append('id[]', id));
   }
 
+  const tags = ['articles', `articles-${rvcode}`];
+  if (onlyAccepted) {
+    tags.push('articles-accepted', `articles-accepted-${rvcode}`);
+  }
+
   try {
     const apiRoot = getJournalApiUrl(rvcode);
     const response = await fetchWithRetry(`${apiRoot}${API_PATHS.papers}?${params}`, {
-      next: { revalidate: CACHE_TTL.articles, tags: ['articles', `articles-${rvcode}`] },
+      next: { revalidate: CACHE_TTL.articles, tags },
     });
 
     const data = await response.json();
@@ -89,58 +94,6 @@ export async function fetchArticles({
       range: undefined,
     };
   }
-}
-
-export interface ArticleAcceptedFilter {
-  type?: string;
-  tagged?: string[];
-}
-
-export async function fetchAcceptedArticles(
-  rvcode: string,
-  page: number = 1,
-  filters: ArticleAcceptedFilter = {}
-): Promise<{
-  articles: FetchedArticle[];
-  total: number;
-  types: string[];
-}> {
-  const queryParams = new URLSearchParams();
-  queryParams.append('page', page.toString());
-
-  if (filters.type) {
-    queryParams.append('type', filters.type);
-  }
-
-  if (filters.tagged && filters.tagged.length > 0) {
-    filters.tagged.forEach(tag => {
-      queryParams.append('tagged[]', tag);
-    });
-  }
-
-  const apiUrl = getJournalApiUrl(rvcode);
-  const response = await fetch(`${apiUrl}/articles/accepted?${queryParams.toString()}`, {
-    method: 'GET',
-    headers: {
-      Accept: 'application/json',
-    },
-    next: {
-      revalidate: CACHE_TTL.articles,
-      tags: ['articles-accepted', `articles-accepted-${rvcode}`],
-    },
-  });
-
-  if (!response.ok) {
-    throw new Error('Failed to fetch accepted articles');
-  }
-
-  const data = await response.json();
-
-  return {
-    articles: data.articles.map(transformArticleForDisplay),
-    total: data.total,
-    types: data.types || [],
-  };
 }
 
 /**
@@ -194,45 +147,6 @@ export async function fetchArticle(
     } else {
       log.error(`Erreur lors de la récupération de l'article ${paperid}:`, error);
     }
-    return null;
-  }
-}
-
-/**
- * Récupère les métadonnées d'un article dans un format spécifique
- */
-export async function fetchExportLink(
-  paperid: number,
-  type: 'bibtex' | 'endnote',
-  rvcode: string = ''
-): Promise<string | null> {
-  try {
-    const journalCode = process.env.NEXT_PUBLIC_JOURNAL_RVCODE || rvcode;
-    const apiUrl = getJournalApiUrl(journalCode);
-
-    // Pour l'export, on construit l'URL mais on ne fait pas le fetch nous-mêmes si c'est pour un lien href
-    // Mais ici la fonction semble retourner le contenu ?
-    // "fetchExportLink" -> retourne le texte
-
-    const response = await fetch(
-      `${apiUrl}${API_PATHS.papers}export/${encodeURIComponent(paperid)}/${type}?code=${journalCode}`,
-      {
-        next: {
-          revalidate: CACHE_TTL.articles,
-          tags: ['articles', `article-${paperid}`, journalCode && `articles-${journalCode}`].filter(
-            Boolean
-          ) as string[],
-        },
-      }
-    );
-
-    if (!response.ok) {
-      return null;
-    }
-
-    return await response.text();
-  } catch (error) {
-    log.error(`Error fetching export link for paper ${paperid}:`, error);
     return null;
   }
 }
@@ -293,26 +207,6 @@ function createMinimalArticle(rawArticle: any): FetchedArticle | undefined {
     pdfLink: '',
     metrics: { views: 0, downloads: 0 },
   };
-}
-
-/**
- * Récupère un article par son ID
- */
-export async function getArticleById(id: string | number): Promise<FetchedArticle | undefined> {
-  try {
-    const apiRoot = process.env.NEXT_PUBLIC_API_ROOT_ENDPOINT || '';
-    const response = await fetch(`${apiRoot}${API_PATHS.papers}${encodeURIComponent(id)}`);
-
-    if (!response.ok) {
-      throw new Error(`Failed to fetch article. Status: ${response.status}`);
-    }
-
-    const rawArticle = await response.json();
-    return transformArticleForDisplay(rawArticle);
-  } catch (error) {
-    log.error('Error fetching article:', error);
-    return undefined;
-  }
 }
 
 /**

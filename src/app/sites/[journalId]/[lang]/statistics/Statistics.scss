@@ -46,8 +46,17 @@
         }
 
         &-tile {
+          // Native <button>: reset UA styles so it looks like the other filter tiles
+          background: none;
+          border: 0;
+          padding: 0;
+          font: inherit;
+          color: inherit;
+          cursor: pointer;
+
           @media (max-width: breakpoints.$xsm) {
             display: flex;
+            align-items: center;
             gap: 4px;
             font-size: 14px;
           }
