@@ -21,6 +21,8 @@ Usually the right type is clear. Three of them cause the most questions:
 
 ## [Unreleased]
 
+## [v1.3.0] - 2026-12-08
+
 ### Added
 
 - **Journal Management CLI**: Added an interactive and flag-driven CLI command (`npm run add-journal`, `scripts/add-journal.mjs`) to create new journals and convert preproduction journals to production, including Episciences API validation, WCAG 2.2 AA color selection from the Episciences palette, default logo fallback, and safety checks against file system race conditions and accidental overwrites (PR #151).
