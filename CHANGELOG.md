@@ -40,6 +40,9 @@ Usually the right type is clear. Three of them cause the most questions:
   - Respected user preference for `prefers-reduced-motion` during animated scrolling to board groups (PR #145).
   - Updated localized labels for "former members" across English, French, and Spanish (`common.boards.formerMembers`).
 - **Inline Script Client Rendering**: Converted `InlineScript` to a Client Component to eliminate SSR warnings regarding executable script tags.
+- **Software Heritage Preview Loaded on Demand**: The Software Heritage viewer in "Linked publications" is now closed by default and only loaded after a click on "Preview" (sandboxed, no referrer), with a note that it loads external content from `archive.softwareheritage.org`. No third-party cookie is set and ~320 KB are no longer downloaded on page load (Lighthouse Best Practices). The badge links to the archive and announces the new window, and the "Preview" and "Open on Software Heritage" actions sit right next to it as secondary buttons. The preview is offered only for object types the archive can embed (`cnt`, `dir`). Adds 2 translation keys (en/fr/es).
+- **Graphical Abstract Loading**: The graphical abstract is fetched early (`loading="eager"`, `fetchPriority="high"`) and displayed in a reserved box (`object-fit: scale-down`), so it no longer pushes the abstract down once loaded (Desktop LCP and CLS). The header logos use `loading`/`fetchPriority` instead of the `priority` prop deprecated in Next.js 16.
+- **Lighter ORCID Icon**: Replaced the 800x800 PNG embedded in `public/icons/orcid.svg` (57 KB) with the vector ORCID iD icon (< 1 KB).
 
 ### Removed
 
@@ -49,6 +52,9 @@ Usually the right type is clear. Three of them cause the most questions:
 
 - **ESLint Configuration**: `npm run lint` aborted with "could not find plugin jsx-a11y" when the working copy contained files outside the `eslint-config-next` globs, such as local Yarn PnP leftovers (`.pnp.cjs`, `.yarn/`). The project rules now reuse the preset object's file globs safely (only applying `files` when defined and failing fast if `jsx-a11y` is missing from `eslint-config-next`), and gitignored local directories (`.pnp.*`, `.yarn/**`, local agent folders, `tmp/`, `external-assets/`, `.vitest/`) are ignored (flat config does not read `.gitignore`).
 - **Empty Article References**: Dropped placeholder references returned by the API with neither citation text nor DOI (e.g. `{"@key": "ref1", "unstructured_citation": ""}`), which rendered as an empty numbered list. The References section is now hidden when no usable reference remains. A single citation object (XML-to-JSON single-element case) is also handled.
+- **Skip Links**: The "Skip to main content" link now has a target (`#main-content`, focusable, kept clear of the fixed header through a `--header-height` CSS variable that follows the full and reduced header), and the "Skip to search" target `#search-bar` also exists before hydration.
+- **Software Heritage Identifier Detection**: Linked publications were treated as Software Heritage identifiers whenever their value contained "swh"; an actual SWHID (with optional qualifiers) is now required, and an SWHID that carries a citation keeps its badge.
+- **Lighthouse Accessibility and Layout Shifts**: The language selector's accessible name now starts with its visible text ("EN - Language selector"); mobile footer links have larger touch targets (WCAG 2.5.8); the footer logo has intrinsic dimensions; the pre-hydration search bar has the same markup as the hydrated one, and the header no longer animates its height.
 - **Search Bar Focus Layout**: Resolved a display gap between the search input and submit button when focused by removing the flex gap on `.header-postheader-search-form`, spacing the back button with right margin, and nesting the clear button inside the input container.
 
 - **Statistics Journal Configuration**: Passed journal-specific configuration (`.env.local.<journal>`) from the server page component down to client statistics and pie chart components, ensuring block visibility/ordering flags and custom palette colors are respected. Completely hid empty statistics sections when all their nested blocks are disabled (PR #140).
@@ -59,6 +65,7 @@ Usually the right type is clear. Three of them cause the most questions:
 
 ### Security
 
+- **CSP for Software Heritage**: Synced the repository nginx templates and `docs/NGINX_INTEGRATION.md` with production by allowing `https://archive.softwareheritage.org` in `frame-src` and `img-src`. A test now checks the directives in the actual header value rather than in the comments above it.
 - **Dependency Vulnerability Remediation**: Resolved vulnerabilities via `npm audit fix` for `sharp`, `source-map-js`, `brace-expansion`, and `postcss-selector-parser`, and bumped `next` to `16.3.8`.
 
 ## [v1.2.2] - 2026-09-29

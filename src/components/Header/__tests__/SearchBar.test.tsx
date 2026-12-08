@@ -1,6 +1,7 @@
 import { render, screen, fireEvent, waitFor } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { describe, it, expect, vi, beforeEach } from 'vitest';
+import { renderToString } from 'react-dom/server';
 import SearchBar from '../SearchBar';
 
 // --- Mocks ---
@@ -263,6 +264,42 @@ describe('SearchBar', () => {
         const input = screen.getByRole('textbox');
         expect(input).toHaveAttribute('aria-label');
       });
+    });
+  });
+
+  // ─────────────────────────────────────────────────────────────────────────
+  // Server-rendered markup (before hydration)
+  // ─────────────────────────────────────────────────────────────────────────
+  describe('server-rendered markup', () => {
+    function renderServerMarkup(props: React.ComponentProps<typeof SearchBar> = {}) {
+      const container = document.createElement('div');
+      container.innerHTML = renderToString(<SearchBar {...props} />);
+      return container;
+    }
+
+    it('exposes the #search-bar skip-link target before hydration', () => {
+      const container = renderServerMarkup();
+      expect(container.querySelector('#search-bar')).not.toBeNull();
+      expect(container.querySelector('#search-input')).toBeDisabled();
+    });
+
+    it('matches the hydrated unfocused markup (ids, icon label, submit control type)', async () => {
+      const serverMarkup = renderServerMarkup();
+      const { container } = render(<SearchBar />);
+      await waitFor(() => expect(container.querySelector('#search-input')).not.toBeDisabled());
+
+      expect(serverMarkup.querySelector('[data-testid="search-icon"]')).toHaveAttribute(
+        'aria-label',
+        'Search icon'
+      );
+      expect(serverMarkup.querySelector('.header-postheader-search-submit button')).toHaveAttribute(
+        'type',
+        'button'
+      );
+      expect(container.querySelector('.header-postheader-search-submit button')).toHaveAttribute(
+        'type',
+        'button'
+      );
     });
   });
 });

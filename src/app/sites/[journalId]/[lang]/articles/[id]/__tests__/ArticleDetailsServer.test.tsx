@@ -17,7 +17,9 @@ vi.mock('next/navigation', () => ({
 
 // Mock next/image
 vi.mock('next/image', () => ({
-  default: ({ src, alt, ...props }: any) => <img src={src} alt={alt} {...props} />,
+  default: ({ src, alt, fill, ...props }: any) => (
+    <img src={src} alt={alt} data-fill={fill ? 'true' : undefined} {...props} />
+  ),
 }));
 
 vi.mock('@/components/MathJax/MathJax', () => ({
@@ -173,13 +175,20 @@ describe('ArticleDetailsServer', () => {
       />
     );
 
-    const img = document.querySelector(
+    const box = document.querySelector(
       '.articleDetails-content-article-section-content-graphicalAbstract'
     );
+    const img = box?.querySelector('img');
     expect(img).toHaveAttribute(
       'src',
       'https://epijinfo.episciences.org/public/documents/1/fig1.png'
     );
+    // Fills a reserved box (no CLS) and is fetched early (Desktop LCP element).
+    expect(img).toHaveAttribute('data-fill', 'true');
+    expect(img).toHaveAttribute('loading', 'eager');
+    expect(img).toHaveAttribute('fetchpriority', 'high');
+    expect(img).not.toHaveAttribute('width');
+    expect(img).not.toHaveAttribute('height');
   });
 
   it('renders the abstract section only when article.abstract is present', () => {

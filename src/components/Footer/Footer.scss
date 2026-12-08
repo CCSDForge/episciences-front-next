@@ -3,6 +3,16 @@
 
 $footer-mobile: 768px;
 
+// Stacked mobile footer links were ~17px tall with 6px gaps, below the WCAG 2.5.8 24x24px
+// minimum (Lighthouse `target-size`). Grow the hit area without changing the text size.
+@mixin mobile-touch-target {
+  display: inline-flex;
+  align-items: center;
+  min-width: 44px;
+  min-height: 36px;
+  touch-action: manipulation;
+}
+
 .footer {
   min-height: 65px;
   height: auto;
@@ -78,7 +88,11 @@ $footer-mobile: 768px;
         @media (max-width: $footer-mobile) {
           flex-direction: column;
           align-items: flex-start;
-          gap: 6px;
+          gap: 8px;
+
+          a {
+            @include mobile-touch-target;
+          }
 
           &-divider {
             display: none;
@@ -146,7 +160,11 @@ $footer-mobile: 768px;
         @media (max-width: $footer-mobile) {
           flex-direction: column;
           align-items: flex-start;
-          gap: 6px;
+          gap: 8px;
+
+          a {
+            @include mobile-touch-target;
+          }
 
           &-divider {
             display: none;

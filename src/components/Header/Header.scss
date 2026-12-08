@@ -13,11 +13,8 @@
   position: fixed;
   top: 0;
   z-index: 2;
-  transition: height 0.3s ease;
-
-  * {
-    transition: height 0.3s ease;
-  }
+  // No `height` transition here (nor on descendants): animating height is not
+  // compositor-friendly and made the hydrated search input shift (Mobile CLS).
 
   @media (max-width: breakpoints.$xsm), (max-width: breakpoints.$sm) and (orientation: landscape) {
     height: 180px;

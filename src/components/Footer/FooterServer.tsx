@@ -108,8 +108,10 @@ export default async function FooterServer({
             <Image
               src={footerLogoSrc}
               alt={`${journal?.name || rvcode} logo`}
-              width={0}
-              height={0}
+              // Intrinsic size hint (same box as the reduced header logo): gives the browser an
+              // aspect ratio before the image loads; CSS max-width/max-height still bound it.
+              width={160}
+              height={38}
               loading="lazy"
               style={{ width: 'auto', height: 'auto' }}
               unoptimized

@@ -442,7 +442,9 @@
         "error": "No se pudo cargar la previsualización",
         "retry": "Reintentar",
         "selectFile": "Seleccionar un archivo",
-        "openOnRepository": "Abrir en {{provider}}"
+        "openOnRepository": "Abrir en {{provider}}",
+        "externalContentNotice": "La previsualización carga contenido externo desde {{host}}",
+        "softwareHeritageBadge": "Archivo de Software Heritage: {{swhid}}"
       }
     },
     "articlesAccepted": {

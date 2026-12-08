@@ -122,16 +122,22 @@ export default function ArticleDetailsServer({
         ? `https://${rvcode}.episciences.org/public/documents/${article.id}/${article?.graphicalAbstract}`
         : null;
 
+    // Intrinsic dimensions are unknown (API file, no server-side probing): the image fills a
+    // reserved box (ArticleDetails.scss) so it never pushes the abstract down once decoded. It is
+    // above the fold and the Desktop LCP element, hence eager loading with a high fetch priority
+    // (Next.js 16: `preload`/`priority` are not needed for that).
     return graphicalAbstractURL ? (
-      <Image
-        src={graphicalAbstractURL}
-        className="articleDetails-content-article-section-content-graphicalAbstract"
-        alt="Graphical Abstract"
-        width={0}
-        height={0}
-        sizes="100vw"
-        style={{ width: 'auto', height: 'auto' }}
-      />
+      <div className="articleDetails-content-article-section-content-graphicalAbstract">
+        <Image
+          src={graphicalAbstractURL}
+          className="articleDetails-content-article-section-content-graphicalAbstract-image"
+          alt="Graphical Abstract"
+          fill
+          sizes="(max-width: 768px) 100vw, 800px"
+          loading="eager"
+          fetchPriority="high"
+        />
+      </div>
     ) : null;
   };
 

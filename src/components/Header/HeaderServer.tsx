@@ -202,7 +202,9 @@ export default async function HeaderServer({
             <Image
               src={logoSrc}
               alt={`${journalName} logo`}
-              priority
+              // Next.js 16: `priority` is deprecated; above the fold, so fetch it early.
+              loading="eager"
+              fetchPriority="high"
               width={260}
               height={150}
               style={{ width: 'auto', height: 'auto' }}
@@ -225,7 +227,8 @@ export default async function HeaderServer({
             <Image
               src={logoSrc}
               alt={`${journalName} logo`}
-              priority
+              // Hidden until the header is reduced: default lazy loading defers it (same URL as
+              // the full logo, so it is usually already cached by then).
               width={160}
               height={38}
               style={{ width: 'auto', height: 'auto' }}
