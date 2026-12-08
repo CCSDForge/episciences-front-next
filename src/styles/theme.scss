@@ -180,13 +180,6 @@
   --text-color-secondary: var(--text-muted);
   --text-primary: var(--text-strong);
   --text-secondary: var(--text-muted);
-
-  // Scheme-invariant badge/chip colors: unlike --white/--black/--grey above,
-  // decorative chips (language badges, linked-publication tags) aren't meant to
-  // invert with the scheme — they're a fixed gray chip with white text, same as
-  // before dark mode existed. Never reference the legacy aliases here.
-  --badge-bg: #{$grey};
-  --badge-text: #{$white};
 }
 
 // ---------------------------------------------------------------------------

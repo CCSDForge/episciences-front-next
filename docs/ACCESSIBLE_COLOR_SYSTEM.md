@@ -123,7 +123,6 @@ The active scheme is tracked and synchronized across components and browser tabs
 | `--text-strong` / `--text` / `--text-muted` | `#000000` / `#4e4e5f` / `#757575` | Brand-hue-tinted light grays | Text hierarchy |
 | `--border` | `#717193` (`$grey-light`) | Brand-hue-tinted (≥0.60 L) | Hairlines, dividers |
 | `--shadow` / `--overlay-scrim` | `#0000001f` / `rgba(0, 0, 0, 0.35)` | `#00000073` / `oklch(0.1 0 0 / 55%)` | Box shadows, modal backdrops |
-| `--badge-bg` / `--badge-text` | `#757575` / `#ffffff` | Same (scheme-invariant) | Chips, language tags, category badges |
 
 ### Compatibility and legacy variables
 
