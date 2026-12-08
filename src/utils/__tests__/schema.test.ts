@@ -563,16 +563,88 @@ describe('generateScholarlyArticleJsonLd', () => {
     expect(isPartOf['isPartOf']['@id']).toBe(`${BASE}/#periodical`);
   });
 
-  it('includes funders when present', () => {
+  const erc = {
+    name: 'European Research Council',
+    crossrefFunderId: 'https://doi.org/10.13039/501100000781',
+    ror: 'https://ror.org/0472cxd90',
+  };
+
+  it('includes distinct named funders with their ROR as @id', () => {
     const result = generateScholarlyArticleJsonLd(
-      makeArticle({ fundings: ['ANR', 'ERC'] }),
+      makeArticle({
+        fundings: [
+          { funder: erc, award: { number: '637503' } },
+          { funder: erc, award: { number: '101000001' } },
+          { funder: { name: 'ANR' }, award: { number: 'ANR-21-001' } },
+          { statement: 'Défi Clé CeBBOc program of Occitanie Region' },
+        ],
+      }),
       'test-journal',
       'en'
     );
-    const funder = result['funder'] as Array<{ name: string }>;
-    expect(funder).toHaveLength(2);
-    expect(funder[0].name).toBe('ANR');
-    expect(funder[1].name).toBe('ERC');
+
+    expect(result['funder']).toEqual([
+      {
+        '@type': 'Organization',
+        '@id': 'https://ror.org/0472cxd90',
+        name: 'European Research Council',
+        sameAs: 'https://doi.org/10.13039/501100000781',
+      },
+      { '@type': 'Organization', name: 'ANR' },
+    ]);
+  });
+
+  it('never publishes award numbers, titles or statements as funders', () => {
+    const result = generateScholarlyArticleJsonLd(
+      makeArticle({
+        fundings: [{ award: { number: '123', title: 'A project' } }, { statement: 'Free text' }],
+      }),
+      'test-journal',
+      'en'
+    );
+    expect(result['funder']).toBeUndefined();
+  });
+
+  it('adds Grant entries for fundings with an award number or URI', () => {
+    const result = generateScholarlyArticleJsonLd(
+      makeArticle({
+        fundings: [
+          {
+            funder: erc,
+            fundingStream: 'Horizon 2020 Framework Programme',
+            award: {
+              number: '637503',
+              title: 'High precision isotopic measurements',
+              acronym: 'PRISTINE',
+              uri: 'https://cordis.europa.eu/project/id/637503',
+              callId: 'ERC-2014-STG',
+            },
+          },
+          { award: { uri: 'https://doi.org/10.3030/101017452' } },
+          { funder: { name: 'ANR' } },
+          { statement: 'Free text' },
+        ],
+      }),
+      'test-journal',
+      'en'
+    );
+
+    expect(result['funding']).toEqual([
+      {
+        '@type': 'Grant',
+        identifier: '637503',
+        url: 'https://cordis.europa.eu/project/id/637503',
+        name: 'High precision isotopic measurements',
+        alternateName: 'PRISTINE',
+        funder: {
+          '@type': 'Organization',
+          '@id': 'https://ror.org/0472cxd90',
+          name: 'European Research Council',
+          sameAs: 'https://doi.org/10.13039/501100000781',
+        },
+      },
+      { '@type': 'Grant', url: 'https://doi.org/10.3030/101017452' },
+    ]);
   });
 
   it('omits funder when fundings is absent', () => {
@@ -582,6 +654,7 @@ describe('generateScholarlyArticleJsonLd', () => {
       'en'
     );
     expect(result['funder']).toBeUndefined();
+    expect(result['funding']).toBeUndefined();
   });
 
   it('sets publisher to Episciences.org with stable @id', () => {

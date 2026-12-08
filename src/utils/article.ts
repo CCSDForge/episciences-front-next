@@ -4,11 +4,13 @@ import {
   IArticleAuthor,
   IArticleCitedBy,
   IArticleCitedByCitation,
+  IArticleFunding,
   IArticleKeywords,
   IArticleReference,
   IArticleRelatedItem,
   IClassificationItem,
   IInstitution,
+  IRawFunding,
   RawArticle,
 } from '@/types/article';
 import { TFunction } from 'i18next';
@@ -339,18 +341,49 @@ function extractRelatedItems(articleContent: RawArticleContent): IArticleRelated
   return items;
 }
 
-/** Extract funding statements from the `fundref` program block. */
-function extractFundings(articleContent: RawArticleContent): string[] {
-  const program = articleContent.program;
-  const singleProgramFundref =
-    !Array.isArray(program) && program?.['@name'] === 'fundref' ? program : undefined;
-  const fundref = Array.isArray(program)
-    ? program.find(p => p['@name'] === 'fundref')
-    : singleProgramFundref;
+/** Trimmed string, or undefined when null, empty or not a string. */
+function cleanString(value: unknown): string | undefined {
+  if (typeof value !== 'string') return undefined;
+  const trimmed = value.trim();
+  return trimmed || undefined;
+}
 
-  const assertion = fundref?.assertion?.assertion;
-  if (Array.isArray(assertion)) return assertion.map(a => a.value);
-  return assertion?.value ? [assertion.value] : [];
+/** Drop undefined values; returns undefined when nothing is left. */
+function compact<T extends object>(obj: T): T | undefined {
+  const entries = Object.entries(obj).filter(([, v]) => v !== undefined);
+  return entries.length > 0 ? (Object.fromEntries(entries) as T) : undefined;
+}
+
+/** Normalize one `database.current.fundings` entry (null → undefined); undefined when empty. */
+function mapFunding(raw: IRawFunding | null | undefined): IArticleFunding | undefined {
+  if (!raw || typeof raw !== 'object') return undefined;
+  return compact<IArticleFunding>({
+    funder: compact({
+      name: cleanString(raw.funder?.name),
+      crossrefFunderId: cleanString(raw.funder?.crossref_funder_id),
+      ror: cleanString(raw.funder?.ror),
+    }),
+    fundingStream: cleanString(raw.funding_stream),
+    award: compact({
+      number: cleanString(raw.award?.number),
+      title: cleanString(raw.award?.title),
+      acronym: cleanString(raw.award?.acronym),
+      uri: cleanString(raw.award?.uri),
+      grantDoi: cleanString(raw.award?.grant_doi),
+      callId: cleanString(raw.award?.call_id),
+    }),
+    statement: cleanString(raw.statement),
+  });
+}
+
+/**
+ * Extract fundings from the normalized `database.current.fundings` key.
+ * The key is null when the paper has no funding, and missing until DOCUMENT is refreshed.
+ */
+function extractFundings(articleDB: RawArticleDatabase | undefined): IArticleFunding[] {
+  const fundings = articleDB?.current?.fundings;
+  if (!Array.isArray(fundings)) return [];
+  return fundings.map(mapFunding).filter((f): f is IArticleFunding => f !== undefined);
 }
 
 /** Pick the license entry from a license_ref, preferring the "vor" (version of record) entry. */
@@ -519,7 +552,7 @@ export function formatArticle(article: RawArticle): FetchedArticle {
       references: extractReferences(articleContent),
       citedBy: extractCitedBy(articleDB),
       relatedItems: extractRelatedItems(articleContent),
-      fundings: extractFundings(articleContent),
+      fundings: extractFundings(articleDB),
       license: license.url,
       licenseName: license.name,
       metrics: extractMetrics(articleDB),
@@ -578,7 +611,9 @@ export function getLicenseLabelInfo(licenseUrl: string): { parent: string; key: 
   // SPDX identifiers: https://spdx.org/licenses/CC-BY-NC-4.0.html, .../CC0-1.0.html
   // Workaround: the API currently omits `name` on SPDX license_ref entries (fix planned
   // on the API side). Mapping CC identifiers to translated labels stays useful afterwards.
-  const spdxMatch = licenseUrl.match(/spdx\.org\/licenses\/CC(0|-[A-Za-z-]+?)-(\d+\.\d+)(?:\.html)?/i);
+  const spdxMatch = licenseUrl.match(
+    /spdx\.org\/licenses\/CC(0|-[A-Za-z-]+?)-(\d+\.\d+)(?:\.html)?/i
+  );
   if (spdxMatch) {
     const [, spdxType, version] = spdxMatch;
     if (spdxType === '0') {
@@ -586,7 +621,10 @@ export function getLicenseLabelInfo(licenseUrl: string): { parent: string; key: 
     }
     const typeKey = CC_TYPE_MAP[spdxType.slice(1).toLowerCase()];
     if (typeKey) {
-      return { parent: 'pages.articleDetails.licenses.creativeCommons', key: `${typeKey}${version}` };
+      return {
+        parent: 'pages.articleDetails.licenses.creativeCommons',
+        key: `${typeKey}${version}`,
+      };
     }
   }
 

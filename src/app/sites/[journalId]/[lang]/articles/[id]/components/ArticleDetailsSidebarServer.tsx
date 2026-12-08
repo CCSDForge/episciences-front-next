@@ -1,6 +1,6 @@
 import React from 'react';
 import Link from 'next/link';
-import { IArticle } from '@/types/article';
+import { IArticle, IArticleFunding } from '@/types/article';
 import { IVolume } from '@/types/volume';
 import { formatDate } from '@/utils/date';
 import { VOLUME_TYPE } from '@/utils/volume';
@@ -19,6 +19,19 @@ import DownloadArticleButton from '@/components/DownloadArticleButton/DownloadAr
 import './ArticleDetailsSidebar.scss';
 import { getFileLinkLabel } from '@/utils/link-label';
 import NewWindowNotice from '@/components/NewWindowNotice/NewWindowNotice';
+
+/** Stable key for a funding entry (entries are deduplicated upstream). */
+function getFundingKey(funding: IArticleFunding): string {
+  return [
+    funding.funder?.name,
+    funding.award?.number,
+    funding.award?.title,
+    funding.award?.uri,
+    funding.statement,
+  ]
+    .map(part => part ?? '')
+    .join('|');
+}
 
 interface ArticleDetailsSidebarServerProps {
   readonly article: IArticle;
@@ -205,6 +218,69 @@ export default function ArticleDetailsSidebarServer({
     );
   };
 
+  /** Award line: title with its acronym, or whichever of the two is known. */
+  const getAwardLabel = (funding: IArticleFunding): string | undefined => {
+    const { title, acronym } = funding.award ?? {};
+    if (title && acronym && title !== acronym) return `${title} (${acronym})`;
+    return title ?? acronym;
+  };
+
+  const renderExternalLink = (href: string, label: string): React.JSX.Element => (
+    <a
+      href={href}
+      target="_blank"
+      rel="noopener noreferrer"
+      className="articleDetailsSidebar-funding-item-link"
+    >
+      {label}
+      <NewWindowNotice label={t('components.header.newWindow', translations)} />
+    </a>
+  );
+
+  /**
+   * Funder, funding stream, award title/acronym and award number (linked to the award URI).
+   * The free-text statement is shown alone when no funder is known.
+   * The funder name is used as is: ERC grants carry "European Research Council".
+   */
+  const renderFundingDetails = (funding: IArticleFunding): React.JSX.Element => {
+    const funderName = funding.funder?.name;
+    if (!funderName && !funding.award && funding.statement) {
+      return (
+        <div className="articleDetailsSidebar-funding-item-statement">{funding.statement}</div>
+      );
+    }
+
+    const awardLabel = getAwardLabel(funding);
+    const awardNumber = funding.award?.number;
+    const awardUri = funding.award?.uri;
+    // Link the award number when present, otherwise the award label
+    const linkLabel = awardUri && !awardNumber && awardLabel ? awardLabel : undefined;
+
+    return (
+      <>
+        {funderName && (
+          <div className="articleDetailsSidebar-funding-item-funder">{funderName}</div>
+        )}
+        {funding.fundingStream && (
+          <div className="articleDetailsSidebar-funding-item-stream">{funding.fundingStream}</div>
+        )}
+        {awardLabel && (
+          <div className="articleDetailsSidebar-funding-item-award">
+            {linkLabel && awardUri ? renderExternalLink(awardUri, linkLabel) : awardLabel}
+          </div>
+        )}
+        {awardNumber && (
+          <div className="articleDetailsSidebar-funding-item-number">
+            {awardUri ? renderExternalLink(awardUri, `#${awardNumber}`) : `#${awardNumber}`}
+          </div>
+        )}
+        {!funderName && funding.statement && (
+          <div className="articleDetailsSidebar-funding-item-statement">{funding.statement}</div>
+        )}
+      </>
+    );
+  };
+
   const renderFunding = (): React.JSX.Element | null => {
     if (!article?.fundings || article.fundings.length === 0) {
       return null;
@@ -216,15 +292,13 @@ export default function ArticleDetailsSidebarServer({
         initialOpen={true}
         className="articleDetailsSidebar-funding"
       >
-        {article.fundings.map((fund: any) => (
-          <div
-            key={typeof fund === 'string' ? fund : `${fund.funder ?? ''}-${fund.award ?? ''}`}
-            className="articleDetailsSidebar-funding-content-row"
-          >
-            <div>{fund.funder || fund}</div>
-            {fund.award && <div>#{fund.award}</div>}
-          </div>
-        ))}
+        <ul className="articleDetailsSidebar-funding-list">
+          {article.fundings.map(funding => (
+            <li key={getFundingKey(funding)} className="articleDetailsSidebar-funding-item">
+              {renderFundingDetails(funding)}
+            </li>
+          ))}
+        </ul>
       </SidebarCollapsibleWrapper>
     );
   };
