@@ -47,6 +47,7 @@ Usually the right type is clear. Three of them cause the most questions:
 
 ### Fixed
 
+- **ESLint Configuration**: `npm run lint` aborted with "could not find plugin jsx-a11y" when the working copy contained files outside the `eslint-config-next` globs, such as local Yarn PnP leftovers (`.pnp.cjs`, `.yarn/`). The project rules now reuse the preset object's file globs safely (only applying `files` when defined and failing fast if `jsx-a11y` is missing from `eslint-config-next`), and gitignored local directories (`.pnp.*`, `.yarn/**`, local agent folders, `tmp/`, `external-assets/`, `.vitest/`) are ignored (flat config does not read `.gitignore`).
 - **Empty Article References**: Dropped placeholder references returned by the API with neither citation text nor DOI (e.g. `{"@key": "ref1", "unstructured_citation": ""}`), which rendered as an empty numbered list. The References section is now hidden when no usable reference remains. A single citation object (XML-to-JSON single-element case) is also handled.
 - **Search Bar Focus Layout**: Resolved a display gap between the search input and submit button when focused by removing the flex gap on `.header-postheader-search-form`, spacing the back button with right margin, and nesting the clear button inside the input container.
 
