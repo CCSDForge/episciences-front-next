@@ -103,7 +103,7 @@ function VolumeListCard({ language, t, volume }: IVolumeListCardProps): React.JS
             <div
               className={`volumeCard-content-description-content ${openedDescription && 'volumeCard-content-description-content-opened'}`}
             >
-              <MathJax dynamic>{volume.description[language]}</MathJax>
+              <MathJax>{volume.description[language]}</MathJax>
             </div>
           </div>
         )}

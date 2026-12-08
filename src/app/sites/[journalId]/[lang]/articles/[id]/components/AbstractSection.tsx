@@ -25,7 +25,7 @@ export default function AbstractSection({
 
     return (
       <div className="abstract-single">
-        <MathJax dynamic>{abstractData}</MathJax>
+        <MathJax>{abstractData}</MathJax>
       </div>
     );
   }
@@ -59,7 +59,7 @@ export default function AbstractSection({
 
     return (
       <div className="abstract-single" dir={direction}>
-        <MathJax dynamic>{content}</MathJax>
+        <MathJax>{content}</MathJax>
       </div>
     );
   }
@@ -75,7 +75,7 @@ export default function AbstractSection({
           <div key={`${lang}-${index}`} className="language-group" dir={direction}>
             <div className="language-badge">{languageLabel}</div>
             <div className="abstract-content">
-              <MathJax dynamic>{content}</MathJax>
+              <MathJax>{content}</MathJax>
             </div>
             {index < abstracts.length - 1 && <div className="language-separator" />}
           </div>

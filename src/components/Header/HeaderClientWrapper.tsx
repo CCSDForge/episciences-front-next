@@ -25,7 +25,8 @@ export default function HeaderClientWrapper({
     // Check initial scroll position
     handleScroll();
 
-    window.addEventListener('scroll', handleScroll);
+    // Passive: the handler never calls preventDefault, so scrolling is not blocked on it.
+    window.addEventListener('scroll', handleScroll, { passive: true });
     return () => window.removeEventListener('scroll', handleScroll);
   }, []);
 

@@ -29,7 +29,7 @@ It combines:
 - **Redux Toolkit** for state management
 - **i18next** for internationalization
 - **Vitest** for testing
-- **better-react-mathjax** for math rendering
+- **MathJax 3**, loaded on demand, for math rendering
 - **Proxy** (`src/proxy.ts`) for multi-tenant routing
 
 ## Prerequisites

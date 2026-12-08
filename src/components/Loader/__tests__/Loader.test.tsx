@@ -3,13 +3,8 @@ import { describe, it, expect, vi } from 'vitest';
 import { checkA11y } from '@/test-utils/axe-helper';
 import Loader from '../Loader';
 
-// Mock react-loader-spinner
-vi.mock('react-loader-spinner', () => ({
-  TailSpin: ({ color, width }: { color: string; width: number }) => (
-    <div data-testid="tailspin-loader" data-color={color} data-width={width} role="status">
-      <span className="visually-hidden">Loading...</span>
-    </div>
-  ),
+vi.mock('react-i18next', () => ({
+  useTranslation: () => ({ t: (key: string) => (key === 'common.loading' ? 'Loading' : key) }),
 }));
 
 describe('Loader', () => {
@@ -17,31 +12,34 @@ describe('Loader', () => {
     it('renders the loader container', () => {
       const { container } = render(<Loader />);
 
-      expect(container.querySelector('.loader')).toBeInTheDocument();
+      expect(container.firstChild).toHaveClass('loader');
     });
 
-    it('renders TailSpin component', () => {
-      render(<Loader />);
+    it('renders an inline SVG spinner of 60px', () => {
+      const { container } = render(<Loader />);
 
-      expect(screen.getByTestId('tailspin-loader')).toBeInTheDocument();
+      const svg = container.querySelector('svg');
+      expect(svg).toBeInTheDocument();
+      expect(svg).toHaveAttribute('width', '60');
+      expect(svg).toHaveAttribute('height', '60');
     });
 
-    it('applies correct width to TailSpin', () => {
-      render(<Loader />);
+    it('rotates the wrapper, not the SVG (compositor-only animation)', () => {
+      const { container } = render(<Loader />);
 
-      const loader = screen.getByTestId('tailspin-loader');
-      expect(loader).toHaveAttribute('data-width', '60');
+      expect(container.querySelector('svg')?.parentElement).toHaveClass('loader-spinner');
     });
   });
 
   describe('Color handling', () => {
-    // The CSS variable is handed straight to the SVG `stroke` attribute, so the spinner
-    // follows the journal theme without any DOM read — and from the very first render.
-    it('passes the --primary CSS variable through to TailSpin', () => {
-      render(<Loader />);
+    // The strokes follow currentColor, which Loader.scss sets to var(--primary), so the
+    // spinner follows the journal theme from the very first render without any DOM read.
+    it('draws the strokes with currentColor', () => {
+      const { container } = render(<Loader />);
 
-      const loader = screen.getByTestId('tailspin-loader');
-      expect(loader).toHaveAttribute('data-color', 'var(--primary)');
+      const strokes = container.querySelectorAll('circle, path');
+      expect(strokes).toHaveLength(2);
+      strokes.forEach(stroke => expect(stroke).toHaveAttribute('stroke', 'currentColor'));
     });
 
     it('does not read the computed style of the document', () => {
@@ -63,18 +61,24 @@ describe('Loader', () => {
       expect(results).toHaveNoViolations();
     });
 
-    it('contains status role for screen readers', () => {
+    it('exposes a status announced with the translated loading text', () => {
       render(<Loader />);
 
-      expect(screen.getByRole('status')).toBeInTheDocument();
+      expect(screen.getByRole('status')).toHaveTextContent('Loading');
     });
-  });
 
-  describe('CSS class structure', () => {
-    it('has correct wrapper class', () => {
+    it('keeps the status and its text out of the rotating element', () => {
       const { container } = render(<Loader />);
 
-      expect(container.firstChild).toHaveClass('loader');
+      const spinner = container.querySelector('.loader-spinner');
+      expect(screen.getByRole('status')).toHaveClass('loader');
+      expect(spinner).not.toHaveTextContent('Loading');
+    });
+
+    it('hides the decorative SVG from assistive technologies', () => {
+      const { container } = render(<Loader />);
+
+      expect(container.querySelector('svg')).toHaveAttribute('aria-hidden', 'true');
     });
   });
 });

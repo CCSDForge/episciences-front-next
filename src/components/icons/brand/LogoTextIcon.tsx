@@ -16,6 +16,8 @@ export interface LogoTextIconProps {
   readonly size?: number;
   readonly className?: string;
   readonly ariaLabel?: string;
+  /** `high` when the logo is above the fold. */
+  readonly fetchPriority?: 'high' | 'low' | 'auto';
 }
 
 // Both SVG files share the same 156×45 intrinsic aspect ratio (width / height).
@@ -25,6 +27,7 @@ export default function LogoTextIcon({
   size = 200,
   className,
   ariaLabel,
+  fetchPriority,
 }: LogoTextIconProps): React.JSX.Element {
   return (
     <ThemedLogo
@@ -34,6 +37,7 @@ export default function LogoTextIcon({
       width={size}
       height={Math.round(size / ASPECT_RATIO)}
       className={className}
+      fetchPriority={fetchPriority}
     />
   );
 }

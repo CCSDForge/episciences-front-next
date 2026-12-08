@@ -46,7 +46,7 @@ function ArticleCard({
         className="articleCard-title"
         style={{ cursor: 'pointer', textDecoration: 'none', color: 'inherit' }}
       >
-        <MathJax dynamic>{article.title}</MathJax>
+        <MathJax>{article.title}</MathJax>
       </Link>
       <div className="articleCard-authors">
         {article.authors.map(author => author.fullname).join(', ')}
@@ -69,7 +69,7 @@ function ArticleCard({
           <div
             className={`articleCard-abstract-content ${article.openedAbstract ? 'articleCard-abstract-content-opened' : ''}`}
           >
-            <MathJax dynamic>{getAbstractText(article.abstract, language)}</MathJax>
+            <MathJax>{getAbstractText(article.abstract, language)}</MathJax>
           </div>
         </div>
       )}

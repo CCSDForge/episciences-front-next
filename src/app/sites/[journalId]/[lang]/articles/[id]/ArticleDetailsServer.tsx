@@ -102,7 +102,7 @@ export default function ArticleDetailsServer({
         <h1
           className={`articleDetails-content-article-title ${isMobile && 'articleDetails-content-article-title-mobile'}`}
         >
-          <MathJax dynamic>{article?.title}</MathJax>
+          <MathJax>{article?.title}</MathJax>
         </h1>
         {allAuthors.length > 0 && (
           <CollapsibleInstitutions
