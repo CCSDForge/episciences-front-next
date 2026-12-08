@@ -77,4 +77,32 @@ describe('GET /articles/[id]/preview', () => {
 
     expect(res.status).toBe(200);
   });
+
+  it('forwards the browser byte range upstream and answers 206', async () => {
+    vi.mocked(fetchArticle).mockResolvedValue({
+      id: 18632,
+      journalCode: 'fajpc',
+      pdfLink: 'https://hal.science/hal-05671009v1/document',
+      title: 'Some article',
+      authors: [],
+    } as never);
+    vi.mocked(global.fetch).mockResolvedValueOnce(
+      new Response('%P', {
+        status: 206,
+        headers: { 'Content-Range': 'bytes 0-1/1000', 'Accept-Ranges': 'bytes' },
+      })
+    );
+
+    const { GET } = await import('../route');
+    const request = new NextRequest('http://localhost/sites/fajpc/fr/articles/18632/preview', {
+      headers: { Range: 'bytes=0-1' },
+    });
+    const res = await GET(request, makeContext('fajpc', '18632'));
+
+    const init = vi.mocked(global.fetch).mock.calls[0][1] as RequestInit;
+    expect((init.headers as Record<string, string>).Range).toBe('bytes=0-1');
+    expect(res.status).toBe(206);
+    expect(res.headers.get('Content-Range')).toBe('bytes 0-1/1000');
+    expect(res.headers.get('Accept-Ranges')).toBe('bytes');
+  });
 });

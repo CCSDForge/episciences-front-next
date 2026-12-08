@@ -49,7 +49,7 @@ export default function Breadcrumb({
             </li>
           ))}
           <li className="breadcrumb-current" aria-current="page">
-            <MathJax dynamic>{crumbLabel}</MathJax>
+            <MathJax>{crumbLabel}</MathJax>
           </li>
         </ol>
       </nav>

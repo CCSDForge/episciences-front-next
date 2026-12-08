@@ -48,7 +48,7 @@ export default function AuthorDetailsSidebar({
         {articles?.data.map(article => (
           <div key={article.id} className="authorDetailsSidebar-content-article">
             <div className="authorDetailsSidebar-content-article-title">
-              <MathJax dynamic>{article.title}</MathJax>
+              <MathJax>{article.title}</MathJax>
             </div>
             <div className="authorDetailsSidebar-content-article-publicationDate">{`${t('common.publishedOn')} ${formatDate(article.publicationDate, language)}`}</div>
             {article.doi && (

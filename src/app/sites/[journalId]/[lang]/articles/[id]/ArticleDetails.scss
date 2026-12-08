@@ -419,6 +419,16 @@
             }
           }
 
+          // Long lists at the bottom of the page: skip their layout and paint until they get
+          // near the viewport. Applied to the whole list, not to each item, because paint
+          // containment would clip the <ol> markers drawn outside each <li>. The `auto` keyword
+          // remembers the real height once rendered, so the scrollbar settles after a first pass.
+          &-references,
+          &-citedBy {
+            content-visibility: auto;
+            contain-intrinsic-size: auto 500px;
+          }
+
           &-references {
             &-reference {
               &-doi {

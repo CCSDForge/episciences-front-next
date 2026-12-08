@@ -31,7 +31,7 @@ function SwiperArticleCard({ language, t, article }: ISwiperArticleCardProps): R
       )}
       <Link href={`${PATHS.articles}/${article?.id}`} lang={language}>
         <div className="swiperArticleCard-title">
-          <MathJax dynamic>{article?.title}</MathJax>
+          <MathJax>{article?.title}</MathJax>
         </div>
       </Link>
       <div className="swiperArticleCard-authors">{truncatedArticleAuthorsName(article)}</div>

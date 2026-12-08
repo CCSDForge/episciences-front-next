@@ -205,7 +205,9 @@ describe('GET /api/pdf-proxy', () => {
       );
       const res = await GET(req);
       expect(res.status).toBe(200);
-      expect(res.headers.get('Content-Disposition')).toBe('attachment; filename="my_unsafe_file.pdf"');
+      expect(res.headers.get('Content-Disposition')).toBe(
+        'attachment; filename="my_unsafe_file.pdf"'
+      );
     });
 
     it('sets Content-Length when provided by upstream', async () => {
@@ -284,6 +286,49 @@ describe('GET /api/pdf-proxy', () => {
       expect(blockedRes.status).toBe(429);
       const text = await blockedRes.text();
       expect(text).toBe('Too many requests');
+    });
+  });
+
+  // ─────────────────────────────────────────────────────────────────────────
+  // Byte ranges (early first-page rendering in the browser PDF viewer)
+  // ─────────────────────────────────────────────────────────────────────────
+  describe('byte ranges', () => {
+    const makeRangeRequest = (range: string) =>
+      new NextRequest(
+        `http://localhost/api/pdf-proxy?url=${encodeURIComponent('https://zenodo.org/file.pdf')}`,
+        { method: 'GET', headers: { 'x-forwarded-for': '5.6.7.8', Range: range } }
+      );
+
+    it('forwards a single byte range upstream and relays the 206 response', async () => {
+      global.fetch = vi.fn().mockResolvedValue(
+        new Response(new Uint8Array([0x25, 0x50]), {
+          status: 206,
+          headers: {
+            'Content-Type': 'application/pdf',
+            'Content-Range': 'bytes 0-1/1000',
+            'Accept-Ranges': 'bytes',
+          },
+        })
+      );
+      const { GET } = await import('../route');
+
+      const res = await GET(makeRangeRequest('bytes=0-1'));
+
+      const init = vi.mocked(global.fetch).mock.calls[0][1] as RequestInit;
+      expect((init.headers as Record<string, string>).Range).toBe('bytes=0-1');
+      expect(res.status).toBe(206);
+      expect(res.headers.get('Content-Range')).toBe('bytes 0-1/1000');
+      expect(res.headers.get('Accept-Ranges')).toBe('bytes');
+    });
+
+    it('does not forward a multipart range', async () => {
+      const { GET } = await import('../route');
+
+      const res = await GET(makeRangeRequest('bytes=0-1, 5-9'));
+
+      const init = vi.mocked(global.fetch).mock.calls[0][1] as RequestInit;
+      expect((init.headers as Record<string, string>).Range).toBeUndefined();
+      expect(res.status).toBe(200);
     });
   });
 });

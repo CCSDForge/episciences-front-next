@@ -35,12 +35,11 @@ vi.mock('i18next', () => ({
   },
 }));
 
-// Mock better-react-mathjax
-vi.mock('better-react-mathjax', () => ({
-  MathJaxContext: ({ children }: { children: React.ReactNode }) => (
+// Mock the MathJax provider (it loads MathJax on demand)
+vi.mock('@/components/MathJax/MathJaxProvider', () => ({
+  MathJaxProvider: ({ children }: { children: React.ReactNode }) => (
     <div data-testid="mathjax-provider">{children}</div>
   ),
-  MathJaxBaseContext: require('react').createContext(undefined),
 }));
 
 // Mock Redux store
@@ -112,7 +111,7 @@ describe('ClientProviders', () => {
     it.each([
       { description: 'wraps content with Redux Provider', testId: 'redux-provider' },
       { description: 'wraps content with I18nextProvider', testId: 'i18n-provider' },
-      { description: 'wraps content with MathJaxContext', testId: 'mathjax-provider' },
+      { description: 'wraps content with MathJaxProvider', testId: 'mathjax-provider' },
     ])('$description', ({ testId }) => {
       render(
         <ClientProviders>

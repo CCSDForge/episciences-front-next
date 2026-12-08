@@ -60,7 +60,7 @@ function SectionCard({ language, t, section }: ISectionCardProps): React.JSX.Ele
           <div
             className={`sectionCard-description-content ${openedDescription && 'sectionCard-description-content-opened'}`}
           >
-            <MathJax dynamic>{descriptionResult.value}</MathJax>
+            <MathJax>{descriptionResult.value}</MathJax>
           </div>
         </div>
       )}

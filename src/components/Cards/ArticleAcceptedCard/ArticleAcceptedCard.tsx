@@ -39,7 +39,7 @@ function ArticleAcceptedCard({
       {article.docLink && (
         <Link href={article.docLink} target="_blank" rel="noopener noreferrer">
           <div className="articleAcceptedCard-title">
-            <MathJax dynamic>{article.title}</MathJax>
+            <MathJax>{article.title}</MathJax>
             <NewWindowNotice label={t('components.header.newWindow')} />
           </div>
         </Link>
@@ -65,7 +65,7 @@ function ArticleAcceptedCard({
           <div
             className={`articleAcceptedCard-abstract-content ${article.openedAbstract && 'articleAcceptedCard-abstract-content-opened'}`}
           >
-            <MathJax dynamic>{getAbstractText(article.abstract, language)}</MathJax>
+            <MathJax>{getAbstractText(article.abstract, language)}</MathJax>
           </div>
         </div>
       )}

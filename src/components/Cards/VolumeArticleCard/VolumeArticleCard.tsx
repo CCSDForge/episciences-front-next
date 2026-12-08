@@ -49,7 +49,7 @@ function VolumeArticleCard({
         className="volumeArticleCard-title"
         style={{ cursor: 'pointer', textDecoration: 'none', color: 'inherit' }}
       >
-        <MathJax dynamic>{article.title}</MathJax>
+        <MathJax>{article.title}</MathJax>
       </Link>
       <div className="volumeArticleCard-authors">
         {article.authors.map(author => author.fullname).join(', ')}
@@ -74,7 +74,7 @@ function VolumeArticleCard({
             id={abstractId}
             className={`volumeArticleCard-abstract-content ${openedAbstract ? 'volumeArticleCard-abstract-content-opened' : ''}`}
           >
-            <MathJax dynamic>{getAbstractText(article.abstract, language)}</MathJax>
+            <MathJax>{getAbstractText(article.abstract, language)}</MathJax>
           </div>
         </div>
       )}

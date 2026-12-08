@@ -75,13 +75,23 @@ import {
 } from '../index';
 
 vi.mock('next/image', () => ({
-  default: ({ src, alt, width, height, className }: Record<string, unknown>) => (
+  default: ({
+    src,
+    alt,
+    width,
+    height,
+    className,
+    loading,
+    fetchPriority,
+  }: Record<string, unknown>) => (
     <img
       src={src as string}
       alt={alt as string}
       width={width as number}
       height={height as number}
       className={className as string}
+      loading={loading as 'lazy' | 'eager' | undefined}
+      fetchPriority={fetchPriority as 'high' | 'low' | 'auto' | undefined}
     />
   ),
 }));
@@ -682,6 +692,22 @@ describe('Icon Components', () => {
       expect(light).toHaveClass('themed-logo--light');
       expect(dark).toHaveAttribute('src', '/icons/logo-text-dark.svg');
       expect(dark).toHaveClass('themed-logo--dark');
+    });
+
+    // Next.js 16: eager loading on a light/dark pair would download both variants on every
+    // load; lazy ones are only fetched once displayed, i.e. the active variant.
+    it('lazy-loads both theme variants so only the visible one is downloaded', () => {
+      render(<LogoTextIcon ariaLabel="Episciences" />);
+      screen
+        .getAllByAltText('Episciences')
+        .forEach(img => expect(img).toHaveAttribute('loading', 'lazy'));
+    });
+
+    it('passes fetchPriority to both variants of an above-the-fold logo', () => {
+      render(<LogoTextIcon ariaLabel="Episciences" fetchPriority="high" />);
+      screen
+        .getAllByAltText('Episciences')
+        .forEach(img => expect(img).toHaveAttribute('fetchpriority', 'high'));
     });
 
     it('LogoTextIcon falls back to default alt text', () => {

@@ -11,9 +11,13 @@
  * announced twice: accepted trade-off, since an empty alt on the dark variant
  * would leave dark-mode screen-reader users without an accessible name.
  *
- * Both variants are loaded eagerly: browsers don't fetch a lazy image while it is
- * `display: none`, so the other variant would only start downloading on theme
- * toggle, leaving the logo slot empty meanwhile. The SVGs are small.
+ * Both variants are lazy (Next.js 16 guidance for light/dark image pairs): browsers
+ * don't fetch a lazy image while it is `display: none`, so only the active variant is
+ * downloaded on page load. `loading="eager"` or `preload` would download both on every
+ * load. Trade-off: the other variant only starts downloading on theme toggle, so the
+ * logo slot may stay empty for a moment then. Above the fold, pass
+ * `fetchPriority="high"` to fetch the visible variant early; it has no effect on the
+ * hidden one, which is never requested.
  *
  * Both files must share the same intrinsic aspect ratio so that swapping
  * variants on theme change causes no layout shift.
@@ -29,6 +33,8 @@ export interface ThemedLogoProps {
   readonly width: number;
   readonly height: number;
   readonly className?: string;
+  /** `high` for a logo above the fold. Applies to the visible variant only. */
+  readonly fetchPriority?: 'high' | 'low' | 'auto';
 }
 
 export default function ThemedLogo({
@@ -38,6 +44,7 @@ export default function ThemedLogo({
   width,
   height,
   className = '',
+  fetchPriority,
 }: ThemedLogoProps): React.JSX.Element {
   const extraClass = className ? ` ${className}` : '';
 
@@ -49,7 +56,8 @@ export default function ThemedLogo({
         width={width}
         height={height}
         className={`themed-logo themed-logo--light${extraClass}`}
-        loading="eager"
+        loading="lazy"
+        fetchPriority={fetchPriority}
         unoptimized // SVG doesn't benefit from optimization
       />
       <Image
@@ -58,7 +66,8 @@ export default function ThemedLogo({
         width={width}
         height={height}
         className={`themed-logo themed-logo--dark${extraClass}`}
-        loading="eager"
+        loading="lazy"
+        fetchPriority={fetchPriority}
         unoptimized
       />
     </>

@@ -12,3 +12,23 @@
     width: 100px;
   }
 }
+
+// The wrapper rotates, not the SVG content: a transform on an HTML element is
+// compositor-only, whereas animating SVG attributes would repaint every frame.
+.loader-spinner {
+  display: inline-block;
+  width: 60px;
+  height: 60px;
+  color: var(--primary);
+  animation: loader-spin 0.8s linear infinite;
+}
+
+.loader-spinner-svg {
+  display: block;
+}
+
+@keyframes loader-spin {
+  to {
+    transform: rotate(360deg);
+  }
+}
