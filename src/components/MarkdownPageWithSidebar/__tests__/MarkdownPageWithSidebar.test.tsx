@@ -139,6 +139,7 @@ Content for section 2
   });
 
   it('toggles section with keyboard (Enter key)', async () => {
+    const user = userEvent.setup();
     render(
       <MarkdownPageWithSidebar
         content={mockContent}
@@ -159,7 +160,7 @@ Content for section 2
 
     // Press Enter to collapse (native button: Enter triggers a click)
     sectionHeader!.focus();
-    await userEvent.keyboard('{Enter}');
+    await user.keyboard('{Enter}');
 
     await waitFor(() => {
       expect(sectionHeader).toHaveAttribute('aria-expanded', 'false');
@@ -167,6 +168,7 @@ Content for section 2
   });
 
   it('toggles section with keyboard (Space key)', async () => {
+    const user = userEvent.setup();
     render(
       <MarkdownPageWithSidebar
         content={mockContent}
@@ -187,7 +189,7 @@ Content for section 2
 
     // Press Space to collapse (native button: Space triggers a click)
     sectionHeader!.focus();
-    await userEvent.keyboard(' ');
+    await user.keyboard(' ');
 
     await waitFor(() => {
       expect(sectionHeader).toHaveAttribute('aria-expanded', 'false');

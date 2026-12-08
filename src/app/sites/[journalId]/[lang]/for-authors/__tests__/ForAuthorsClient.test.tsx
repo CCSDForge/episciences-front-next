@@ -215,6 +215,21 @@ describe('ForAuthorsClient', () => {
       await user.keyboard('{Enter}');
       expect(getSectionHeader('Submission')).toHaveAttribute('aria-expanded', 'false');
     });
+
+    it('renders a linked H2 title as plain text inside the toggle button', () => {
+      const page: ForAuthorsPage = {
+        title: { en: 'Editorial Workflow' },
+        content: { en: '## [Submission guide](https://example.org/guide)\n\nRead it first.' },
+      };
+      render(
+        <ForAuthorsClient editorialWorkflowPage={page} prepareSubmissionPage={null} lang="en" />
+      );
+
+      // A link inside the <button> would be invalid HTML and covered by its stretched hit area.
+      const button = getSectionHeader('Submission guide');
+      expect(button).toHaveTextContent('Submission guide');
+      expect(button.querySelector('a')).toBeNull();
+    });
   });
 
   describe('sidebar', () => {

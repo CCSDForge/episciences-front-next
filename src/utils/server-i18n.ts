@@ -58,9 +58,12 @@ async function loadServerTranslations(locale: string = defaultLanguage): Promise
  * all ask for the same locale during one render: this is file I/O + JSON.parse, which Next.js'
  * fetch memoization does not cover, so React.cache() reads and parses the file once per request.
  */
-export const getServerTranslations = cache(
-  (locale: string = defaultLanguage): Promise<Translations> => loadServerTranslations(locale)
-);
+const loadServerTranslationsCached = cache(loadServerTranslations);
+
+// The default locale is applied before the cached call: React.cache() keys on the arguments as
+// passed, so `getServerTranslations()` and `getServerTranslations('en')` share one entry.
+export const getServerTranslations = (locale: string = defaultLanguage): Promise<Translations> =>
+  loadServerTranslationsCached(locale);
 
 /**
  * Get a translated string from the translations object

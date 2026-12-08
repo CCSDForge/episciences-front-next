@@ -252,6 +252,12 @@ describe('generateMetadata', () => {
     const meta = await generateMetadata(makeProps('fajpc', '18632'));
     expect(meta).toEqual({ title: "Erreur lors du chargement de l'article" });
   });
+});
+
+describe('ArticleDetailsPage - data fetching', () => {
+  beforeEach(() => {
+    vi.clearAllMocks();
+  });
 
   it('fetches repository previews in parallel with the related volume', async () => {
     const relatedItems = [
@@ -309,5 +315,36 @@ describe('generateMetadata', () => {
     expect(fetchVolume).not.toHaveBeenCalled();
     expect(fetchRecommendedArticles).toHaveBeenCalledWith(null, 18632, 'fajpc');
     expect(result.props.relatedVolume).toBeNull();
+  });
+
+  it('starts the recommended articles as soon as the volume resolves, before the previews', async () => {
+    vi.mocked(fetchArticle).mockResolvedValue({
+      id: 18632,
+      journalCode: 'fajpc',
+      title: 'Some article',
+      authors: [],
+      volumeId: 42,
+    } as never);
+    const volume = { id: 42 };
+    vi.mocked(fetchVolume).mockResolvedValue(volume as never);
+
+    let resolvePreviews: (previews: Record<string, never>) => void = () => {};
+    vi.mocked(resolveRepositoryPreviews).mockReturnValueOnce(
+      new Promise(resolve => {
+        resolvePreviews = resolve;
+      })
+    );
+
+    const { default: ArticleDetailsPage } = await import('../page');
+    const pending = ArticleDetailsPage(makeProps('fajpc'));
+
+    // The repository previews are still pending: the recommended articles must not wait for them.
+    await vi.waitFor(() =>
+      expect(fetchRecommendedArticles).toHaveBeenCalledWith(volume, 18632, 'fajpc')
+    );
+
+    resolvePreviews({});
+    const result = (await pending) as { props: Record<string, unknown> };
+    expect(result.props.relatedVolume).toBe(volume);
   });
 });

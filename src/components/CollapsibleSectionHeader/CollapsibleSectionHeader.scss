@@ -26,13 +26,20 @@
   }
 
   // Draw the focus ring around the whole row rather than around the title text only.
+  // `!important`: the `prefers-contrast: more` rules of accessibility.scss force an outline on
+  // every focused button with `!important`, which would add a second ring around the title.
   &:focus-visible {
-    outline: none;
+    outline: none !important;
   }
 
   &:focus-visible::after {
     outline: 3px solid var(--focus-color, #0078d4);
     outline-offset: 2px;
+
+    // Same width as the reinforced button focus ring of accessibility.scss.
+    @media (prefers-contrast: more) {
+      outline-width: 4px;
+    }
   }
 }
 
