@@ -46,6 +46,22 @@ interface EnhancedArticleAuthor extends IArticleAuthor {
   institutionsKeys: number[];
 }
 
+const isNonBlankString = (value: unknown): boolean =>
+  typeof value === 'string' && value.trim().length > 0;
+
+/**
+ * True when KeywordsSection has at least one keyword to render.
+ * Object values may be arrays or plain strings: the API returns untagged
+ * keywords (e.g. HAL domains) as strings under numeric keys ("0", "1").
+ */
+export function hasDisplayableKeywords(keywords: unknown): boolean {
+  if (Array.isArray(keywords)) return keywords.some(isNonBlankString);
+  if (!keywords || typeof keywords !== 'object') return false;
+  return Object.values(keywords).some(value =>
+    Array.isArray(value) ? value.some(isNonBlankString) : isNonBlankString(value)
+  );
+}
+
 enum ARTICLE_SECTION {
   GRAPHICAL_ABSTRACT = 'graphicalAbstract',
   ABSTRACT = 'abstract',
@@ -154,23 +170,7 @@ export default function ArticleDetailsServer({
   };
 
   const getKeywordsSection = (): React.JSX.Element | null => {
-    if (!article?.keywords) {
-      return null;
-    }
-
-    // Check if keywords is empty (array or object)
-    const hasKeywords = Array.isArray(article.keywords)
-      ? article.keywords.length > 0
-      : Object.keys(article.keywords).some(lang => {
-          // Type guard: ensure keywords is an object (IArticleKeywords)
-          if (typeof article.keywords === 'object' && !Array.isArray(article.keywords)) {
-            const langKeywords = article.keywords[lang as keyof typeof article.keywords];
-            return Array.isArray(langKeywords) && langKeywords.length > 0;
-          }
-          return false;
-        });
-
-    if (!hasKeywords) {
+    if (!article || !hasDisplayableKeywords(article.keywords)) {
       return null;
     }
 
