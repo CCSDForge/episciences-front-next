@@ -1,5 +1,4 @@
 @use '@/styles/breakpoints.scss';
-@use '@/styles/mixins';
 
 // Styles pour le swiper
 .swiper {
@@ -48,12 +47,10 @@
     right: 0;
     z-index: 1;
 
-    // The *Black icon variants paint via currentColor, deliberately inheriting the
-    // ambient (near-black) text color in light mode. Only override it for dark
-    // mode, where a literal black arrow would vanish against the dark surface.
-    @include mixins.when-dark {
-      color: var(--primary-text);
-    }
+    // Override Swiper's default --swiper-theme-color (#007aff) in both light and
+    // dark schemes so the navigation carets match the journal's accessible color.
+    --swiper-navigation-color: var(--primary-text);
+    color: var(--primary-text);
     display: flex;
     align-items: center;
     justify-content: center;
