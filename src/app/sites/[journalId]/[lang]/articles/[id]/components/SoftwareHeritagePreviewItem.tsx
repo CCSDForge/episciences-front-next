@@ -82,7 +82,8 @@ export default function SoftwareHeritagePreviewItem({
               type="button"
               className="articleDetails-content-article-section-content-linkedPublications-swh-action"
               aria-expanded={isOpen}
-              aria-controls={viewerId}
+              // The viewer is only in the DOM while open: no dangling IDREF when collapsed.
+              aria-controls={isOpen ? viewerId : undefined}
               aria-describedby={noticeId}
               onClick={() => setIsOpen(open => !open)}
             >

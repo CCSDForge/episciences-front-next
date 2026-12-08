@@ -70,6 +70,7 @@ describe('SoftwareHeritagePreviewItem', () => {
 
     const toggle = screen.getByRole('button', { name: 'Preview' });
     expect(toggle).toHaveAttribute('aria-expanded', 'false');
+    expect(toggle).not.toHaveAttribute('aria-controls');
     expect(toggle).toHaveAccessibleDescription(labels.externalContentNotice);
     expect(container.querySelector('iframe')).toBeNull();
     expect(screen.queryByTestId('external-embed-viewer')).not.toBeInTheDocument();

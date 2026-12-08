@@ -37,6 +37,8 @@ export function parseSwhid(value?: string | null): SoftwareHeritageObjectType | 
  * Builds the archive URLs of an SWHID, or returns `null` when the value is not an SWHID.
  * The SWHID is URI-encoded: the separators it relies on (`:`, `;`, `=`, `/`) are kept, while
  * characters that are not valid in a URL path (spaces, quotes, non-ASCII…) are escaped.
+ * Qualifier values are percent-encoded by the SWHID spec (`%20`, `%3B`…): those existing
+ * escapes are preserved instead of being double-encoded (`%2520`).
  */
 export function getSoftwareHeritageLinks(
   value?: string | null,
@@ -46,7 +48,10 @@ export function getSoftwareHeritageLinks(
   if (!objectType) return null;
 
   const swhid = (value as string).trim();
-  const encoded = encodeURI(swhid).replaceAll('?', '%3F').replaceAll('#', '%23');
+  const encoded = encodeURI(swhid)
+    .replaceAll(/%25([0-9A-Fa-f]{2})/g, '%$1')
+    .replaceAll('?', '%3F')
+    .replaceAll('#', '%23');
   const base = baseUrl.replace(/\/+$/, '');
 
   return {

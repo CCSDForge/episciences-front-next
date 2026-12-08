@@ -70,6 +70,19 @@ describe('getSoftwareHeritageLinks', () => {
     );
   });
 
+  it('preserves percent-encoded qualifier values instead of double-encoding them', () => {
+    const swhid = `swh:1:cnt:${HASH};origin=https://github.com/foo/bar;path=/my%20file%3B1.py`;
+    const links = getSoftwareHeritageLinks(swhid, BASE);
+    expect(links?.browseUrl).toBe(`${BASE}/${swhid}`);
+    expect(links?.badgeUrl).toBe(`${BASE}/badge/${swhid}/`);
+    expect(links?.embedUrl).toBe(`${BASE}/browse/embed/${swhid}/`);
+  });
+
+  it('still escapes a lone percent sign that is not a valid escape', () => {
+    const links = getSoftwareHeritageLinks(`swh:1:cnt:${HASH};path=/100%.py`, BASE);
+    expect(links?.browseUrl).toBe(`${BASE}/swh:1:cnt:${HASH};path=/100%25.py`);
+  });
+
   it('strips trailing slashes from the base URL and uses the configured default', () => {
     expect(getSoftwareHeritageLinks(`swh:1:dir:${HASH}`, `${BASE}//`)?.browseUrl).toBe(
       `${BASE}/swh:1:dir:${HASH}`
