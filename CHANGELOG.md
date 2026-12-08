@@ -21,6 +21,34 @@ Usually the right type is clear. Three of them cause the most questions:
 
 ## [Unreleased]
 
+### Added
+
+- **Journal Management CLI**: Added an interactive and flag-driven CLI command (`npm run add-journal`, `scripts/add-journal.mjs`) to create new journals and convert preproduction journals to production, including Episciences API validation, WCAG 2.2 AA color selection from the Episciences palette, default logo fallback, and safety checks against file system race conditions and accidental overwrites (PR #151).
+- **New Preprod Journals Configuration**: Added generated configurations and language definitions for `asatd-preprod`, `jethro-preprod`, `jgts-preprod`, `milieu-preprod`, `receptions-preprod`, `scientae-preprod`, `short-notes-preprod`, and `template-preprod`.
+- **Footer Platform Links**: Added localized *Episciences Insights* and *Status* links (en/fr/es) to both server and client footers.
+- **API License Name Fallback**: Displayed the license name returned by the API on article pages when no translated label exists, restricting the fallback to license entries matching the selected URL (PR #156).
+
+### Changed
+
+- **Logging Noise & Context**: Added `referer` and `userAgent` metadata to cross-journal access warning logs on article `download` and `preview` routes (keeping SSR/ISR routes header-free), and demoted expected unsupported Nakala file skip logs from `warn` to `debug` (PR #162).
+- **CI Test Execution & Coverage Thresholds**: Removed the redundant test run step in CI so the suite runs once with coverage, re-enabled Vitest coverage thresholds, and restricted workflow push triggers to `main` and `preprod` to avoid duplicate runs on feature branches with open PRs (PR #153).
+
+### Removed
+
+- **Boards Total Members Count**: Removed the total members count from the `/boards` page header along with its associated prop, styles, and unused translation keys (en/fr/es).
+
+### Fixed
+
+- **Article Document Type Labels**: Added translated labels (en/fr/es) for the `conferenceproceeding` document type and fell back to the `"other"` label for unknown article types across server, client, and card views instead of rendering raw i18n keys or empty badges (PR #161).
+- **MSC Classification Spacing**: Removed extra spacing between MSC 2020 classification items on article detail pages (PR #156).
+- **Accessibility Contact Email**: Updated the accessibility contact email address to `a11y@episciences.org` in English, French, and Spanish accessibility pages (PR #163, Refs `CCSDForge/episciences#1562`).
+- **Footer Publishing Policy Link Placement**: Moved the *Publishing policy* link from the Episciences section to the journal section (between *Contact* and *Credits*) in both server and client footers (PR #164).
+
+### Security
+
+- **Dev Dependencies Vulnerability Remediation**: Upgraded `happy-dom` (`20.9.0` -> `21.0.4`), `vitest`/`@vitest/*` (`4.1.11` -> `4.1.12`), `vite` (`8.2.2` -> `8.3.8`), and `undici` (`7.30.0` -> `7.30.2` via `jsdom`) to resolve Dependabot security alerts (PR #152).
+- **Dependency Audit Remediation**: Upgraded `i18next` (`23.16.8` -> `26.7.2`) and updated transitive dependencies (`brace-expansion`, `cross-spawn`, `minimatch`, `ws`, `zod`, `typescript-eslint`, `semver`) to resolve `npm audit` vulnerabilities.
+
 ## [v1.2.7] - 2026-11-05
 
 ### Added
