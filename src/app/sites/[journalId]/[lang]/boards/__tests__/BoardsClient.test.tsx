@@ -162,7 +162,7 @@ describe('BoardsClient', () => {
         />
       );
 
-      const header = container.querySelector('.boards-content-groups-group-title') as HTMLElement;
+      const header = container.querySelector('.boards-content-groups-group-title button') as HTMLElement;
       expect(header).toHaveAttribute('aria-expanded', 'true');
 
       await user.click(header);
@@ -183,7 +183,7 @@ describe('BoardsClient', () => {
         />
       );
 
-      const header = container.querySelector('.boards-content-groups-group-title') as HTMLElement;
+      const header = container.querySelector('.boards-content-groups-group-title button') as HTMLElement;
       header.focus();
       await user.keyboard('{Enter}');
       expect(header).toHaveAttribute('aria-expanded', 'false');
@@ -293,7 +293,7 @@ describe('BoardsClient', () => {
       );
       const sidebar = container.querySelector('.boardsSidebar') as HTMLElement;
       const target = container.querySelector('#board-editorial-board') as HTMLElement;
-      const header = target.querySelector('.boards-content-groups-group-title') as HTMLElement;
+      const header = target.querySelector('.boards-content-groups-group-title button') as HTMLElement;
       return { sidebar, target, header };
     };
 

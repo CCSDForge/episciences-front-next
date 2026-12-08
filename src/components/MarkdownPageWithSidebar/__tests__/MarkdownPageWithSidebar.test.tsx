@@ -1,4 +1,5 @@
 import { render, screen, fireEvent, waitFor } from '@testing-library/react';
+import userEvent from '@testing-library/user-event';
 import { describe, it, expect, vi, beforeEach, afterEach } from 'vitest';
 import MarkdownPageWithSidebar from '../MarkdownPageWithSidebar';
 import { BreadcrumbItem } from '@/utils/breadcrumbs';
@@ -114,7 +115,7 @@ Content for section 2
       expect(screen.getByRole('heading', { name: 'Section 1', level: 2 })).toBeInTheDocument();
     });
 
-    // Find the section header (the clickable div with role="button")
+    // Find the section header button (inside the section <h2>)
     const sectionHeader = screen
       .getAllByRole('button')
       .find(el => el.textContent?.includes('Section 1'));
@@ -156,8 +157,9 @@ Content for section 2
 
     expect(sectionHeader).toHaveAttribute('aria-expanded', 'true');
 
-    // Press Enter to collapse
-    fireEvent.keyDown(sectionHeader!, { key: 'Enter', code: 'Enter' });
+    // Press Enter to collapse (native button: Enter triggers a click)
+    sectionHeader!.focus();
+    await userEvent.keyboard('{Enter}');
 
     await waitFor(() => {
       expect(sectionHeader).toHaveAttribute('aria-expanded', 'false');
@@ -183,8 +185,9 @@ Content for section 2
 
     expect(sectionHeader).toHaveAttribute('aria-expanded', 'true');
 
-    // Press Space to collapse
-    fireEvent.keyDown(sectionHeader!, { key: ' ', code: 'Space' });
+    // Press Space to collapse (native button: Space triggers a click)
+    sectionHeader!.focus();
+    await userEvent.keyboard(' ');
 
     await waitFor(() => {
       expect(sectionHeader).toHaveAttribute('aria-expanded', 'false');
@@ -251,8 +254,9 @@ Content for section 2
       .getAllByRole('button')
       .find(el => el.textContent?.includes('Section 1'));
 
-    expect(sectionHeader).toHaveAttribute('role', 'button');
-    expect(sectionHeader).toHaveAttribute('tabIndex', '0');
+    expect(sectionHeader?.tagName).toBe('BUTTON');
+    expect(sectionHeader).toHaveAttribute('type', 'button');
+    expect(sectionHeader?.closest('h2')).toHaveAttribute('id');
     expect(sectionHeader).toHaveAttribute('aria-expanded');
     expect(sectionHeader).toHaveAttribute('aria-controls');
   });

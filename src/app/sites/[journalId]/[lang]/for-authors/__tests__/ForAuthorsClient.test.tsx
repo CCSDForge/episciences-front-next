@@ -177,7 +177,7 @@ describe('ForAuthorsClient', () => {
     // captured node: react-markdown remounts the rendered subtree when a custom
     // component's content changes, so a stale reference would not reflect the update.
     const getSectionHeader = (name: string): HTMLElement =>
-      screen.getByRole('heading', { level: 2, name }).closest('[role="button"]') as HTMLElement;
+      screen.getByRole('heading', { level: 2, name }).querySelector('button') as HTMLElement;
 
     it('toggles a section on click and updates aria-expanded independently of other sections', async () => {
       const user = userEvent.setup();

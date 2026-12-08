@@ -1,18 +1,8 @@
 @use '@/styles/mixins';
 @use '@/styles/breakpoints.scss';
 .articleDetailsSidebar {
-  min-width: 370px;
-  max-width: 370px;
-
-  @media (max-width: breakpoints.$sm) {
-    min-width: 180px;
-    max-width: unset;
-  }
-
-  @media (max-width: breakpoints.$xsm) {
-    min-width: unset;
-    max-width: unset;
-  }
+  // Width comes from the article page grid column (ArticleDetails.scss).
+  min-width: 0;
 
   &-links {
     cursor: pointer;

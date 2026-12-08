@@ -64,7 +64,7 @@ describe('AboutClient', () => {
     expect(screen.getByRole('heading', { level: 2, name: 'History' })).toBeInTheDocument();
     expect(screen.getByText('We publish open access research.')).toBeInTheDocument();
 
-    const trigger = missionHeading.closest('[role="button"]') as HTMLElement;
+    const trigger = missionHeading.querySelector('button') as HTMLElement;
     expect(trigger).toHaveAttribute('aria-expanded', 'true');
 
     await user.click(trigger);

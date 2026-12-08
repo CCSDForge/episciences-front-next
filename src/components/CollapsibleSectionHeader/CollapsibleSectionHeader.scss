@@ -1,7 +1,48 @@
-// CaretUpBlackIcon/CaretDownBlackIcon paint via currentColor — pin them to the
+// Header row: callers style it through `triggerClassName` (flex layout, border, spacing).
+// `position: relative` anchors the button's stretched hit area below.
+.collapsibleSectionHeader {
+  position: relative;
+}
+
+// Native button inside the heading: it must look like the heading text it wraps.
+.collapsibleSectionHeader-button {
+  margin: 0;
+  padding: 0;
+  border: 0;
+  background: none;
+  color: inherit;
+  font: inherit;
+  letter-spacing: inherit;
+  text-align: inherit;
+  cursor: pointer;
+
+  // Stretch the click/tap area over the whole header row (title, caret and the space between),
+  // as the former `role="button"` row did. The pseudo-element is positioned, so it paints above
+  // the non-positioned caret and receives its clicks.
+  &::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+  }
+
+  // Draw the focus ring around the whole row rather than around the title text only.
+  &:focus-visible {
+    outline: none;
+  }
+
+  &:focus-visible::after {
+    outline: 3px solid var(--focus-color, #0078d4);
+    outline-offset: 2px;
+  }
+}
+
+// CaretUpBlackIcon/CaretDownBlackIcon paint via currentColor - pin them to the
 // semantic "strong text" token so they stay legible in both schemes instead of
 // inheriting whatever ambient (muted) text color happens to cascade down.
 .collapsibleSectionHeader-caret {
+  // Decorative: let clicks fall through to the button's stretched hit area, even when the
+  // icon or a caller class makes it a positioned/stacking element painted above it.
+  pointer-events: none;
   display: inline-flex;
   flex-shrink: 0;
   color: var(--text-strong);

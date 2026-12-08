@@ -1,4 +1,4 @@
-import { render, screen } from '@testing-library/react';
+import { act, render, screen } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { describe, it, expect, vi } from 'vitest';
 import ClassificationsSection from '../ClassificationsSection';
@@ -129,6 +129,62 @@ describe('CollapsibleSectionWrapper', () => {
 
     await user.click(trigger);
     expect(trigger).toHaveAttribute('aria-expanded', 'true');
+  });
+
+  it('exposes the title as an h2 whose button controls the content panel', () => {
+    render(
+      <CollapsibleSectionWrapper title="Abstract" sectionKey="abstract">
+        <p>Section content</p>
+      </CollapsibleSectionWrapper>
+    );
+
+    const heading = screen.getByRole('heading', { level: 2, name: 'Abstract' });
+    const button = screen.getByRole('button', { name: 'Abstract' });
+    expect(heading).toContainElement(button);
+
+    const panelId = button.getAttribute('aria-controls');
+    expect(panelId).toBeTruthy();
+    expect(document.getElementById(panelId!)).toContainElement(screen.getByText('Section content'));
+  });
+
+  it('hides a collapsed panel with hidden="until-found" and removes it when reopened', async () => {
+    const user = userEvent.setup();
+    render(
+      <CollapsibleSectionWrapper title="References" sectionKey="references">
+        <p>Section content</p>
+      </CollapsibleSectionWrapper>
+    );
+
+    const button = screen.getByRole('button', { name: 'References' });
+    const panel = document.getElementById(button.getAttribute('aria-controls')!)!;
+    expect(panel).not.toHaveAttribute('hidden');
+
+    await user.click(button);
+    expect(panel).toHaveAttribute('hidden', 'until-found');
+
+    await user.click(button);
+    expect(panel).not.toHaveAttribute('hidden');
+  });
+
+  it('reopens a collapsed panel when Find-in-Page matches its content (beforematch)', async () => {
+    const user = userEvent.setup();
+    render(
+      <CollapsibleSectionWrapper title="Keywords" sectionKey="keywords">
+        <p>Section content</p>
+      </CollapsibleSectionWrapper>
+    );
+
+    const button = screen.getByRole('button', { name: 'Keywords' });
+    const panel = document.getElementById(button.getAttribute('aria-controls')!)!;
+    await user.click(button);
+    expect(button).toHaveAttribute('aria-expanded', 'false');
+
+    act(() => {
+      panel.dispatchEvent(new Event('beforematch'));
+    });
+
+    expect(button).toHaveAttribute('aria-expanded', 'true');
+    expect(panel).not.toHaveAttribute('hidden');
   });
 });
 

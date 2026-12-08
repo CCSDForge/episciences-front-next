@@ -40,7 +40,7 @@ export function PDFProxyIframe({
 
   // The preview keeps loading without a click, but the iframe (PDF download + browser PDF
   // viewer) is only mounted once its container gets near the viewport. A container that is
-  // already visible at hydration is reported right away; a collapsed section (display: none)
+  // already visible at hydration is reported right away; a collapsed (hidden) section
   // is reported when it is opened. Browsers without IntersectionObserver mount immediately.
   // The iframe itself is not `loading="lazy"`: the observer already defers it, and a browser
   // lazy-load threshold smaller than VIEWPORT_MARGIN would hold the request back while the

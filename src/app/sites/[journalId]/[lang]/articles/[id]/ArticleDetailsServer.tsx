@@ -96,23 +96,22 @@ export default function ArticleDetailsServer({
   const rvcode =
     journalId || process.env.NEXT_PUBLIC_JOURNAL_RVCODE || process.env.NEXT_PUBLIC_RVCODE || '';
 
-  const renderArticleTitleAndAuthors = (isMobile: boolean): React.JSX.Element => {
+  // Single title + authors block (one <h1>): the CSS grid places it above the sidebar on mobile
+  // and at the top of the main column on desktop (ArticleDetails.scss).
+  const renderArticleTitleAndAuthors = (): React.JSX.Element => {
     return (
-      <>
-        <h1
-          className={`articleDetails-content-article-title ${isMobile && 'articleDetails-content-article-title-mobile'}`}
-        >
+      <div className="articleDetails-content-header">
+        <h1 className="articleDetails-content-article-title">
           <MathJax>{article?.title}</MathJax>
         </h1>
         {allAuthors.length > 0 && (
           <CollapsibleInstitutions
             authors={allAuthors}
             institutions={institutions}
-            isMobile={isMobile}
             toggleLabel={t('pages.articleDetails.authorAffiliations', translations)}
           />
         )}
-      </>
+      </div>
     );
   };
 
@@ -298,8 +297,9 @@ export default function ArticleDetailsServer({
           </span>
         )}
 
+        {/* DOM order = reading order: title/authors, sidebar, then sections (no row-reverse). */}
         <div className="articleDetails-content">
-          {renderArticleTitleAndAuthors(true)}
+          {renderArticleTitleAndAuthors()}
           <ArticleDetailsSidebarServer
             article={article}
             relatedVolume={relatedVolume}
@@ -311,7 +311,6 @@ export default function ArticleDetailsServer({
             rvcode={rvcode}
           />
           <div className="articleDetails-content-article">
-            {renderArticleTitleAndAuthors(false)}
             {renderSection(
               ARTICLE_SECTION.GRAPHICAL_ABSTRACT,
               t('pages.articleDetails.sections.graphicalAbstract', translations),

@@ -18,7 +18,7 @@ describe('CollapsibleSectionHeader', () => {
 
     const heading = screen.getByRole('heading', { level: 2, name: 'Aim & Scope' });
     expect(heading).toHaveClass('section-subtitle-text');
-    expect(container.querySelector('.section-subtitle')).toHaveAttribute('role', 'button');
+    expect(container.querySelector('.section-subtitle')).toContainElement(heading);
     expect(container.querySelector('.section-subtitle-caret')).toBeInTheDocument();
   });
 
@@ -76,7 +76,7 @@ describe('CollapsibleSectionHeader', () => {
   });
 
   it('keeps the caret decorative so the accessible name is the title only', () => {
-    render(
+    const { container } = render(
       <CollapsibleSectionHeader
         triggerClassName="group-title"
         title="Editors"
@@ -86,7 +86,11 @@ describe('CollapsibleSectionHeader', () => {
     );
 
     expect(screen.getByRole('button', { name: 'Editors' })).toBeInTheDocument();
-    expect(screen.getByRole('button').querySelector('svg')).toHaveAttribute('aria-hidden', 'true');
+    expect(screen.getByRole('button').querySelector('svg')).toBeNull();
+    expect(container.querySelector('.collapsibleSectionHeader-caret')).toHaveAttribute(
+      'aria-hidden',
+      'true'
+    );
   });
 
   it('wires aria-controls to the given id, and heading id to headingId', () => {
@@ -150,7 +154,7 @@ describe('CollapsibleSectionHeader', () => {
     expect(onToggle).toHaveBeenCalledTimes(2);
   });
 
-  it('is keyboard-focusable via tabIndex', () => {
+  it('follows the WAI-ARIA accordion pattern: a native button inside the heading', () => {
     render(
       <CollapsibleSectionHeader
         triggerClassName="section-subtitle"
@@ -160,6 +164,9 @@ describe('CollapsibleSectionHeader', () => {
       />
     );
 
-    expect(screen.getByRole('button')).toHaveAttribute('tabIndex', '0');
+    const button = screen.getByRole('button', { name: 'Section' });
+    expect(button.tagName).toBe('BUTTON');
+    expect(button).toHaveAttribute('type', 'button');
+    expect(button.parentElement).toBe(screen.getByRole('heading', { level: 2, name: 'Section' }));
   });
 });
