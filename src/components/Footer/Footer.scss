@@ -156,6 +156,7 @@ $footer-compact: 1440px;
       @media (max-width: $footer-mobile) {
         display: grid;
         grid-template-columns: 1fr 1fr;
+        gap: 0;
       }
 
       &-documentation,
@@ -177,6 +178,7 @@ $footer-compact: 1440px;
         }
 
         @media (max-width: $footer-mobile) {
+          max-width: none;
           flex-direction: column;
           align-items: flex-start;
           gap: 8px;
