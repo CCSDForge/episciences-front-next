@@ -9,7 +9,7 @@ import './Loader.scss';
  * Lightweight inline SVG spinner (no runtime dependency): the SVG is static and its wrapper
  * rotates with a CSS `transform` animation, which runs on the compositor. The arc uses
  * `currentColor`, set to the journal `--primary` color in Loader.scss. Under
- * `prefers-reduced-motion`, the global rule in styles/accessibility.scss stops the rotation.
+ * `prefers-reduced-motion`, Loader.scss replaces the rotation with a slow opacity pulse.
  */
 export default function Loader(): React.JSX.Element {
   const { t } = useTranslation();
