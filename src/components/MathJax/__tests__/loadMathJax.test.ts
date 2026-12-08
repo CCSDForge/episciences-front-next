@@ -1,5 +1,4 @@
 import { describe, it, expect, beforeEach, afterEach, vi } from 'vitest';
-import { loadMathJax, resetMathJaxLoader } from '../loadMathJax';
 import { mathJaxSrc } from '@/config/mathjax';
 
 // The test DOM does not download scripts (it fires `error` instead): capture the injected
@@ -11,8 +10,13 @@ const injectedScripts = () =>
       node instanceof HTMLScriptElement && node.src === mathJaxSrc
   );
 
+// The loader keeps its state at module level: each test imports a fresh copy of the module.
+let loadMathJax: typeof import('../loadMathJax').loadMathJax;
+
 describe('loadMathJax', () => {
-  beforeEach(() => {
+  beforeEach(async () => {
+    vi.resetModules();
+    ({ loadMathJax } = await import('../loadMathJax'));
     appended = [];
     vi.spyOn(document.head, 'appendChild').mockImplementation(<T extends Node>(node: T): T => {
       appended.push(node);
@@ -21,7 +25,6 @@ describe('loadMathJax', () => {
   });
 
   afterEach(() => {
-    resetMathJaxLoader();
     delete window.MathJax;
     vi.restoreAllMocks();
   });

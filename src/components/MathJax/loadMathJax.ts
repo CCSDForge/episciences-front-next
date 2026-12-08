@@ -41,8 +41,3 @@ export function loadMathJax(): Promise<void> {
   });
   return loading;
 }
-
-/** Test helper: forget the previous load so the next call injects a new script. */
-export function resetMathJaxLoader(): void {
-  loading = null;
-}

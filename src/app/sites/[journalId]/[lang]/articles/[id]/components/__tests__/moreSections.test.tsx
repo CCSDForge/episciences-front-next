@@ -78,7 +78,6 @@ describe('CollapsibleInstitutions', () => {
       <CollapsibleInstitutions
         authors={authors}
         institutions={[]}
-        isMobile={false}
         toggleLabel="Affiliations des auteurs"
       />
     );
@@ -94,7 +93,6 @@ describe('CollapsibleInstitutions', () => {
       <CollapsibleInstitutions
         authors={authors}
         institutions={[]}
-        isMobile={false}
         toggleLabel="Affiliations des auteurs"
       />
     );
@@ -106,7 +104,6 @@ describe('CollapsibleInstitutions', () => {
       <CollapsibleInstitutions
         authors={authors}
         institutions={institutions}
-        isMobile={false}
         toggleLabel="Affiliations des auteurs"
       />
     );
@@ -127,21 +124,6 @@ describe('CollapsibleInstitutions', () => {
       container.querySelector('.articleDetails-content-article-institutions')
     ).not.toHaveTextContent('MIT');
     expect(toggle).toHaveAttribute('aria-expanded', 'false');
-  });
-
-  it('applies the mobile modifier classes when isMobile is true', () => {
-    const { container } = render(
-      <CollapsibleInstitutions
-        authors={authors}
-        institutions={institutions}
-        isMobile={true}
-        toggleLabel="Affiliations des auteurs"
-      />
-    );
-
-    expect(
-      container.querySelector('.articleDetails-content-article-authors-withInstitutions-mobile')
-    ).toBeInTheDocument();
   });
 });
 

@@ -14,7 +14,6 @@ interface Author {
 interface CollapsibleInstitutionsProps {
   readonly authors: Author[];
   readonly institutions: IInstitution[];
-  readonly isMobile: boolean;
   /** Server-translated accessible name of the affiliations toggle (state is given by aria-expanded). */
   readonly toggleLabel: string;
 }
@@ -22,7 +21,6 @@ interface CollapsibleInstitutionsProps {
 export default function CollapsibleInstitutions({
   authors,
   institutions,
-  isMobile,
   toggleLabel,
 }: CollapsibleInstitutionsProps): React.JSX.Element {
   const [openedInstitutions, setOpenedInstitutions] = useState(true);
@@ -103,9 +101,7 @@ export default function CollapsibleInstitutions({
     <>
       {institutions.length > 0 ? (
         <>
-          <div
-            className={`articleDetails-content-article-authors articleDetails-content-article-authors-withInstitutions ${isMobile && 'articleDetails-content-article-authors-withInstitutions-mobile'}`}
-          >
+          <div className="articleDetails-content-article-authors articleDetails-content-article-authors-withInstitutions">
             <div>{renderAuthors()}</div>
             <button
               type="button"
@@ -118,19 +114,12 @@ export default function CollapsibleInstitutions({
               {openedInstitutions ? <CaretUpIcon size={16} /> : <CaretDownIcon size={16} />}
             </button>
           </div>
-          <div
-            id={institutionsId}
-            className={`articleDetails-content-article-institutions ${isMobile && 'articleDetails-content-article-institutions-mobile'}`}
-          >
+          <div id={institutionsId} className="articleDetails-content-article-institutions">
             {renderInstitutions()}
           </div>
         </>
       ) : (
-        <div
-          className={`articleDetails-content-article-authors ${isMobile && 'articleDetails-content-article-authors-mobile'}`}
-        >
-          {renderAuthors()}
-        </div>
+        <div className="articleDetails-content-article-authors">{renderAuthors()}</div>
       )}
     </>
   );

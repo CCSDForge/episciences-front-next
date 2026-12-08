@@ -131,7 +131,7 @@ describe('StatisticsClient', () => {
     render(<StatisticsClient initialStats={statsData as any} lang="fr" />);
 
     const trigger = document.querySelector(
-      '.statistics-content-results-cards-row-title'
+      '.statistics-content-results-cards-row-title button'
     ) as HTMLElement;
     expect(trigger).toHaveAttribute('aria-expanded', 'true');
 

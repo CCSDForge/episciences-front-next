@@ -123,6 +123,34 @@ describe('ArticleDetailsServer', () => {
     expect(screen.getAllByTestId('collapsible-institutions')[0]).toHaveTextContent('1 authors');
   });
 
+  it('renders a single title + authors block, before the sidebar and then the sections', () => {
+    render(
+      <ArticleDetailsServer
+        article={{ ...baseArticle, pdfLink: 'https://example.org/file.pdf' }}
+        id="1"
+        translations={translations}
+        language="en"
+      />
+    );
+
+    expect(screen.getAllByRole('heading', { level: 1 })).toHaveLength(1);
+    expect(screen.getAllByTestId('collapsible-institutions')).toHaveLength(1);
+
+    // DOM order = reading order (no `row-reverse`): header, sidebar, article sections.
+    const content = document.querySelector('.articleDetails-content') as HTMLElement;
+    expect(
+      Array.from(content.children).map(
+        child => child.className || child.getAttribute('data-testid')
+      )
+    ).toEqual([
+      'articleDetails-content-header',
+      'article-details-sidebar-server',
+      'articleDetails-content-article',
+    ]);
+    // Each article section title is an <h2> (accordion pattern), below the single <h1>.
+    expect(screen.getAllByRole('heading', { level: 2 }).length).toBeGreaterThan(0);
+  });
+
   it('renders "No authors" branch absent when authors is empty', () => {
     render(
       <ArticleDetailsServer

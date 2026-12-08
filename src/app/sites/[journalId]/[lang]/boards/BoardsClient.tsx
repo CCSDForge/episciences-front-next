@@ -92,9 +92,9 @@ export default function BoardsClient({
       if (!group) return;
       const prefersReducedMotion = window.matchMedia?.('(prefers-reduced-motion: reduce)').matches;
       group.scrollIntoView({ behavior: prefersReducedMotion ? 'auto' : 'smooth', block: 'start' });
-      // Move keyboard focus to the group header so the next Tab continues inside the group
+      // Move keyboard focus to the group header button so the next Tab continues inside the group
       group
-        .querySelector<HTMLElement>('.boards-content-groups-group-title')
+        .querySelector<HTMLElement>('.boards-content-groups-group-title button')
         ?.focus({ preventScroll: true });
     });
   };

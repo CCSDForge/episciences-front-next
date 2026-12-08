@@ -2,11 +2,10 @@
 
 import { ElementType, ReactNode } from 'react';
 import { CaretUpBlackIcon, CaretDownBlackIcon } from '@/components/icons';
-import { handleKeyboardClick } from '@/utils/keyboard';
 import './CollapsibleSectionHeader.scss';
 
 export interface CollapsibleSectionHeaderProps {
-  /** Class(es) for the clickable trigger element. Pass the full string, including any conditional modifier. */
+  /** Class(es) for the header row (layout, border, spacing). Pass the full string, including any conditional modifier. */
   readonly triggerClassName: string;
   /** Class for the heading/text element. Omitted entirely (no attribute) when not provided. */
   readonly headingClassName?: string;
@@ -25,8 +24,12 @@ export interface CollapsibleSectionHeaderProps {
 }
 
 /**
- * Trigger for a collapsible content section: role="button" + heading + caret icon,
- * with click/keyboard toggling and aria-expanded wired up.
+ * Header of a collapsible content section, following the WAI-ARIA Accordion pattern:
+ * `<HeadingTag><button aria-expanded aria-controls>title</button></HeadingTag>` + a decorative
+ * caret. The heading keeps its semantics (a `role="button"` wrapper would make it
+ * presentational), and the native button brings keyboard support for free. The button's hit
+ * area is stretched over the whole header row (CollapsibleSectionHeader.scss), so clicking the
+ * caret or the empty space next to the title still toggles the section.
  *
  * Used by every "page with collapsible H2 sections" pattern in the app (About, Credits,
  * For Authors, Boards, Statistics, Article details) so the toggle wiring only needs to
@@ -45,20 +48,20 @@ export default function CollapsibleSectionHeader({
   caretSize = 16,
 }: CollapsibleSectionHeaderProps): React.JSX.Element {
   return (
-    <div
-      className={triggerClassName}
-      role="button"
-      tabIndex={0}
-      aria-expanded={isOpen}
-      aria-controls={controlsId}
-      onClick={onToggle}
-      onKeyDown={e => handleKeyboardClick(e, onToggle)}
-    >
+    <div className={`collapsibleSectionHeader ${triggerClassName}`}>
       <HeadingTag id={headingId} className={headingClassName}>
-        {title}
+        <button
+          type="button"
+          className="collapsibleSectionHeader-button"
+          aria-expanded={isOpen}
+          aria-controls={controlsId}
+          onClick={onToggle}
+        >
+          {title}
+        </button>
       </HeadingTag>
       {/* Decorative: the open/closed state is conveyed by aria-expanded */}
-      <span className="collapsibleSectionHeader-caret">
+      <span className="collapsibleSectionHeader-caret" aria-hidden="true">
         {isOpen ? (
           <CaretUpBlackIcon size={caretSize} className={caretClassName} />
         ) : (
