@@ -21,6 +21,8 @@ Usually the right type is clear. Three of them cause the most questions:
 
 ## [Unreleased]
 
+## [v1.4.0] - 2026-12-08
+
 ### Added
 
 - **Dead Code Detection**: Added [knip](https://knip.dev) (`npm run knip`, `npm run knip:production`, config in `knip.json`) to detect unused files, dependencies, exports, and types, enforced as a blocking check in CI.
