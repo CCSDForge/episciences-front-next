@@ -1,7 +1,7 @@
 import { render, screen } from '@testing-library/react';
 import { describe, it, expect } from 'vitest';
 import { vi } from 'vitest';
-import ArticleDetailsServer from '../ArticleDetailsServer';
+import ArticleDetailsServer, { hasDisplayableKeywords } from '../ArticleDetailsServer';
 import { IArticle } from '@/types/article';
 
 // Components under test render <Link>, which calls useTranslation(); provide a
@@ -280,5 +280,50 @@ describe('ArticleDetailsServer', () => {
     );
 
     expect(document.head.querySelector('link[rel="linkset"]')).toBeInTheDocument();
+  });
+});
+
+describe('hasDisplayableKeywords', () => {
+  it.each([
+    ['undefined', undefined],
+    ['null', null],
+    ['a plain string', 'keyword'],
+    ['an empty array', []],
+    ['an array of blank or non-string values', ['  ', 42, null]],
+    ['an empty object', {}],
+    ['an object with only empty or blank values', { en: [], '0': '   ', fr: [42] }],
+  ])('returns false for %s', (_label, keywords) => {
+    expect(hasDisplayableKeywords(keywords)).toBe(false);
+  });
+
+  it.each([
+    ['a flat array', ['graph theory']],
+    ['a language-keyed array', { en: ['alpha'] }],
+    ['a language-keyed plain string', { en: 'alpha' }],
+    ['only untagged strings under numeric keys', { '0': '[MATH]Mathematics', '1': '[INFO]CS' }],
+  ])('returns true for %s', (_label, keywords) => {
+    expect(hasDisplayableKeywords(keywords)).toBe(true);
+  });
+});
+
+describe('ArticleDetailsServer keywords section', () => {
+  const renderWithKeywords = (keywords: IArticle['keywords']) =>
+    render(
+      <ArticleDetailsServer
+        article={{ ...baseArticle, keywords }}
+        id="1"
+        translations={translations}
+        language="en"
+      />
+    );
+
+  it('renders the section when keywords are only untagged strings (numeric keys)', () => {
+    renderWithKeywords({ '0': '[MATH]Mathematics', '1': '[INFO]CS' } as never);
+    expect(screen.getByTestId('keywords-section')).toBeInTheDocument();
+  });
+
+  it('hides the section when keywords contain nothing displayable', () => {
+    renderWithKeywords({ en: [], '0': '  ' } as never);
+    expect(screen.queryByTestId('keywords-section')).not.toBeInTheDocument();
   });
 });
