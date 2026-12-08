@@ -25,12 +25,15 @@
     }
   }
 
+  // Text tokens only: --grey-light aliases --border, which is tuned for 3:1 UI
+  // contrast and drops below 4.5:1 on some tinted dark surfaces. --text-muted /
+  // --text-strong are the tokens guaranteed AA for body text in both schemes.
   &-parent {
-    color: var(--grey-light);
+    color: var(--text-muted);
   }
 
   &-current {
-    color: var(--blue-navy);
+    color: var(--text-strong);
     font-weight: bold;
   }
 }
