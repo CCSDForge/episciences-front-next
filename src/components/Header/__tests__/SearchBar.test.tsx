@@ -123,6 +123,26 @@ describe('SearchBar', () => {
       expect(screen.getByRole('button', { name: /^Search$/i })).toBeInTheDocument();
     });
 
+    it('keeps both submit controls mounted but hides the inactive one (no layout shift)', async () => {
+      const user = userEvent.setup();
+      const { container } = render(<SearchBar lang="en" />);
+
+      await waitFor(() => screen.getByRole('textbox'));
+      expect(container.querySelectorAll('.header-postheader-search-submit-slot')).toHaveLength(2);
+      expect(screen.queryByRole('button', { name: /^Search$/i })).not.toBeInTheDocument();
+      expect(container.querySelector('.header-postheader-search-lead')).toContainElement(
+        container.querySelector('.header-postheader-search-delimiter')
+      );
+
+      await user.click(screen.getByRole('textbox'));
+
+      expect(container.querySelectorAll('.header-postheader-search-submit-slot')).toHaveLength(2);
+      expect(screen.queryByRole('button', { name: /Submit/i })).not.toBeInTheDocument();
+      expect(container.querySelector('.header-postheader-search-lead')).toContainElement(
+        screen.getByLabelText('Close search')
+      );
+    });
+
     it('shows clear button when focused and value entered', async () => {
       const user = userEvent.setup();
       render(<SearchBar lang="en" />);

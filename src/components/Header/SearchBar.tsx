@@ -89,7 +89,9 @@ export default function SearchBar({
   if (!isClient) {
     return (
       <div id="search-bar" className="header-postheader-search">
-        <div className="header-postheader-search-delimiter"></div>
+        <div className="header-postheader-search-lead">
+          <div className="header-postheader-search-delimiter"></div>
+        </div>
         <form className="header-postheader-search-form">
           <div className="header-postheader-search-input">
             <SearchIcon
@@ -102,22 +104,33 @@ export default function SearchBar({
               type="text"
               placeholder={t('components.header.search.placeholder')}
               aria-label={t('components.header.search.placeholder')}
+              // Controlled from the start: hydration reuses this same <input> element, so it
+              // must not switch from uncontrolled to controlled.
+              value={searchValue}
+              readOnly
               disabled
             />
           </div>
           <div className="header-postheader-search-submit">
-            {submitManagerLink ? (
-              <a href={submitManagerLink} target="_blank" rel="noopener noreferrer">
-                {t('components.header.search.submitButton')}
-                <ExternalLinkIcon size={14} />
-                <NewWindowNotice label={t('components.header.newWindow')} />
-              </a>
-            ) : (
-              <button type="button" disabled>
-                {t('components.header.search.submitButton')}
-                <ExternalLinkIcon size={14} />
+            <div className="header-postheader-search-submit-slot">
+              {submitManagerLink ? (
+                <a href={submitManagerLink} target="_blank" rel="noopener noreferrer">
+                  {t('components.header.search.submitButton')}
+                  <ExternalLinkIcon size={14} />
+                  <NewWindowNotice label={t('components.header.newWindow')} />
+                </a>
+              ) : (
+                <button type="button" disabled>
+                  {t('components.header.search.submitButton')}
+                  <ExternalLinkIcon size={14} />
+                </button>
+              )}
+            </div>
+            <div className="header-postheader-search-submit-slot" aria-hidden="true" inert>
+              <button type="submit" disabled>
+                {t('components.header.search.searchButton')}
               </button>
-            )}
+            </div>
           </div>
         </form>
       </div>
@@ -143,10 +156,11 @@ export default function SearchBar({
       ref={searchContainerRef}
       className={`header-postheader-search ${isFocused ? 'header-postheader-search-focused' : ''}`}
     >
-      {!isFocused && <div className="header-postheader-search-delimiter"></div>}
-
-      <form className="header-postheader-search-form" onSubmit={handleSubmit}>
-        {isFocused && (
+      {/* Fixed-width slot holding either the delimiter or the back button, so focusing the
+          search does not change the bar width (the bar is right-aligned: any width change
+          would slide the input sideways). */}
+      <div className="header-postheader-search-lead">
+        {isFocused ? (
           <button
             type="button"
             className="header-postheader-search-back"
@@ -155,7 +169,12 @@ export default function SearchBar({
           >
             <CaretLeftGreyIcon size={16} ariaLabel={t('components.header.search.backAlt')} />
           </button>
+        ) : (
+          <div className="header-postheader-search-delimiter"></div>
         )}
+      </div>
+
+      <form className="header-postheader-search-form" onSubmit={handleSubmit}>
 
         <div className="header-postheader-search-input">
           <SearchIcon
@@ -184,12 +203,23 @@ export default function SearchBar({
           )}
         </div>
 
+        {/* Both controls are always rendered in the same grid cell so the slot keeps the width
+            of the longer label; the inactive one is hidden (visibility + inert + aria-hidden). */}
         <div className="header-postheader-search-submit">
-          {isFocused ? (
+          <div
+            className="header-postheader-search-submit-slot"
+            aria-hidden={isFocused || undefined}
+            inert={isFocused || undefined}
+          >
+            {submitButton}
+          </div>
+          <div
+            className="header-postheader-search-submit-slot"
+            aria-hidden={!isFocused || undefined}
+            inert={!isFocused || undefined}
+          >
             <button type="submit">{t('components.header.search.searchButton')}</button>
-          ) : (
-            submitButton
-          )}
+          </div>
         </div>
       </form>
     </div>

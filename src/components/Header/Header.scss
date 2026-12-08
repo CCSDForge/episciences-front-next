@@ -506,19 +506,18 @@
         padding-left: 20px;
       }
 
-      &-focused {
-        .header-postheader-search-form {
-          display: flex;
-          align-items: center;
-          gap: 0;
-        }
+      // Fixed-width slot for the delimiter (unfocused) or the back button (focused):
+      // keeps the search bar width constant so the input does not move on focus.
+      &-lead {
+        display: flex;
+        align-items: center;
+        justify-content: flex-end;
+        flex-shrink: 0;
+        width: 36px;
+        height: 100%;
 
-        .header-postheader-search-back {
-          margin-right: 8px;
-        }
-
-        .header-postheader-search-input {
-          flex: 1;
+        @media (max-width: breakpoints.$xsm) {
+          width: 32px;
         }
       }
 
@@ -664,8 +663,25 @@
 
       &-submit {
         height: 100%;
-        display: flex;
-        align-items: center;
+        // Stack the "Submit" and "Search" controls in a single cell: the column takes the
+        // width of the longer label, so swapping them on focus causes no layout shift.
+        display: grid;
+
+        &-slot {
+          grid-area: 1 / 1;
+          display: flex;
+          height: 100%;
+
+          &[inert] {
+            visibility: hidden;
+          }
+
+          > button,
+          > a {
+            flex: 1;
+            justify-content: center;
+          }
+        }
 
         button,
         a {
