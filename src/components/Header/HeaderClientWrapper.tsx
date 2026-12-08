@@ -29,6 +29,25 @@ export default function HeaderClientWrapper({
     return () => window.removeEventListener('scroll', handleScroll);
   }, []);
 
+  // Expose the live header height as --header-height (used as scroll-margin-top by the skip-link
+  // target) so jumps land below the fixed header, whether full or reduced. The SSR fallback values
+  // live in styles/layout.scss. ResizeObserver fires once on observe, then on each size change.
+  useEffect(() => {
+    const header = document.querySelector<HTMLElement>('header.header');
+    if (!header || typeof ResizeObserver === 'undefined') return;
+
+    const root = document.documentElement;
+    const observer = new ResizeObserver(() => {
+      root.style.setProperty('--header-height', `${header.offsetHeight}px`);
+    });
+    observer.observe(header);
+
+    return () => {
+      observer.disconnect();
+      root.style.removeProperty('--header-height');
+    };
+  }, []);
+
   useEffect(() => {
     // Apply the class to the header element
     const header = document.querySelector('header.header');

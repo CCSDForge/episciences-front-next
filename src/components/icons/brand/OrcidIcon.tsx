@@ -1,11 +1,8 @@
 /**
  * ORCID Icon Component
  *
- * A wrapper component for the complex ORCID logo SVG.
- * Uses Next.js Image component to load the SVG file efficiently.
- *
- * Note: The source SVG is very large (49K+ tokens), so this component
- * loads it as an external file for better performance and maintainability.
+ * Renders the official ORCID iD icon (`public/icons/orcid.svg`, a < 1 KB vector file) as a
+ * cacheable external image shared by every author entry on the page.
  *
  * @param size - Icon width in pixels (height auto-calculated)
  * @param className - Additional CSS classes

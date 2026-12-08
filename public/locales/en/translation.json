@@ -442,7 +442,9 @@
         "error": "Preview could not be loaded",
         "retry": "Retry",
         "selectFile": "Select a file",
-        "openOnRepository": "Open on {{provider}}"
+        "openOnRepository": "Open on {{provider}}",
+        "externalContentNotice": "Previews load external content from {{host}}",
+        "softwareHeritageBadge": "Software Heritage archive: {{swhid}}"
       }
     },
     "articlesAccepted": {

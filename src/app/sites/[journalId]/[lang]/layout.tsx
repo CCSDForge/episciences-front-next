@@ -116,8 +116,12 @@ export default async function LanguageLayout(props: LanguageLayoutProps) {
       <HeaderClientWrapper>
         <HeaderServer lang={lang} journalId={journalId} />
       </HeaderClientWrapper>
-      {/* Server-rendered content - visible in static HTML */}
-      <div className="main-content">{children}</div>
+      {/* Server-rendered content - visible in static HTML.
+          Target of the "skip to main content" link (tabIndex -1 lets it receive focus). Kept a
+          <div>: pages render their own <main> landmark, which must not be nested. */}
+      <div id="main-content" className="main-content" tabIndex={-1}>
+        {children}
+      </div>
       <FooterServer lang={lang} journalId={journalId} />
     </ClientProviders>
   );

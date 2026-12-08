@@ -158,6 +158,25 @@ describe('LanguageLayout', () => {
     expect(getByTestId('page-content')).toHaveTextContent('Page');
   });
 
+  it('wraps the page in the focusable skip-link target, without nesting a <main>', async () => {
+    vi.mocked(fetchVolumes).mockResolvedValue({ data: [] } as never);
+    vi.mocked(getJournalByCode).mockResolvedValue(validJournal as never);
+    vi.mocked(getServerTranslations).mockResolvedValue({} as never);
+
+    const jsx = await LanguageLayout({
+      params: Promise.resolve({ journalId: 'journal', lang: 'fr' }),
+      children: <main data-testid="page-content">Page</main>,
+    });
+    const { getByTestId, container } = render(jsx);
+
+    const target = container.querySelector('#main-content');
+    expect(target).not.toBeNull();
+    expect(target?.tagName).toBe('DIV');
+    expect(target).toHaveAttribute('tabindex', '-1');
+    expect(target).toContainElement(getByTestId('page-content'));
+    expect(container.querySelectorAll('main')).toHaveLength(1);
+  });
+
   it('passes the preloaded volume, journal, language and translations to ClientProviders', async () => {
     const volume = { id: 7, num: '7' };
     vi.mocked(fetchVolumes).mockResolvedValue({ data: [volume] } as never);

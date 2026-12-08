@@ -442,7 +442,9 @@
         "error": "Impossible de charger la prévisualisation",
         "retry": "Réessayer",
         "selectFile": "Sélectionner un fichier",
-        "openOnRepository": "Ouvrir sur {{provider}}"
+        "openOnRepository": "Ouvrir sur {{provider}}",
+        "externalContentNotice": "La prévisualisation charge du contenu externe depuis {{host}}",
+        "softwareHeritageBadge": "Archive Software Heritage : {{swhid}}"
       }
     },
     "articlesAccepted": {

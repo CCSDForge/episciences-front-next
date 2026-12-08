@@ -202,7 +202,9 @@ export default function LanguageDropdown({
         className="languageDropdown-button"
         aria-haspopup="true"
         aria-expanded={showDropdown}
-        aria-label={t('components.header.languageSelector')}
+        // Starts with the visible text ("EN") so voice-control users can activate it by what they
+        // see (WCAG 2.5.3 Label in Name, Lighthouse `label-content-name-mismatch`).
+        aria-label={`${language.toUpperCase()} - ${t('components.header.languageSelector')}`}
         onClick={toggleDropdown}
         onKeyDown={handleButtonKeyDown}
       >

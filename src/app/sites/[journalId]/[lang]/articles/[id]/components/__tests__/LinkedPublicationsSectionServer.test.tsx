@@ -27,6 +27,8 @@ const translations: Translations = {
         retry: 'Retry',
         selectFile: 'Select a file',
         openOnRepository: 'Open on {{provider}}',
+        externalContentNotice: 'Previews load external content from {{host}}',
+        softwareHeritageBadge: 'Software Heritage archive: {{swhid}}',
       },
     },
   },
@@ -166,12 +168,13 @@ describe('LinkedPublicationsSectionServer', () => {
     expect(link).toHaveAttribute('href', 'https://hal.science/hal-01234');
   });
 
-  it('renders a Software Heritage badge and embed for "other" swh identifiers', () => {
+  it('renders a Software Heritage badge with a closed-by-default preview for an SWHID', () => {
+    const swhid = 'swh:1:dir:0123456789abcdef0123456789abcdef01234567';
     const { container } = render(
       <LinkedPublicationsSectionServer
         relatedItems={[
           {
-            value: 'swh:1:dir:abcdef',
+            value: swhid,
             identifierType: LINKED_PUBLICATION_IDENTIFIER_TYPE.OTHER,
             relationshipType: 'unknown-relationship',
           },
@@ -180,15 +183,61 @@ describe('LinkedPublicationsSectionServer', () => {
       />
     );
 
-    expect(
-      container.querySelector(
-        '.articleDetails-content-article-section-content-linkedPublications-publication-img'
-      )
-    ).toHaveAttribute('src', 'https://archive.softwareheritage.org/badge/swh:1:dir:abcdef');
-    expect(container.querySelector('iframe')).toHaveAttribute(
+    expect(screen.getByRole('img')).toHaveAttribute(
       'src',
-      'https://archive.softwareheritage.org/browse/embed/swh:1:dir:abcdef'
+      `https://archive.softwareheritage.org/badge/${swhid}/`
     );
+    expect(screen.getByRole('img')).toHaveAccessibleName(`Software Heritage archive: ${swhid}`);
+    expect(screen.getByRole('button', { name: 'Preview' })).toHaveAttribute(
+      'aria-expanded',
+      'false'
+    );
+    expect(
+      screen.getByText('Previews load external content from archive.softwareheritage.org')
+    ).toBeInTheDocument();
+    // The third-party iframe (cookies, ~320 KB) must not load before a user click.
+    expect(container.querySelector('iframe')).toBeNull();
+  });
+
+  it('keeps the Software Heritage badge for an SWHID that also carries a citation', () => {
+    const swhid = 'swh:1:cnt:0123456789abcdef0123456789abcdef01234567';
+    render(
+      <LinkedPublicationsSectionServer
+        relatedItems={[
+          {
+            value: swhid,
+            identifierType: LINKED_PUBLICATION_IDENTIFIER_TYPE.OTHER,
+            relationshipType: 'unknown-relationship',
+            citation: 'Software citation text',
+          },
+        ]}
+        translations={translations}
+      />
+    );
+
+    expect(screen.getByRole('img')).toHaveAttribute(
+      'src',
+      `https://archive.softwareheritage.org/badge/${swhid}/`
+    );
+    expect(screen.getByText('Software citation text')).toBeInTheDocument();
+  });
+
+  it('does not treat a value merely containing "swh" as a Software Heritage identifier', () => {
+    render(
+      <LinkedPublicationsSectionServer
+        relatedItems={[
+          {
+            value: 'swh-not-an-identifier',
+            identifierType: LINKED_PUBLICATION_IDENTIFIER_TYPE.OTHER,
+            relationshipType: 'unknown-relationship',
+          },
+        ]}
+        translations={translations}
+      />
+    );
+
+    expect(screen.queryByRole('img')).not.toBeInTheDocument();
+    expect(screen.getByText('swh-not-an-identifier')).toBeInTheDocument();
   });
 
   it('renders a generic https "other" identifier as a link', () => {

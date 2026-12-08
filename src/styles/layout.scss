@@ -10,6 +10,26 @@ html {
   scroll-behavior: smooth;
 }
 
+// Height of the fixed header (Header.scss). Overridden at runtime with the measured height by
+// HeaderClientWrapper (reduced header after scrolling); these values cover the first paint.
+:root {
+  --header-height: 285px;
+
+  @media (max-width: breakpoints.$xsm), (max-width: breakpoints.$sm) and (orientation: landscape) {
+    --header-height: 180px;
+  }
+}
+
+// Skip-link target (layout.tsx): keep it clear of the fixed header when jumped to. It receives
+// focus programmatically only (tabIndex -1), so no focus ring around the whole page content.
+.main-content {
+  scroll-margin-top: var(--header-height);
+
+  &:focus {
+    outline: none;
+  }
+}
+
 body {
   position: relative;
   background: var(--surface);

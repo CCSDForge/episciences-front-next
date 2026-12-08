@@ -146,9 +146,9 @@ describe('LanguageDropdown', () => {
         value: 'false',
       },
       {
-        description: 'button has descriptive aria-label',
+        description: 'button aria-label starts with the visible language code (label in name)',
         attribute: 'aria-label',
-        value: 'Select language',
+        value: 'EN - Select language',
       },
     ])('$description', ({ attribute, value }) => {
       render(<LanguageDropdown />);
@@ -425,8 +425,8 @@ describe('LanguageDropdown', () => {
       );
 
       // Open dropdown
-      await user.click(screen.getByRole('button', { name: 'Select language' }));
-      expect(screen.getByRole('button', { name: 'Select language' })).toHaveAttribute(
+      await user.click(screen.getByRole('button', { name: 'EN - Select language' }));
+      expect(screen.getByRole('button', { name: 'EN - Select language' })).toHaveAttribute(
         'aria-expanded',
         'true'
       );
@@ -435,7 +435,7 @@ describe('LanguageDropdown', () => {
       await user.click(screen.getByTestId('outside-button'));
 
       await waitFor(() => {
-        expect(screen.getByRole('button', { name: 'Select language' })).toHaveAttribute(
+        expect(screen.getByRole('button', { name: 'EN - Select language' })).toHaveAttribute(
           'aria-expanded',
           'false'
         );

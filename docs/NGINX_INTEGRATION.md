@@ -70,21 +70,24 @@ Next.js response headers are stripped first (`proxy_hide_header`) to avoid dupli
 
 **Content Security Policy** rationale:
 
-| Directive                  | Extra sources                            | Reason                                 |
-| -------------------------- | ---------------------------------------- | -------------------------------------- |
-| `script-src`               | `'unsafe-inline'`                        | Next.js hydration inline scripts       |
-|                            | `cdnjs.cloudflare.com`                   | MathJax CDN                            |
-|                            | `piwik-episciences.ccsd.cnrs.fr`         | Matomo analytics                       |
-| `style-src`                | `'unsafe-inline'`                        | Next.js inline styles                  |
-| `img-src`                  | `data:`                                  | Blur placeholders (Next.js Image)      |
-|                            | `blob:`                                  | MathJax canvas blobs                   |
-|                            | `https://*.episciences.org`              | Article thumbnails, board photos (API) |
-| `font-src`                 | `cdnjs.cloudflare.com`                   | MathJax fonts                          |
-| `connect-src`              | `https://*.episciences.org`              | API calls                              |
-|                            | `https://piwik-episciences.ccsd.cnrs.fr` | Matomo beacon                          |
-| `worker-src`               | `blob:`                                  | MathJax Web Workers (blob URLs)        |
-|                            | `cdnjs.cloudflare.com`                   | MathJax worker scripts from CDN        |
-| `frame-src` / `object-src` | `'none'`                                 | No embeds                              |
+| Directive     | Extra sources                            | Reason                                 |
+| ------------- | ---------------------------------------- | -------------------------------------- |
+| `script-src`  | `'unsafe-inline'`                        | Next.js hydration inline scripts       |
+|               | `cdnjs.cloudflare.com`                   | MathJax CDN                            |
+|               | `piwik-episciences.ccsd.cnrs.fr`         | Matomo analytics                       |
+| `style-src`   | `'unsafe-inline'`                        | Next.js inline styles                  |
+| `img-src`     | `data:`                                  | Blur placeholders (Next.js Image)      |
+|               | `blob:`                                  | MathJax canvas blobs                   |
+|               | `https://*.episciences.org`              | Article thumbnails, board photos (API) |
+|               | `https://archive.softwareheritage.org`   | Software Heritage badges               |
+| `font-src`    | `cdnjs.cloudflare.com`                   | MathJax fonts                          |
+| `connect-src` | `https://*.episciences.org`              | API calls                              |
+|               | `https://piwik-episciences.ccsd.cnrs.fr` | Matomo beacon                          |
+| `worker-src`  | `blob:`                                  | MathJax Web Workers (blob URLs)        |
+|               | `cdnjs.cloudflare.com`                   | MathJax worker scripts from CDN        |
+| `frame-src`   | `https://api.nakala.fr`                  | Nakala IIIF viewer (on click)          |
+|               | `https://archive.softwareheritage.org`   | Software Heritage embed (on click)     |
+| `object-src`  | `'none'`                                 | No plugins                             |
 
 **Gzip compression** is enabled for text, JSON, JS, CSS, SVG, and WOFF2.
 

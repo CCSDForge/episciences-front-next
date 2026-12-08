@@ -83,15 +83,22 @@ export default function SearchBar({
 
   const submitManagerLink = getSubmitManagerLink();
 
-  // Wait for client-side hydration to avoid mismatch
+  // Wait for client-side hydration to avoid mismatch. Keep this markup structurally identical to
+  // the hydrated (unfocused) state below: same ids (the "skip to search" link targets
+  // #search-bar), same icon and same submit control, so hydration causes no layout shift.
   if (!isClient) {
     return (
-      <div className="header-postheader-search">
+      <div id="search-bar" className="header-postheader-search">
         <div className="header-postheader-search-delimiter"></div>
         <form className="header-postheader-search-form">
           <div className="header-postheader-search-input">
-            <SearchIcon size={16} className="header-postheader-search-input-icon" />
+            <SearchIcon
+              size={16}
+              className="header-postheader-search-input-icon"
+              ariaLabel={t('components.header.search.iconAlt')}
+            />
             <input
+              id="search-input"
               type="text"
               placeholder={t('components.header.search.placeholder')}
               aria-label={t('components.header.search.placeholder')}
@@ -106,7 +113,7 @@ export default function SearchBar({
                 <NewWindowNotice label={t('components.header.newWindow')} />
               </a>
             ) : (
-              <button type="submit" disabled>
+              <button type="button" disabled>
                 {t('components.header.search.submitButton')}
                 <ExternalLinkIcon size={14} />
               </button>
