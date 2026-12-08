@@ -2,6 +2,7 @@
 @use '@/styles/mixins';
 
 $footer-mobile: 768px;
+$footer-compact: 1440px;
 
 // Stacked mobile footer links were ~17px tall with 6px gaps, below the WCAG 2.5.8 24x24px
 // minimum (Lighthouse `target-size`). Grow the hit area without changing the text size.
@@ -144,20 +145,40 @@ $footer-mobile: 768px;
       width: 100%;
       color: var(--blue-navy);
       display: flex;
+      // Between the mobile breakpoint and ~1000 px the two link groups did not fit side by side
+      // and overflowed the footer. They now wrap, but only as a last resort (see the groups'
+      // flex-basis below): one row is kept as long as the labels can wrap inside it.
+      flex-wrap: wrap;
+      column-gap: 25px;
+      row-gap: 12px;
       justify-content: space-between;
 
       @media (max-width: $footer-mobile) {
         display: grid;
         grid-template-columns: 1fr 1fr;
+        gap: 0;
       }
 
       &-documentation,
       &-legal {
         display: flex;
+        // Line breaking between the two groups uses their min-content width (labels wrapped
+        // word by word), not their max-content width: the legal group only moves to a second
+        // line when even wrapped labels no longer fit. Each group then grows back up to its
+        // natural width, and `space-between` spreads what is left.
+        flex: 1 1 min-content;
+        max-width: max-content;
         align-items: center;
         gap: 25px;
 
+        // Tighter spacing on narrower desktops keeps one row (and unwrapped labels) longer,
+        // especially for the longer French labels: one row down to ~960 px instead of ~1280 px.
+        @media (max-width: $footer-compact) {
+          gap: 16px;
+        }
+
         @media (max-width: $footer-mobile) {
+          max-width: none;
           flex-direction: column;
           align-items: flex-start;
           gap: 8px;
