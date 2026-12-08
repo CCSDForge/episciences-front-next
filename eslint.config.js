@@ -3,11 +3,26 @@ const prettierConfig = require('eslint-config-prettier');
 
 module.exports = [
   {
-    ignores: ['.claude/**', 'coverage/**', '.next/**', 'out/**', 'build/**', 'dist/**'],
+    // ESLint flat config does not read .gitignore: also skip local Yarn PnP leftovers
+    // (.pnp.cjs, .yarn/), which are not part of the project.
+    ignores: [
+      '.claude/**',
+      'coverage/**',
+      '.next/**',
+      'out/**',
+      'build/**',
+      'dist/**',
+      '.pnp.*',
+      '.yarn/**',
+    ],
   },
   ...nextConfig,
   prettierConfig,
   {
+    // Same files as the eslint-config-next object that registers the react, jsx-a11y and
+    // @next/next plugins: without this, a file outside that glob (e.g. a .cjs file) gets these
+    // rules without the plugins and ESLint aborts with "could not find plugin jsx-a11y".
+    files: nextConfig.find(config => config.plugins?.['jsx-a11y'])?.files,
     rules: {
       '@next/next/no-img-element': 'off',
       'jsx-a11y/alt-text': ['error', { elements: ['img'], img: ['Image'] }],
