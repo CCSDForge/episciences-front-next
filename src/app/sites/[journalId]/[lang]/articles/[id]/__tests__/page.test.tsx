@@ -10,6 +10,14 @@ vi.mock('@/services/volume', () => ({
   fetchVolume: vi.fn(),
 }));
 
+vi.mock('@/services/repositories', () => ({
+  resolveRepositoryPreviews: vi.fn().mockResolvedValue({}),
+}));
+
+vi.mock('@/services/recommendedArticles', () => ({
+  fetchRecommendedArticles: vi.fn().mockResolvedValue([]),
+}));
+
 vi.mock('@/services/journal', () => ({
   getJournalByCode: vi.fn().mockResolvedValue(undefined),
 }));
@@ -45,6 +53,8 @@ vi.mock('next/navigation', () => ({
 import { fetchArticle } from '@/services/article';
 import { fetchVolume } from '@/services/volume';
 import { getJournalByCode } from '@/services/journal';
+import { resolveRepositoryPreviews } from '@/services/repositories';
+import { fetchRecommendedArticles } from '@/services/recommendedArticles';
 import { notFound } from 'next/navigation';
 import { generateArticleMetadata } from '@/components/Meta/ArticleMeta/ArticleMeta';
 
@@ -178,7 +188,9 @@ describe('generateMetadata', () => {
     expect(metaArgs.keywords).toEqual(['AI', 'Testing']);
     expect(metaArgs.pdfDownloadUrl).toContain('/fr/articles/18632/download');
     expect(metaArgs.relatedVolume).toEqual({ id: 12, title: 'Volume 12' });
-    expect(metaArgs.canonicalUrl).toBe('https://requested-journal.episciences.org/fr/articles/18632');
+    expect(metaArgs.canonicalUrl).toBe(
+      'https://requested-journal.episciences.org/fr/articles/18632'
+    );
   });
 
   it('extracts keywords for language when keywords is an object', async () => {
@@ -239,5 +251,63 @@ describe('generateMetadata', () => {
 
     const meta = await generateMetadata(makeProps('fajpc', '18632'));
     expect(meta).toEqual({ title: "Erreur lors du chargement de l'article" });
+  });
+
+  it('fetches repository previews in parallel with the related volume', async () => {
+    const relatedItems = [
+      {
+        value: 'https://doi.org/10.34847/nkl.abc',
+        identifierType: 'uri',
+        relationshipType: 'references',
+      },
+    ];
+    vi.mocked(fetchArticle).mockResolvedValue({
+      id: 18632,
+      journalCode: 'fajpc',
+      title: 'Some article',
+      authors: [],
+      volumeId: 42,
+      relatedItems,
+    } as never);
+
+    let resolveVolume: (volume: unknown) => void = () => {};
+    vi.mocked(fetchVolume).mockReturnValue(
+      new Promise(resolve => {
+        resolveVolume = resolve;
+      }) as never
+    );
+
+    const { default: ArticleDetailsPage } = await import('../page');
+    const pending = ArticleDetailsPage(makeProps('fajpc'));
+
+    // The volume is still pending: the repository previews must already be requested, while the
+    // recommended articles wait for the volume they depend on.
+    await vi.waitFor(() => expect(resolveRepositoryPreviews).toHaveBeenCalledWith(relatedItems));
+    expect(fetchRecommendedArticles).not.toHaveBeenCalled();
+
+    const volume = { id: 42 };
+    resolveVolume(volume);
+    const result = (await pending) as { props: Record<string, unknown> };
+
+    expect(fetchRecommendedArticles).toHaveBeenCalledWith(volume, 18632, 'fajpc');
+    expect(result.props.relatedVolume).toBe(volume);
+  });
+
+  it('skips the volume fetch and recommends nothing from a missing volume', async () => {
+    vi.mocked(fetchArticle).mockResolvedValue({
+      id: 18632,
+      journalCode: 'fajpc',
+      title: 'Some article',
+      authors: [],
+    } as never);
+
+    const { default: ArticleDetailsPage } = await import('../page');
+    const result = (await ArticleDetailsPage(makeProps('fajpc'))) as {
+      props: Record<string, unknown>;
+    };
+
+    expect(fetchVolume).not.toHaveBeenCalled();
+    expect(fetchRecommendedArticles).toHaveBeenCalledWith(null, 18632, 'fajpc');
+    expect(result.props.relatedVolume).toBeNull();
   });
 });

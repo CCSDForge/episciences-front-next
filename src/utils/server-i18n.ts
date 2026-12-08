@@ -1,5 +1,6 @@
 import { promises as fs } from 'node:fs';
 import path from 'node:path';
+import { cache } from 'react';
 import { logger } from '@/lib/logger';
 
 const log = logger.child({ service: 'server-i18n' });
@@ -18,9 +19,7 @@ export type Translations = Record<string, any>;
  * Load translations from the public/locales directory for server-side rendering
  * This function reads translation files at build time for static generation
  */
-export async function getServerTranslations(
-  locale: string = defaultLanguage
-): Promise<Translations> {
+async function loadServerTranslations(locale: string = defaultLanguage): Promise<Translations> {
   try {
     const translationPath = path.join(
       process.cwd(),
@@ -53,6 +52,15 @@ export async function getServerTranslations(
     return {};
   }
 }
+
+/**
+ * Per-request memoized translations loader. The layout, HeaderServer, FooterServer and the page
+ * all ask for the same locale during one render: this is file I/O + JSON.parse, which Next.js'
+ * fetch memoization does not cover, so React.cache() reads and parses the file once per request.
+ */
+export const getServerTranslations = cache(
+  (locale: string = defaultLanguage): Promise<Translations> => loadServerTranslations(locale)
+);
 
 /**
  * Get a translated string from the translations object

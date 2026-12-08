@@ -49,6 +49,7 @@ Usually the right type is clear. Three of them cause the most questions:
 - **Theme Logo Loading**: The light and dark Episciences logos are lazy-loaded, so only the variant of the active theme is downloaded (Next.js 16 guidance for light/dark image pairs); the header logotype keeps `fetchPriority="high"`.
 - **Long Lists Rendering**: The references and "Cited by" lists of article pages use `content-visibility: auto`, so their layout and paint are skipped until they get near the viewport.
 - **Passive Header Scroll Listener**: The header scroll listener is registered as passive.
+- **Article Page Server Fetches**: The related volume and the repository previews (Nakala) of an article are fetched in parallel, and the recommended articles start as soon as the volume is known instead of waiting for the repository previews. Server translations are read and parsed once per request (`React.cache()`) instead of once per layout, header, footer and page.
 
 ### Removed
 
