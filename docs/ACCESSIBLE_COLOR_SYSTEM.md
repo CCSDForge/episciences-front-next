@@ -63,7 +63,7 @@ Many academic logos were created years ago for white paper or white headers, oft
 - `--brand`: the raw journal hex. Never contrast-adjusted, never consumed directly by general component CSS. Used for brand identity and metadata.
 - `--text-on-brand`: text color computed against `--brand` to ensure WCAG AA contrast (4.5:1).
 - `--focus-color-on-brand`: focus ring color on a `--brand` background (3:1).
-Both `--text-on-brand` and `--focus-color-on-brand` remain scheme-invariant so the journal's top header banner (`.header-journal-title`, `.header-reduced-journal-blank`) preserves its literal brand appearance in both light and dark themes.
+Both `--text-on-brand` and `--focus-color-on-brand` remain scheme-invariant so the journal's top header banner (`.header-journal-title`, `.header-reduced-journal-blank`) and the Submit button just below it (`.header-postheader-search-submit`, with an inset `--edge` ring so a dark brand stays visible on the dark search row) preserve its literal brand appearance in both light and dark themes.
 
 **L1 — literal pairs, per journal.** Injected by `JournalLayout`'s `<style>` tag as
 plain color literals (hex or `oklch()`), one `-light` and one `-dark` per token —
@@ -106,7 +106,7 @@ The active scheme is tracked and synchronized across components and browser tabs
 
 | Variable | Light target | Dark target (raised policy) | Use case |
 | ------------------------------- | -------------------- | -------------------------------- | ------------------------------------ |
-| `--brand` | Original brand color | Same (`#000000` default) | Header banner background, brand identity |
+| `--brand` | Original brand color | Same (`#000000` default) | Header banner and Submit button backgrounds, brand identity |
 | `--text-on-brand` | WCAG AA ≥4.5:1 on `--brand` | Same | Text on header banner |
 | `--focus-color-on-brand` | WCAG AA ≥3:1 on `--brand` | Same | Focus indicator on header banner |
 | `--primary` | Original brand color | ≥4.5:1 on `--surface` | Backgrounds, large areas, decorative accents |

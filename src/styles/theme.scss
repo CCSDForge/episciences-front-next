@@ -58,7 +58,8 @@
 :root {
   // Scheme-invariant brand tokens — see JournalLayout for why these don't get a
   // -light/-dark pair. Consumed only by the header banner (.header-journal-title,
-  // .header-reduced-journal-blank/-dropdown).
+  // .header-reduced-journal-blank/-dropdown) and the Submit button right under it
+  // (.header-postheader-search-submit).
   --brand: #000000;
   --text-on-brand: #ffffff;
   --focus-color-on-brand: #ffffff;
