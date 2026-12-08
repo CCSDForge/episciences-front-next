@@ -371,5 +371,31 @@ describe('MathJax', () => {
       expect(screen.getByText('$x$')).toBeInTheDocument();
       expect(warn).toHaveBeenCalled();
     });
+
+    it('tries again when new math content shows up after a failed load', async () => {
+      const { rejectLoad } = deferredLoad();
+      vi.spyOn(console, 'warn').mockImplementation(() => {});
+      const Page = ({ text }: { text: string }) => <MathJax>{text}</MathJax>;
+
+      const { rerender } = renderWithProvider(<Page text="$x$" />);
+      await act(async () => {});
+      await act(async () => {
+        rejectLoad(new Error('network'));
+      });
+      expect(loadMathJax).toHaveBeenCalledOnce();
+
+      const { resolveLoad } = deferredLoad();
+      rerender(
+        <MathJaxProvider>
+          <Page text="$y$" />
+        </MathJaxProvider>
+      );
+      await act(async () => {
+        resolveLoad();
+      });
+
+      expect(loadMathJax).toHaveBeenCalledTimes(2);
+      expect(mountedSpan()).toHaveTextContent('$y$');
+    });
   });
 });

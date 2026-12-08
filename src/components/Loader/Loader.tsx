@@ -14,8 +14,9 @@ import './Loader.scss';
 export default function Loader(): React.JSX.Element {
   const { t } = useTranslation();
   return (
-    <div className="loader">
-      <div className="loader-spinner" role="status">
+    // The status and its text sit on the static wrapper; only the decorative SVG rotates.
+    <div className="loader" role="status">
+      <span className="loader-spinner">
         <svg
           className="loader-spinner-svg"
           viewBox="0 0 40 40"
@@ -41,8 +42,8 @@ export default function Loader(): React.JSX.Element {
             strokeLinecap="round"
           />
         </svg>
-        <span className="sr-only">{t('common.loading')}</span>
-      </div>
+      </span>
+      <span className="sr-only">{t('common.loading')}</span>
     </div>
   );
 }

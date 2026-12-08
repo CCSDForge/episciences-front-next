@@ -1,5 +1,9 @@
 import { describe, it, expect } from 'vitest';
-import { applyRangeResponseHeaders, getForwardableRange } from '../pdf-range';
+import {
+  applyRangeResponseHeaders,
+  getForwardableRange,
+  getRangeNotSatisfiableHeaders,
+} from '../pdf-range';
 
 describe('getForwardableRange', () => {
   it.each(['bytes=0-1023', 'bytes=1024-', 'bytes=-500', ' bytes=0-1 '])(
@@ -60,5 +64,33 @@ describe('applyRangeResponseHeaders', () => {
 
     expect(applyRangeResponseHeaders(upstream, headers)).toBe(206);
     expect(headers.get('Accept-Ranges')).toBe('bytes');
+  });
+
+  it('rejects a 206 without Content-Range instead of passing it off as the full file', () => {
+    const upstream = new Response('%PDF', { status: 206 });
+    const headers = new Headers();
+
+    expect(applyRangeResponseHeaders(upstream, headers)).toBeNull();
+    expect(headers.has('Content-Range')).toBe(false);
+  });
+});
+
+describe('getRangeNotSatisfiableHeaders', () => {
+  it('adds the upstream Content-Range to the base headers', () => {
+    const upstream = new Response(null, {
+      status: 416,
+      headers: { 'Content-Range': 'bytes */1000' },
+    });
+
+    const headers = getRangeNotSatisfiableHeaders(upstream, { 'Cache-Control': 'no-store' });
+
+    expect(headers.get('Content-Range')).toBe('bytes */1000');
+    expect(headers.get('Cache-Control')).toBe('no-store');
+  });
+
+  it('omits Content-Range when the upstream does not send it', () => {
+    const upstream = new Response(null, { status: 416 });
+
+    expect(getRangeNotSatisfiableHeaders(upstream).has('Content-Range')).toBe(false);
   });
 });

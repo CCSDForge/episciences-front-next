@@ -1,7 +1,11 @@
 import { NextRequest, NextResponse } from 'next/server';
 import { getClientIp, sanitizeForLog } from '@/utils/validation';
 import { isAllowedPdfDomain } from '@/utils/pdf';
-import { applyRangeResponseHeaders, getForwardableRange } from '@/utils/pdf-range';
+import {
+  applyRangeResponseHeaders,
+  getForwardableRange,
+  getRangeNotSatisfiableHeaders,
+} from '@/utils/pdf-range';
 import { logger } from '@/lib/logger';
 
 // Rate limiting: 30 requests per minute per IP
@@ -147,6 +151,16 @@ export async function GET(request: NextRequest) {
 
     clearTimeout(timeoutId);
 
+    // The client asked for a range past the end of the file: an expected client-side miss,
+    // relayed with the upstream Content-Range so the client learns the actual size.
+    if (response.status === 416) {
+      logger.warn(`[PDF Proxy] Range not satisfiable: ${sanitizeForLog(range ?? '')}`);
+      return new NextResponse(null, {
+        status: 416,
+        headers: getRangeNotSatisfiableHeaders(response),
+      });
+    }
+
     if (!response.ok) {
       logger.error(
         `[PDF Proxy] Failed to fetch PDF: ${sanitizeForLog(response.statusText)} (${sanitizeForLog(pdfUrl)})`
@@ -171,6 +185,12 @@ export async function GET(request: NextRequest) {
     const contentLength = response.headers.get('Content-Length');
     const headers = buildPdfResponseHeaders(contentDisposition, allowedOrigin, contentLength);
     const status = applyRangeResponseHeaders(response, headers);
+    if (status === null) {
+      logger.error(
+        `[PDF Proxy] Upstream returned 206 without Content-Range for: ${sanitizeForLog(pdfUrl)}`
+      );
+      return new NextResponse('Invalid upstream partial response', { status: 502 });
+    }
 
     logger.debug(
       `[PDF Proxy] Successfully proxied PDF from: ${sanitizeForLog(new URL(pdfUrl).hostname)}`

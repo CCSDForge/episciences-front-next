@@ -20,19 +20,36 @@ export function getForwardableRange(requestHeaders: Headers): string | null {
 
 /**
  * Copies the upstream range headers onto the proxied response headers and returns the
- * status to answer with: 206 for a partial upstream response, 200 otherwise.
+ * status to answer with: 206 for a partial upstream response, 200 for a full one.
+ *
+ * Returns null for a 206 without `Content-Range`: the partial body cannot be described to
+ * the client, and relaying it as a 200 would let the browser cache a truncated PDF as the
+ * complete file. The caller must not serve it.
  */
-export function applyRangeResponseHeaders(upstream: Response, headers: Headers): 200 | 206 {
+export function applyRangeResponseHeaders(upstream: Response, headers: Headers): 200 | 206 | null {
   if (upstream.headers.get('Accept-Ranges')?.toLowerCase() === 'bytes') {
     headers.set('Accept-Ranges', 'bytes');
   }
 
+  if (upstream.status !== 206) return 200;
+
   const contentRange = upstream.headers.get('Content-Range');
-  if (upstream.status === 206 && contentRange) {
-    headers.set('Content-Range', contentRange);
-    // A 206 always means the upstream supports ranges, even if it omits Accept-Ranges.
-    headers.set('Accept-Ranges', 'bytes');
-    return 206;
-  }
-  return 200;
+  if (!contentRange) return null;
+
+  headers.set('Content-Range', contentRange);
+  // A 206 always means the upstream supports ranges, even if it omits Accept-Ranges.
+  headers.set('Accept-Ranges', 'bytes');
+  return 206;
+}
+
+/**
+ * Headers for relaying an upstream `416 Range Not Satisfiable`: the given base headers plus
+ * the upstream `Content-Range`, which tells the client the actual file size (RFC 9110,
+ * section 15.5.17).
+ */
+export function getRangeNotSatisfiableHeaders(upstream: Response, base?: HeadersInit): Headers {
+  const headers = new Headers(base);
+  const contentRange = upstream.headers.get('Content-Range');
+  if (contentRange) headers.set('Content-Range', contentRange);
+  return headers;
 }

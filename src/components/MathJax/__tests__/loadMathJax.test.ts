@@ -65,4 +65,28 @@ describe('loadMathJax', () => {
 
     await expect(promise).rejects.toThrow(`could not download ${mathJaxSrc}`);
   });
+
+  it('removes the failed script and injects a new one on the next call', async () => {
+    const removed = vi.spyOn(HTMLScriptElement.prototype, 'remove');
+    const failed = loadMathJax();
+    injectedScripts()[0].dispatchEvent(new Event('error'));
+    await expect(failed).rejects.toThrow();
+    expect(removed).toHaveBeenCalledOnce();
+
+    const retry = loadMathJax();
+
+    expect(retry).not.toBe(failed);
+    expect(injectedScripts()).toHaveLength(2);
+  });
+
+  it('retries after MathJax fails to start up', async () => {
+    const failed = loadMathJax();
+    window.MathJax = { startup: { promise: Promise.reject(new Error('startup')) } };
+    injectedScripts()[0].dispatchEvent(new Event('load'));
+    await expect(failed).rejects.toThrow('startup');
+
+    void loadMathJax();
+
+    expect(injectedScripts()).toHaveLength(2);
+  });
 });

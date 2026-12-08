@@ -330,5 +330,33 @@ describe('GET /api/pdf-proxy', () => {
       expect((init.headers as Record<string, string>).Range).toBeUndefined();
       expect(res.status).toBe(200);
     });
+
+    it('answers 502 when the upstream sends a 206 without Content-Range', async () => {
+      global.fetch = vi.fn().mockResolvedValue(
+        new Response(new Uint8Array([0x25, 0x50]), {
+          status: 206,
+          headers: { 'Content-Type': 'application/pdf' },
+        })
+      );
+      const { GET } = await import('../route');
+
+      const res = await GET(makeRangeRequest('bytes=0-1'));
+
+      expect(res.status).toBe(502);
+    });
+
+    it('relays a 416 with the upstream Content-Range', async () => {
+      global.fetch = vi
+        .fn()
+        .mockResolvedValue(
+          new Response(null, { status: 416, headers: { 'Content-Range': 'bytes */1000' } })
+        );
+      const { GET } = await import('../route');
+
+      const res = await GET(makeRangeRequest('bytes=5000-'));
+
+      expect(res.status).toBe(416);
+      expect(res.headers.get('Content-Range')).toBe('bytes */1000');
+    });
   });
 });

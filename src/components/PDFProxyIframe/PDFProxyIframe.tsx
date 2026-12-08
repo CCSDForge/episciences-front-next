@@ -42,13 +42,16 @@ export function PDFProxyIframe({
   // viewer) is only mounted once its container gets near the viewport. A container that is
   // already visible at hydration is reported right away; a collapsed section (display: none)
   // is reported when it is opened. Browsers without IntersectionObserver mount immediately.
+  // The iframe itself is not `loading="lazy"`: the observer already defers it, and a browser
+  // lazy-load threshold smaller than VIEWPORT_MARGIN would hold the request back while the
+  // load timeout below is already running, ending in a false error state.
   const canObserve = typeof IntersectionObserver !== 'undefined';
   const hasSrc = !!src;
   const shouldMountIframe = isMounted && (isNearViewport || !canObserve);
 
   useEffect(() => {
     const container = containerRef.current;
-    if (!container || !canObserve) return;
+    if (!container || !canObserve || isNearViewport) return;
 
     const observer = new IntersectionObserver(
       entries => {
@@ -61,7 +64,7 @@ export function PDFProxyIframe({
     );
     observer.observe(container);
     return () => observer.disconnect();
-  }, [canObserve, hasSrc]);
+  }, [canObserve, hasSrc, isNearViewport]);
 
   // Reset the status when the PDF URL changes, adjusting state during render rather than
   // in an effect (https://react.dev/learn/you-might-not-need-an-effect).
@@ -133,7 +136,6 @@ export function PDFProxyIframe({
           key={`${src}-${retryKey}`}
           src={src}
           title={title}
-          loading="lazy"
           className="pdf-proxy-iframe"
           onLoad={handleLoad}
           onError={handleError}

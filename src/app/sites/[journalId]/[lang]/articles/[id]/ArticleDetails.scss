@@ -420,13 +420,27 @@
           }
 
           // Long lists at the bottom of the page: skip their layout and paint until they get
-          // near the viewport. Applied to the whole list, not to each item, because paint
-          // containment would clip the <ol> markers drawn outside each <li>. The `auto` keyword
-          // remembers the real height once rendered, so the scrollbar settles after a first pass.
+          // near the viewport. The `auto` keyword remembers the real height once rendered, so
+          // the scrollbar settles after a first pass. Only the block size needs a placeholder:
+          // the inline size comes from the container.
+          //
+          // `content-visibility: auto` keeps paint containment even while the list is on
+          // screen, so nothing may overflow its padding box:
+          // - the <ol> markers are drawn in the list's start padding, which must fit "100. "
+          //   (layout.scss narrows list padding to 16px on small screens, too tight here);
+          // - focus rings (2px outline + 2px offset, accessibility.scss) of links that span
+          //   the full line, such as the flex DOI links, need room at the end edge. The top
+          //   and bottom are already covered by the items' margins, which no longer collapse
+          //   through the list since containment makes it an independent formatting context.
           &-references,
           &-citedBy {
             content-visibility: auto;
-            contain-intrinsic-size: auto 500px;
+            contain-intrinsic-block-size: auto 500px;
+            padding-inline-end: 4px;
+          }
+
+          &-references {
+            padding-inline-start: 2.5em;
           }
 
           &-references {

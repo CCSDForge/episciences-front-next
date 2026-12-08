@@ -182,12 +182,30 @@ describe('PDFProxyIframe', () => {
       expect(wrapper).toHaveStyle({ height: '600px' });
     });
 
-    it('lazy-loads the iframe as a second safeguard', async () => {
+    it('does not lazy-load the iframe once mounted, so the load timeout matches the request', async () => {
       render(<PDFProxyIframe src="https://example.com/doc.pdf" />);
       await act(async () => {});
       await reportIntersection(true);
 
-      expect(document.querySelector('iframe')).toHaveAttribute('loading', 'lazy');
+      expect(document.querySelector('iframe')).not.toHaveAttribute('loading');
+    });
+
+    it('does not observe again once the preview has been near the viewport', async () => {
+      const { rerender } = render(<PDFProxyIframe src="https://example.com/doc.pdf" />);
+      await act(async () => {});
+      await reportIntersection(true);
+      expect(observers).toHaveLength(1);
+
+      rerender(<PDFProxyIframe src="" />);
+      await act(async () => {});
+      rerender(<PDFProxyIframe src="https://example.com/other.pdf" />);
+      await act(async () => {});
+
+      expect(observers).toHaveLength(1);
+      expect(document.querySelector('iframe')).toHaveAttribute(
+        'src',
+        'https://example.com/other.pdf'
+      );
     });
 
     it('mounts the iframe right away without IntersectionObserver support', async () => {

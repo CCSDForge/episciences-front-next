@@ -2,7 +2,11 @@ import { NextRequest, NextResponse } from 'next/server';
 import { fetchArticle } from '@/services/article';
 import { isCrossJournalAccess } from '@/utils/article';
 import { isAllowedPdfDomain } from '@/utils/pdf';
-import { applyRangeResponseHeaders, getForwardableRange } from '@/utils/pdf-range';
+import {
+  applyRangeResponseHeaders,
+  getForwardableRange,
+  getRangeNotSatisfiableHeaders,
+} from '@/utils/pdf-range';
 import { isValidJournalId, sanitizeForLog } from '@/utils/validation';
 import { AvailableLanguage } from '@/utils/i18n';
 import { logger } from '@/lib/logger';
@@ -75,6 +79,16 @@ export async function GET(
 
     clearTimeout(timeoutId);
 
+    // The client asked for a range past the end of the file: an expected client-side miss,
+    // relayed with the upstream Content-Range so the client learns the actual size.
+    if (response.status === 416) {
+      logger.warn(`[preview] ⚠️ Range not satisfiable for article ${id}: ${range}`);
+      return new NextResponse(null, {
+        status: 416,
+        headers: getRangeNotSatisfiableHeaders(response, errorHeaders),
+      });
+    }
+
     if (!response.ok) {
       logger.error(
         `[preview] ❌ Upstream returned ${response.status} for article ${id}: ${article.pdfLink}`
@@ -95,6 +109,15 @@ export async function GET(
     const contentLength = response.headers.get('Content-Length');
     if (contentLength) headers.set('Content-Length', contentLength);
     const status = applyRangeResponseHeaders(response, headers);
+    if (status === null) {
+      logger.error(
+        `[preview] ❌ Upstream returned 206 without Content-Range for article ${id}: ${article.pdfLink}`
+      );
+      return new NextResponse('Invalid upstream partial response', {
+        status: 502,
+        headers: errorHeaders,
+      });
+    }
 
     logger.debug(
       `[preview] ✅ Successfully proxied PDF for article ${id} (${status}, ${contentLength || 'unknown size'} bytes)`

@@ -38,9 +38,12 @@ export function MathJaxProvider({ children }: { children: React.ReactNode }) {
       .then(() => {
         if (!cancelled) setReady(true);
       })
-      // Components stay on plain text.
+      // Components stay on plain text. Clearing the request lets the next component that
+      // reports math (e.g. on the next page) try again: the provider lives in the root
+      // layout and is not remounted by client-side navigation.
       .catch((error: unknown) => {
         log.warn('[MathJax] Failed to load:', error instanceof Error ? error.message : error);
+        if (!cancelled) setRequested(false);
       });
 
     return () => {

@@ -67,6 +67,14 @@ describe('Loader', () => {
       expect(screen.getByRole('status')).toHaveTextContent('Loading');
     });
 
+    it('keeps the status and its text out of the rotating element', () => {
+      const { container } = render(<Loader />);
+
+      const spinner = container.querySelector('.loader-spinner');
+      expect(screen.getByRole('status')).toHaveClass('loader');
+      expect(spinner).not.toHaveTextContent('Loading');
+    });
+
     it('hides the decorative SVG from assistive technologies', () => {
       const { container } = render(<Loader />);
 
