@@ -1,4 +1,4 @@
-import type { IArticle, IArticleAbstracts, IArticleAuthor } from '@/types/article';
+import type { IArticle, IArticleAbstracts, IArticleAuthor, IArticleFunding } from '@/types/article';
 import type { IJournal } from '@/types/journal';
 import type { IVolume } from '@/types/volume';
 import { getJournalBaseUrl } from './signposting';
@@ -119,6 +119,46 @@ function buildAuthorJsonLd(author: IArticleAuthor): SchemaOrgEntity {
   return person;
 }
 
+type NamedFunder = NonNullable<IArticleFunding['funder']> & { name: string };
+
+function hasFunderName(funder: IArticleFunding['funder']): funder is NamedFunder {
+  return Boolean(funder?.name);
+}
+
+function buildFunderJsonLd(funder: NamedFunder): SchemaOrgEntity {
+  return {
+    '@type': 'Organization',
+    ...(funder.ror && { '@id': funder.ror }),
+    name: funder.name,
+    ...(funder.crossrefFunderId && { sameAs: funder.crossrefFunderId }),
+  };
+}
+
+/** Distinct funders (by ROR, else by name) of the fundings that name one. */
+function buildFundersJsonLd(fundings: IArticleFunding[] = []): SchemaOrgEntity[] {
+  const funders = new Map<string, SchemaOrgEntity>();
+  for (const { funder } of fundings) {
+    if (!hasFunderName(funder)) continue;
+    const key = funder.ror ?? funder.name.toLowerCase();
+    if (!funders.has(key)) funders.set(key, buildFunderJsonLd(funder));
+  }
+  return [...funders.values()];
+}
+
+/** schema.org Grant entries for fundings with an award number or URI. */
+function buildGrantsJsonLd(fundings: IArticleFunding[] = []): SchemaOrgEntity[] {
+  return fundings
+    .filter(({ award }) => award?.number || award?.uri)
+    .map(({ award, funder }) => ({
+      '@type': 'Grant',
+      ...(award?.number && { identifier: award.number }),
+      ...(award?.uri && { url: award.uri }),
+      ...(award?.title && { name: award.title }),
+      ...(award?.acronym && { alternateName: award.acronym }),
+      ...(hasFunderName(funder) && { funder: buildFunderJsonLd(funder) }),
+    }));
+}
+
 export function generateScholarlyArticleJsonLd(
   article: IArticle,
   journalId: string,
@@ -139,7 +179,8 @@ export function generateScholarlyArticleJsonLd(
     article.docLink || null,
   ].filter((v): v is string => v !== null && v !== '');
 
-  const funders = (article.fundings ?? []).map(name => ({ '@type': 'Organization', name }));
+  const funders = buildFundersJsonLd(article.fundings);
+  const grants = buildGrantsJsonLd(article.fundings);
 
   return {
     '@context': 'https://schema.org',
@@ -155,6 +196,7 @@ export function generateScholarlyArticleJsonLd(
     ...(article.license && { license: article.license }),
     author: article.authors.map(buildAuthorJsonLd),
     ...(funders.length > 0 && { funder: funders }),
+    ...(grants.length > 0 && { funding: grants }),
     isPartOf,
     ...(sameAs.length > 0 && { sameAs }),
     publisher: {

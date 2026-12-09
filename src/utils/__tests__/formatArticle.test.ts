@@ -347,26 +347,97 @@ describe('formatArticle', () => {
   });
 
   describe('fundings', () => {
-    it('extracts an assertion array from a fundref program (array form)', () => {
+    const nullFunding = {
+      funder: { name: null, crossref_funder_id: null, ror: null },
+      funding_stream: null,
+      award: {
+        number: null,
+        title: null,
+        acronym: null,
+        uri: null,
+        grant_doi: null,
+        call_id: null,
+        openaire_id: null,
+      },
+      statement: null,
+    };
+
+    it('maps database.current.fundings to structured fundings', () => {
+      const fundings = [
+        {
+          funder: {
+            name: 'European Commission',
+            crossref_funder_id: 'https://doi.org/10.13039/501100000780',
+            ror: 'https://ror.org/00k4n6c32',
+          },
+          funding_stream: 'Horizon 2020 Framework Programme',
+          award: {
+            number: '101017452',
+            title: 'OpenAIRE-Nexus Scholarly Communication Services for EOSC users',
+            acronym: 'OpenAIRE Nexus',
+            uri: 'https://doi.org/10.3030/101017452',
+            grant_doi: '10.3030/101017452',
+            call_id: null,
+            openaire_id: 'corda__h2020::2f32bdaa3c76066bd8267f3ac90ba898',
+          },
+          statement: null,
+        },
+        { ...nullFunding, statement: 'Défi Clé CeBBOc program of Occitanie Region' },
+      ];
+
+      expect(formatArticle(makeRaw({ database: { fundings } }))?.fundings).toEqual([
+        {
+          funder: {
+            name: 'European Commission',
+            crossrefFunderId: 'https://doi.org/10.13039/501100000780',
+            ror: 'https://ror.org/00k4n6c32',
+          },
+          fundingStream: 'Horizon 2020 Framework Programme',
+          award: {
+            number: '101017452',
+            title: 'OpenAIRE-Nexus Scholarly Communication Services for EOSC users',
+            acronym: 'OpenAIRE Nexus',
+            uri: 'https://doi.org/10.3030/101017452',
+            grantDoi: '10.3030/101017452',
+          },
+        },
+        { statement: 'Défi Clé CeBBOc program of Occitanie Region' },
+      ]);
+    });
+
+    it('keeps the ERC as funder and its call identifier', () => {
+      const fundings = [
+        {
+          ...nullFunding,
+          funder: { name: 'European Research Council', crossref_funder_id: null, ror: null },
+          award: { ...nullFunding.award, number: '637503', call_id: 'ERC-2014-STG' },
+        },
+      ];
+
+      expect(formatArticle(makeRaw({ database: { fundings } }))?.fundings).toEqual([
+        {
+          funder: { name: 'European Research Council' },
+          award: { number: '637503', callId: 'ERC-2014-STG' },
+        },
+      ]);
+    });
+
+    it('drops entries without any displayable field and blank strings', () => {
+      const fundings = [nullFunding, null, { ...nullFunding, statement: '   ' }];
+      expect(formatArticle(makeRaw({ database: { fundings } }))?.fundings).toEqual([]);
+    });
+
+    it('returns empty when the fundings key is null (no funding)', () => {
+      expect(formatArticle(makeRaw({ database: { fundings: null } }))?.fundings).toEqual([]);
+    });
+
+    it('ignores the legacy fundref program when the normalized key is missing', () => {
       const program = [
         {
           '@name': 'fundref',
           assertion: { assertion: [{ value: 'Grant A' }, { value: 'Grant B' }] },
         },
       ];
-      expect(formatArticle(makeRaw({ content: { program } }))?.fundings).toEqual([
-        'Grant A',
-        'Grant B',
-      ]);
-    });
-
-    it('extracts a single assertion from a fundref program (object form)', () => {
-      const program = { '@name': 'fundref', assertion: { assertion: { value: 'Grant Solo' } } };
-      expect(formatArticle(makeRaw({ content: { program } }))?.fundings).toEqual(['Grant Solo']);
-    });
-
-    it('returns empty when no fundref program is present', () => {
-      const program = [{ '@name': 'other' }];
       expect(formatArticle(makeRaw({ content: { program } }))?.fundings).toEqual([]);
     });
   });

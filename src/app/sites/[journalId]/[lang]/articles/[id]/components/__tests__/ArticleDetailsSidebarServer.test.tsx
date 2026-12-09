@@ -214,10 +214,48 @@ describe('ArticleDetailsSidebarServer', () => {
     expect(screen.queryByText('Accepted on')).not.toBeInTheDocument();
   });
 
-  it('renders funding entries with award numbers', () => {
+  it('renders funder, funding stream, award title and linked award number', () => {
     render(
       <ArticleDetailsSidebarServer
-        article={{ ...baseArticle, fundings: [{ funder: 'ANR', award: 'ANR-21-001' } as never] }}
+        article={{
+          ...baseArticle,
+          fundings: [
+            {
+              funder: { name: 'European Research Council', ror: 'https://ror.org/0472cxd90' },
+              fundingStream: 'Horizon 2020 Framework Programme',
+              award: {
+                number: '637503',
+                title: 'High precision isotopic measurements',
+                acronym: 'PRISTINE',
+                uri: 'https://cordis.europa.eu/project/id/637503',
+                callId: 'ERC-2014-STG',
+              },
+            },
+          ],
+        }}
+        translations={translations}
+        language="en"
+      />
+    );
+
+    expect(screen.getByText('Funding')).toBeInTheDocument();
+    expect(screen.getByText('European Research Council')).toBeInTheDocument();
+    expect(screen.queryByText('European Commission')).not.toBeInTheDocument();
+    expect(screen.getByText('Horizon 2020 Framework Programme')).toBeInTheDocument();
+    expect(screen.getByText('High precision isotopic measurements (PRISTINE)')).toBeInTheDocument();
+    const link = screen.getByRole('link', { name: /#637503/ });
+    expect(link).toHaveAttribute('href', 'https://cordis.europa.eu/project/id/637503');
+    expect(link).toHaveAttribute('target', '_blank');
+    expect(link).toHaveTextContent('(new window)');
+  });
+
+  it('renders the award number as plain text without URI', () => {
+    render(
+      <ArticleDetailsSidebarServer
+        article={{
+          ...baseArticle,
+          fundings: [{ funder: { name: 'ANR' }, award: { number: 'ANR-21-001' } }],
+        }}
         translations={translations}
         language="en"
       />
@@ -225,6 +263,51 @@ describe('ArticleDetailsSidebarServer', () => {
 
     expect(screen.getByText('ANR')).toBeInTheDocument();
     expect(screen.getByText('#ANR-21-001')).toBeInTheDocument();
+    expect(screen.queryByRole('link', { name: /ANR-21-001/ })).not.toBeInTheDocument();
+  });
+
+  it('links the award acronym when there is a URI but no award number', () => {
+    render(
+      <ArticleDetailsSidebarServer
+        article={{
+          ...baseArticle,
+          fundings: [
+            {
+              funder: { name: 'European Commission' },
+              award: { acronym: 'OpenAIRE Nexus', uri: 'https://doi.org/10.3030/101017452' },
+            },
+          ],
+        }}
+        translations={translations}
+        language="en"
+      />
+    );
+
+    expect(screen.getByRole('link', { name: /OpenAIRE Nexus/ })).toHaveAttribute(
+      'href',
+      'https://doi.org/10.3030/101017452'
+    );
+  });
+
+  it('shows the statement alone when there is no funder', () => {
+    const { container } = render(
+      <ArticleDetailsSidebarServer
+        article={{
+          ...baseArticle,
+          fundings: [
+            { funder: { name: 'ANR' }, statement: 'Hidden when a funder is known' },
+            { statement: 'Défi Clé CeBBOc program of Occitanie Region' },
+          ],
+        }}
+        translations={translations}
+        language="en"
+      />
+    );
+
+    const items = container.querySelectorAll('.articleDetailsSidebar-funding-item');
+    expect(items).toHaveLength(2);
+    expect(items[1]).toHaveTextContent(/^Défi Clé CeBBOc program of Occitanie Region$/);
+    expect(screen.queryByText('Hidden when a funder is known')).not.toBeInTheDocument();
   });
 
   it('omits funding when the article has none', () => {

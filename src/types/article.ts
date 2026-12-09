@@ -36,7 +36,7 @@ export interface IArticle {
   references?: IArticleReference[];
   citedBy?: IArticleCitedBy[];
   relatedItems?: IArticleRelatedItem[];
-  fundings?: string[];
+  fundings?: IArticleFunding[];
   license?: string;
   /** Human-readable license name provided by the API (e.g. "Creative Commons Attribution 4.0 International"). */
   licenseName?: string;
@@ -100,6 +100,51 @@ export interface IArticleRelatedItem {
   identifierType: string;
   relationshipType: string;
   citation?: string;
+}
+
+/** Funding of an article, normalized from `database.current.fundings` (absent fields are unknown). */
+export interface IArticleFunding {
+  funder?: {
+    name?: string;
+    /** Crossref Funder Registry DOI URL, e.g. https://doi.org/10.13039/501100000780 */
+    crossrefFunderId?: string;
+    /** ROR URL, e.g. https://ror.org/00k4n6c32 */
+    ror?: string;
+  };
+  /** EU framework programme (e.g. "Horizon 2020 Framework Programme"). */
+  fundingStream?: string;
+  award?: {
+    number?: string;
+    title?: string;
+    acronym?: string;
+    /** Grant DOI when known, otherwise the CORDIS project page. */
+    uri?: string;
+    grantDoi?: string;
+    /** Call identifier, e.g. ERC-2014-STG. */
+    callId?: string;
+  };
+  /** Free-text funding statement typed by the depositor, with no structured funder or award. */
+  statement?: string;
+}
+
+/** Raw funding entry of `PAPERS.DOCUMENT` → `database.current.fundings` (every field may be null). */
+export interface IRawFunding {
+  funder?: {
+    name?: string | null;
+    crossref_funder_id?: string | null;
+    ror?: string | null;
+  } | null;
+  funding_stream?: string | null;
+  award?: {
+    number?: string | null;
+    title?: string | null;
+    acronym?: string | null;
+    uri?: string | null;
+    grant_doi?: string | null;
+    call_id?: string | null;
+    openaire_id?: string | null;
+  } | null;
+  statement?: string | null;
 }
 
 export interface IClassificationItem {
@@ -184,6 +229,7 @@ export type RawArticle = IPartialArticle &
               };
             };
           };
+          fundings?: IRawFunding[] | null;
           metrics?: {
             file_count: number;
             page_count: number;

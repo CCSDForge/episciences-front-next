@@ -221,11 +221,37 @@
         gap: 10px;
       }
 
-      &-row {
-        display: flex;
-        justify-content: space-between;
-        color: var(--grey);
-        font-size: 14px;
+    }
+
+    &-list {
+      list-style: none;
+      margin: 0;
+      padding: 0;
+      display: flex;
+      flex-direction: column;
+      gap: 16px;
+    }
+
+    &-item {
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+      font-size: 14px;
+      color: var(--grey);
+      overflow-wrap: anywhere;
+
+      &-funder {
+        font-weight: bold;
+        color: var(--black);
+      }
+
+      &-link {
+        color: var(--primary-text);
+        text-decoration: underline;
+
+        &:hover {
+          text-decoration: none;
+        }
       }
     }
   }
