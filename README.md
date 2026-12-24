@@ -46,7 +46,7 @@ npm install
 # Copy environment file
 cp .env.example .env.local
 
-# Run development server (port 8080)
+# Run development server (port 5000)
 npm run dev
 
 # Run with Turbopack
@@ -67,7 +67,7 @@ npm run start
 
 | Command                  | Description                                                  |
 | ------------------------ | ------------------------------------------------------------ |
-| `npm run dev`            | Start development server on port 8080                        |
+| `npm run dev`            | Start development server on port 5000                        |
 | `npm run dev:turbo`      | Start development server with Turbopack                      |
 | `npm run dev:https`      | Start development server with HTTPS on port 8443             |
 | `npm run build`          | Production build (standalone Node.js)                        |
@@ -161,8 +161,8 @@ The application uses a multi-tenant routing proxy (`src/proxy.ts`, conforming to
 
 The proxy detects the journal ID from the subdomain:
 
-- `http://epijinfo.localhost:8080`
-- `http://jds.localhost:8080`
+- `http://epijinfo.localhost:5000`
+- `http://jds.localhost:5000`
 
 Add to your hosts file if needed:
 
