@@ -113,7 +113,9 @@ make dev-nginx-down     # stop
 make dev-nginx-rebuild  # force image rebuild (e.g. after template changes)
 ```
 
-Nginx proxies to `host.docker.internal:3000`.
+Nginx proxies to `host.docker.internal:5000`, the `npm run dev` port.
+The hot-reload WebSocket (`/_next/hmr`) is proxied too; the `*.episciences.test`
+hosts are allowed through `allowedDevOrigins` in `next.config.js`.
 On Linux, `host-gateway` is used to resolve `host.docker.internal` automatically.
 
 ### Production-like mode — full Docker stack
@@ -134,7 +136,7 @@ make down     # stop
 | --------------- | ---------------------------------------------------------- | --------------------------------------------- |
 | `EPI_ENV`       | `test`                                                     | Data path segment (`/data/epi/<EPI_ENV>/...`) |
 | `DOMAIN_SUFFIX` | `episciences.test`                                         | Matched in `server_name` regex                |
-| `NEXT_UPSTREAM` | `app:3000` (prod-like) / `host.docker.internal:3000` (dev) | Proxy target                                  |
+| `NEXT_UPSTREAM` | `app:3000` (prod-like) / `host.docker.internal:5000` (dev) | Proxy target                                  |
 
 ### /etc/hosts entries
 

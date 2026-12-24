@@ -368,7 +368,7 @@ Then access: `http://epijinfo.episciences.test:8080`
 
 | Target                   | Description                                              |
 | ------------------------ | -------------------------------------------------------- |
-| `make dev-nginx`         | Start Nginx only (dev mode, proxies to `localhost:3000`) |
+| `make dev-nginx`         | Start Nginx only (dev mode, proxies to `localhost:5000`) |
 | `make dev-nginx-down`    | Stop dev Nginx                                           |
 | `make dev-nginx-logs`    | Stream dev Nginx logs                                    |
 | `make dev-nginx-rebuild` | Rebuild the Nginx image and restart (dev mode)           |
