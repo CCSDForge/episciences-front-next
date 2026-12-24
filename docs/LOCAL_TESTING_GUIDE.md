@@ -62,9 +62,9 @@ No Docker required. The middleware detects the journal from the subdomain.
 
 Most systems resolve `*.localhost` automatically to `127.0.0.1`. Try directly:
 
-- `http://epijinfo.localhost:8080`
-- `http://jds.localhost:8080`
-- `http://lmcs.localhost:8080`
+- `http://epijinfo.localhost:5000`
+- `http://jds.localhost:5000`
+- `http://lmcs.localhost:5000`
 
 If automatic resolution does not work, add entries to `/etc/hosts`:
 
@@ -87,7 +87,7 @@ Force a specific journal by setting `NEXT_PUBLIC_JOURNAL_RVCODE` in `.env.local`
 NEXT_PUBLIC_JOURNAL_RVCODE=epijinfo
 ```
 
-Then access `http://localhost:8080`. This bypasses middleware detection.
+Then access `http://localhost:5000`. This bypasses middleware detection.
 Remember to remove this override when testing other journals.
 
 ---

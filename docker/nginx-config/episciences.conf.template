@@ -89,6 +89,16 @@ server {
     # PROXY TO NEXT.JS
     # ==============================================================================
 
+    # Hot-reload WebSocket of the Next.js dev server (unused in production)
+    location = /_next/hmr {
+        proxy_pass http://${NEXT_UPSTREAM};
+        proxy_http_version 1.1;
+        proxy_set_header Upgrade $http_upgrade;
+        proxy_set_header Connection "upgrade";
+        proxy_set_header Host $host;
+        proxy_read_timeout 1h;
+    }
+
     location / {
         proxy_pass http://${NEXT_UPSTREAM};
         

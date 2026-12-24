@@ -12,7 +12,7 @@ Episciences operates as a multi-tenant platform where each journal is accessible
 
 * **Production**: `https://{journalId}.episciences.org/` (e.g., `https://epijinfo.episciences.org/`)
 * **Local Test with Nginx**: `http://{journalId}.episciences.test:8080/` (e.g., `http://epijinfo.episciences.test:8080/`)
-* **Local Dev (Node.js)**: `http://localhost:3000/` (falls back to `NEXT_PUBLIC_JOURNAL_RVCODE` or `epijinfo`)
+* **Local Dev (Node.js)**: `http://localhost:5000/` (falls back to `NEXT_PUBLIC_JOURNAL_RVCODE` or `epijinfo`)
 
 Tenant detection is performed by `src/proxy.ts` (Next.js 16 proxy) and verified against `src/config/journals-generated.ts`.
 

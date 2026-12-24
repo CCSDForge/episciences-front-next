@@ -17,6 +17,9 @@ const { branch: GIT_BRANCH, commit: GIT_COMMIT } = getGitInfo();
 const nextConfig = {
   reactStrictMode: true,
 
+  // Dev server only: allow hot-reload when browsing through the local Nginx (make dev-nginx)
+  allowedDevOrigins: ['*.episciences.test'],
+
   // Do not advertise the framework in response headers
   poweredByHeader: false,
 

@@ -30,7 +30,7 @@ help:
 	@echo "  make clean            Remove images and volumes"
 	@echo ""
 	@echo "--- Dev mode (npm run dev + Nginx) ---"
-	@echo "  make dev-nginx        Start Nginx only (proxy → localhost:3000)"
+	@echo "  make dev-nginx        Start Nginx only (proxy → localhost:5000)"
 	@echo "  make dev-nginx-down   Stop dev Nginx"
 	@echo "  make dev-nginx-logs   Stream dev Nginx logs"
 	@echo "  make dev-nginx-rebuild Rebuild dev Nginx image and restart"
@@ -94,7 +94,7 @@ rebuild: down build up
 # ---------------------------------------------------------------------------
 
 dev-nginx:
-	@echo "Starting Nginx (dev mode → localhost:3000)..."
+	@echo "Starting Nginx (dev mode → localhost:5000)..."
 	@echo "Make sure 'npm run dev' is running first."
 	PORT=$(PORT) docker compose -f docker-compose.dev.yml up -d --build
 	@echo ""

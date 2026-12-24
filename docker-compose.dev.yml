@@ -1,4 +1,4 @@
-# Dev mode: Nginx only, proxies to a local `npm run dev` server on port 3000.
+# Dev mode: Nginx only, proxies to a local `npm run dev` server on port 5000.
 #
 # Usage:
 #   npm run dev &          # Start Next.js dev server (hot-reload)
@@ -20,7 +20,7 @@ services:
       - EPI_ENV=${EPI_ENV:-test}
       - DOMAIN_SUFFIX=${DOMAIN_SUFFIX:-episciences.test}
       # Proxy target: host machine's npm run dev server
-      - NEXT_UPSTREAM=host.docker.internal:3000
+      - NEXT_UPSTREAM=host.docker.internal:5000
     volumes:
       - ./docker/mock-data:/data:ro
     # host.docker.internal resolves automatically on macOS/Windows Docker Desktop.
